@@ -88,7 +88,7 @@ export default function PibbiPanel({ open, onClose }: Props) {
                   type="button"
                   onClick={() => elegirVibe(item.id)}
                   aria-pressed={vibe === item.id}
-                  className={`rounded-2xl border-2 p-3 text-left ${
+                  className={`rounded-[20px] border-2 p-3 text-left ${
                     vibe === item.id
                       ? 'border-foco bg-doradotenue'
                       : 'border-borde bg-elevado'
@@ -111,7 +111,7 @@ export default function PibbiPanel({ open, onClose }: Props) {
                   type="button"
                   onClick={() => elegirTamano(item.id)}
                   aria-pressed={size === item.id}
-                  className={`rounded-2xl border-2 p-3 text-center ${
+                  className={`rounded-[20px] border-2 p-3 text-center ${
                     size === item.id
                       ? 'border-foco bg-doradotenue'
                       : 'border-borde bg-elevado'

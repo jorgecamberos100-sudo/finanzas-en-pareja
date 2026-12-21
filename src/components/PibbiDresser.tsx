@@ -21,7 +21,7 @@ export default function PibbiDresser({ title }: Props) {
 
   return (
     <div>
-      <p className="mb-2 font-bold">{heading} 🎀</p>
+      <p className="mb-2 font-bold">{heading}</p>
       <div className="grid grid-cols-5 gap-2">
         {PIBBI_ACCESSORIES.map((a) => (
           <button
@@ -30,7 +30,7 @@ export default function PibbiDresser({ title }: Props) {
             onClick={() => choose(a.id)}
             aria-pressed={accessory === a.id}
             title={a.name}
-            className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 ${
+            className={`flex flex-col items-center gap-1 rounded-[20px] border-2 p-2 ${
               accessory === a.id ? 'border-foco bg-doradotenue' : 'border-borde bg-elevado'
             }`}
           >

@@ -281,7 +281,7 @@ export default function Dashboard({ data, onRefresh, onSignOut }: Props) {
             Invita a tu pareja (opcional)
           </p>
           <p className="mb-3 text-sm text-humo">Usas la app solo por ahora. Cuando quieras, tu pareja crea su cuenta y se une con este código.</p>
-          <div className="mb-3 rounded-2xl bg-elevado p-3 text-center">
+          <div className="mb-3 rounded-[20px] bg-elevado p-3 text-center">
             <p className="nums text-2xl font-extrabold tracking-widest text-crema">{data.household.invite_code}</p>
             <p className="mt-1 break-all text-xs text-humo">{`${window.location.origin}/onboarding?codigo=${data.household.invite_code}`}</p>
           </div>

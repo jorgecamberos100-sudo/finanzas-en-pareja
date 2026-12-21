@@ -695,7 +695,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
                 </button>
               )}
               {message.role === 'user' ? (
-                <div className="max-w-[85%] rounded-2xl bg-elevado px-3 py-2 text-sm text-crema">
+                <div className="max-w-[85%] rounded-[20px] bg-elevado px-3 py-2 text-sm text-crema">
                   {message.imageUrl && (
                     <img
                       src={message.imageUrl}
@@ -998,7 +998,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
       ))}
 
       {error && (
-        <p role="alert" className="rounded-xl bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <p role="alert" className="rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           {error}
         </p>
       )}

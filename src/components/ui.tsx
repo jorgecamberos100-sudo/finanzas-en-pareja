@@ -210,7 +210,7 @@ export function Confirmar({ abierto, titulo, mensaje, textoConfirmar = 'Confirma
       aria-label={titulo}
       onClick={onCancelar}
     >
-      <div className="w-full max-w-sm rounded-t-3xl bg-tarjeta p-5 shadow-elevado sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-sm animate-hoja-subir rounded-t-[28px] bg-tarjeta p-5 shadow-elevado sm:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">{titulo}</h2>
         <p className="mt-1 text-sm text-humo">{mensaje}</p>
         <div className="mt-4 flex gap-2">
@@ -292,7 +292,7 @@ export function Tarjeta({ className = '', children }: { className?: string; chil
   return <div className={`tarjeta ${className}`}>{children}</div>
 }
 export function Esqueleto({ className = '' }: { className?: string }) {
-  return <div className={`esqueleto rounded-2xl ${className}`} aria-hidden="true" />
+  return <div className={`esqueleto rounded-[20px] ${className}`} aria-hidden="true" />
 }
 export function Alerta({ children, tono = 'error' }: { children: ReactNode; tono?: 'error' | 'exito' | 'info' }) {
   const estilo = tono === 'error'

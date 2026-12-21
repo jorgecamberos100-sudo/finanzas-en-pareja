@@ -154,7 +154,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
       )}
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}
         </div>
       )}
@@ -208,7 +208,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
           <h2 className="mb-2 text-sm font-bold text-humo">Otras categorías (sin presupuesto asignado)</h2>
           <div className="space-y-2">
             {unbudgeted.map((c) => (
-              <div key={c.id} className="flex items-center justify-between gap-2 rounded-xl bg-elevado p-2.5 text-sm">
+              <div key={c.id} className="flex items-center justify-between gap-2 rounded-[14px] bg-elevado p-2.5 text-sm">
                 <span className="flex min-w-0 items-center gap-2 font-medium">
                   <ChipCategoria nombre={c.name} group={c.group} className="h-7 w-7" />
                   <span className="truncate">{c.name}</span>
@@ -258,7 +258,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
         <h2 className="mb-2 font-bold">Recurrentes (gastos fijos y suscripciones)</h2>
         {data.recurring.length === 0 && <p className="text-sm text-humo">Sin recurrentes. Las suscripciones se restan del disponible del mes.</p>}
         {data.recurring.map((r) => (
-          <div key={r.id} className="tarjeta mb-2 flex justify-between rounded-2xl border border-borde p-3 text-sm">
+          <div key={r.id} className="tarjeta mb-2 flex justify-between p-3 text-sm">
             <span className="flex items-center gap-2">
               <Icono nombre="repetir" className="h-4 w-4 text-humo" />
               {r.title} · día {r.due_day}

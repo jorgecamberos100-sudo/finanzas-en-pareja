@@ -248,7 +248,7 @@ export default function App() {
     <UpdateBanner />
     <div className="mx-auto min-h-screen max-w-lg pb-28">
       {syncError && (
-        <div role="alert" className="m-3 flex items-start gap-2 rounded-xl bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="m-3 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{syncError}</span>
         </div>

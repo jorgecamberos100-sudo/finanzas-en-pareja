@@ -81,7 +81,7 @@ export default function GoalCard({ goal, currency = 'MXN', onContribute, onDelet
       </p>
 
       {pct >= 100 && (
-        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-elevado p-3">
+        <div className="mt-3 flex items-center gap-3 rounded-[20px] bg-elevado p-3">
           <Mascota pose="celebrando" dancing alt={`${name} celebrando la meta alcanzada`} className="h-[120px] w-[120px] shrink-0" />
           <p className="text-sm font-bold text-doradotexto">{celebracionPibbi(vibe, name)}</p>
         </div>

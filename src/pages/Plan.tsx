@@ -152,12 +152,12 @@ export default function Plan({ data, onRefresh }: Props) {
       />
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}
         </div>
       )}
       {message && (
-        <div role="status" className="flex items-start gap-2 rounded-2xl bg-verde/10 p-3 text-sm text-verde">
+        <div role="status" className="flex items-start gap-2 rounded-[14px] bg-verde/10 p-3 text-sm text-verde">
           <IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />{message}
         </div>
       )}
@@ -230,7 +230,7 @@ export default function Plan({ data, onRefresh }: Props) {
       <section>
         <h2 className="mb-2 font-bold">Cuentas y patrimonio</h2>
         {editingAccount && (
-          <div className="mb-3 rounded-2xl border border-foco/60 bg-doradotenue p-4">
+          <div className="mb-3 rounded-[20px] border border-dorado/40 bg-dorado/5 p-4">
             <h3 className="font-bold">Ajustar saldo: {editingAccount.name}</h3>
             <p className="mt-1 text-xs text-humo">Actualiza el saldo actual de esta cuenta para conciliar tu dinero.</p>
             <input
@@ -259,7 +259,7 @@ export default function Plan({ data, onRefresh }: Props) {
         )}
 
         {data.accounts.map((a) => (
-          <div key={a.id} className="mb-2 flex items-center justify-between rounded-2xl border border-borde bg-tarjeta p-3 text-sm">
+          <div key={a.id} className="tarjeta mb-2 flex items-center justify-between p-3 text-sm">
             <div className="min-w-0 pr-2">
               <p className="truncate font-semibold">{a.name}</p>
               <p className="text-xs text-humo">{a.type} · {a.visibility === 'privada' ? 'privada' : a.visibility === 'solo_saldo' ? 'solo saldo' : 'compartida'}</p>

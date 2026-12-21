@@ -221,7 +221,7 @@ export default function Onboarding({ onDone }: Props) {
         <section>
           <div className="mb-4 flex items-start gap-3">
             <Mascota className="h-16 w-16 shrink-0" />
-            <p className="rounded-2xl rounded-tl-sm bg-elevado p-3 text-sm text-crema">
+            <p className="rounded-[20px] rounded-tl-sm bg-elevado p-3 text-sm text-crema">
               {saludoPibbi(vibe, mascotName).replace(/[🐷🙋🎉]/gu, '')}
             </p>
           </div>
@@ -391,7 +391,7 @@ export default function Onboarding({ onDone }: Props) {
             {joinExpanded ? (
               <>
                 {joinCode && (
-                  <p className="mb-2 rounded-lg bg-doradotenue p-2 text-sm text-doradotexto">
+                  <p className="mb-2 rounded-[14px] bg-doradotenue p-2 text-sm text-doradotexto">
                     Código recibido del enlace de invitación. Revisa que sea el correcto y pulsa “Unirme”.
                   </p>
                 )}
@@ -474,7 +474,7 @@ export default function Onboarding({ onDone }: Props) {
       )}
 
       {error && (
-        <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
