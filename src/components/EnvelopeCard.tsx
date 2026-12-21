@@ -22,7 +22,7 @@ export default function EnvelopeCard({ category, spent, rolloverBalance = 0, cur
   const bar = pct >= 100 ? 'bg-rojosuave' : pct >= 80 ? 'bg-rojosuave/70' : 'bg-dorado'
 
   return (
-    <article className="rounded-[20px] border border-borde bg-tarjeta p-4 shadow-elevada">
+    <article className="rounded-[20px] border border-borde bg-tarjeta p-4 shadow-elevado">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="flex items-center gap-2 font-bold"><ChipCategoria nombre={category.name} group={category.group} className="h-8 w-8" />{category.name}</h3>

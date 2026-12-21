@@ -36,7 +36,7 @@ export default function GoalCard({ goal, currency = 'MXN', onContribute, onDelet
   }
 
   return (
-    <article className="rounded-[28px] border border-borde bg-tarjeta p-4 shadow-elevada">
+    <article className="rounded-[28px] border border-borde bg-tarjeta p-4 shadow-elevado">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <h3 className="font-bold truncate">{goal.name}</h3>

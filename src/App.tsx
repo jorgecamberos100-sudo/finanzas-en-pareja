@@ -51,7 +51,7 @@ function UpdateBanner() {
   useEffect(() => onUpdateAvailable(() => setShow(true)), [])
   if (!show) return null
   return (
-    <div className="fixed inset-x-0 top-0 z-50">
+    <div className="fixed inset-x-0 top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto max-w-lg px-3 pt-3">
         <div role="alert" className="flex items-center gap-2 rounded-[14px] border border-borde bg-tarjeta p-3 shadow-elevado">
           <span className="flex-1 text-sm text-crema">Nueva versión disponible</span>
@@ -246,7 +246,7 @@ export default function App() {
   return (
     <PibbiProvider>
     <UpdateBanner />
-    <div className="mx-auto min-h-screen max-w-lg pb-28">
+    <div className="mx-auto min-h-screen max-w-lg" style={{ paddingBottom: 'calc(7.5rem + env(safe-area-inset-bottom))' }}>
       {syncError && (
         <div role="alert" className="m-3 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
@@ -271,16 +271,17 @@ export default function App() {
       <button
         aria-label="Agregar movimiento"
         onClick={() => setQuickAddOpen(true)}
-        className="fixed bottom-20 right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-dorado text-2xl text-tinta shadow-fab transition active:scale-95"
+        className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-dorado text-tinta shadow-fab transition hover:bg-dorado/90 active:scale-95"
+        style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       >
-        +
+        <Icono nombre="mas" className="h-6 w-6" />
       </button>
 
-      <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg justify-around border-t border-borde bg-tarjeta py-2  ">
+      <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg justify-around border-t border-borde bg-tarjeta pt-2" style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'}
             className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center px-1 text-center text-[11px] leading-tight sm:px-3 sm:text-xs ${isActive ? 'font-semibold text-doradotexto ' : 'text-humo'}`}>
-            <span className="text-xl" aria-hidden="true"><Icono nombre={t.icon} className="h-5 w-5" /></span>
+            <span className="mb-0.5" aria-hidden="true"><Icono nombre={t.icon} className="h-6 w-6" /></span>
             <span className="sm:hidden">{t.short}</span>
             <span className="hidden sm:inline">{t.label}</span>
           </NavLink>

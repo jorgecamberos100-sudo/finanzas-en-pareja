@@ -59,7 +59,7 @@ export default function PibbiPanel({ open, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={`Panel de ${name}`}>
       <button type="button" aria-label="Cerrar el panel" onClick={onClose} className="absolute inset-0 bg-black/50" />
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-tarjeta p-5 shadow-elevada animate-hoja-subir sm:rounded-[28px] sm:p-5">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-tarjeta p-5 shadow-elevado animate-hoja-subir sm:rounded-[28px] sm:p-5">
         <button type="button" onClick={onClose} aria-label="Cerrar" className="btn-icono absolute right-3 top-3">
           <Icono nombre="cerrar" className="h-4 w-4" />
         </button>

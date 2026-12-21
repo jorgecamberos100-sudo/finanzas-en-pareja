@@ -1008,7 +1008,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
           event.preventDefault()
           void handleText(input)
         }}
-        className="fixed inset-x-4 z-40 mx-auto flex max-w-2xl items-end gap-2 rounded-full border border-borde bg-tarjeta p-2 shadow-elevada"
+        className="fixed inset-x-4 z-40 mx-auto flex max-w-2xl items-end gap-2 rounded-full border border-borde bg-tarjeta p-2 shadow-elevado"
         style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       >
         <input

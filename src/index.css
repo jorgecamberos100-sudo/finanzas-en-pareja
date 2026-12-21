@@ -84,6 +84,14 @@ body {
   @apply bg-noche text-crema antialiased;
 }
 
+/* App instalada (pantalla completa, barra de estado translúcida en iPhone):
+   el contenido no se mete bajo la muesca ni bajo las orillas curvas. */
+#root {
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 input, select, textarea {
   @apply border-borde bg-tarjeta text-crema transition-colors;
   /* 16px mínimo: iOS deja de hacer zoom automático al enfocar un campo. */

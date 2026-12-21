@@ -110,7 +110,7 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-tarjeta p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-elevada animate-hoja-subir sm:rounded-[28px] sm:pb-5"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-tarjeta p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-elevado animate-hoja-subir sm:rounded-[28px] sm:pb-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-borde sm:hidden" aria-hidden="true" />
