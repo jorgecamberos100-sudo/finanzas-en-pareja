@@ -24,6 +24,7 @@ import {
   type PlanId,
 } from '../src/lib/planes.ts'
 import type { HouseholdPlan } from '../src/types.ts'
+import { monthKey } from '../src/lib/format.ts'
 
 // Se corre con npm desde la raíz del repo (igual que los demás test:*).
 const root = process.cwd()
@@ -43,7 +44,8 @@ function check(name: string, actual: unknown, expected?: unknown) {
   }
 }
 
-function planRow(plan: PlanId, used: number, key = '2026-11'): HouseholdPlan {
+// El contador es del mes en curso: con un mes fijo, la prueba fallaba al cambiar de mes.
+function planRow(plan: PlanId, used: number, key = monthKey()): HouseholdPlan {
   return {
     household_id: 'h1',
     plan,
