@@ -36,9 +36,9 @@ export default function PibbiNameEditor({ title = '¿Cómo se llama tu cerdito?'
           onKeyDown={(e) => { if (e.key === 'Enter') guardar() }}
           maxLength={20}
           aria-label="Nombre de tu mascota"
-          className="min-w-0 flex-1 rounded-xl border p-3"
+          className="campo min-w-0 flex-1"
         />
-        <button type="button" onClick={() => guardar()} className="shrink-0 rounded-xl bg-dorado px-4 font-bold text-tinta">
+        <button type="button" onClick={() => guardar()} className="btn-primario-chico shrink-0">
           Guardar
         </button>
       </div>
@@ -49,9 +49,7 @@ export default function PibbiNameEditor({ title = '¿Cómo se llama tu cerdito?'
             type="button"
             onClick={() => guardar(s)}
             aria-pressed={draft === s}
-            className={`rounded-full border px-3 py-1 text-sm font-semibold ${
-              draft === s ? 'border-foco bg-doradotenue' : 'border-borde bg-elevado'
-            }`}
+            className={draft === s ? 'chip-activo' : 'chip'}
           >
             {s}
           </button>

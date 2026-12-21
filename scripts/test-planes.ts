@@ -13,6 +13,9 @@ import {
   capturasUsadas,
   corteHistorialIso,
   defPlan,
+  EDICION,
+  PLAN_PERSONAL,
+  leerEdicion,
   esMovimientoAntiguo,
   etiquetaPrecio,
   iniciarCheckout,
@@ -24,6 +27,7 @@ import {
   type PlanId,
 } from '../src/lib/planes.ts'
 import type { HouseholdPlan } from '../src/types.ts'
+import { monthKey } from '../src/lib/format.ts'
 
 // Se corre con npm desde la raíz del repo (igual que los demás test:*).
 const root = process.cwd()
@@ -43,7 +47,8 @@ function check(name: string, actual: unknown, expected?: unknown) {
   }
 }
 
-function planRow(plan: PlanId, used: number, key = '2026-11'): HouseholdPlan {
+// El contador es del mes en curso: con un mes fijo, la prueba fallaba al cambiar de mes.
+function planRow(plan: PlanId, used: number, key = monthKey()): HouseholdPlan {
   return {
     household_id: 'h1',
     plan,
@@ -173,6 +178,21 @@ check('migración 005: tope Fundadores 100', mig.includes('founders_number >= 1 
 check('migración 005: Realtime de household_plan', mig.includes('alter publication supabase_realtime add table public.household_plan'))
 check('migración 005: sin drop table', !mig.includes('drop table'))
 check('migración 005: no altera otras tablas', !mig.includes('alter table public.households') && !mig.includes('alter table public.transactions') && !mig.includes('alter table public.goals'))
+
+// Edición personal (dic 2026): sin cobro, solo el tope de IA.
+{
+  check('edición: sin variable es venta', leerEdicion(undefined), 'venta')
+  check('edición: valor raro es venta', leerEdicion('gratis'), 'venta')
+  check('edición: personal', leerEdicion('personal'), 'personal')
+  check('edición: en pruebas se lee venta', EDICION, 'venta')
+  check('personal: Free en BD no limita sobres', defPlan(planRow('free', 0), 'personal').sobresMax, Infinity)
+  check('personal: Free en BD no limita metas', defPlan(planRow('free', 0), 'personal').metasMax, Infinity)
+  check('personal: historial completo', defPlan(planRow('free', 0), 'personal').historialDias, Infinity)
+  check('personal: exporta CSV', defPlan(planRow('free', 0), 'personal').exportaCsv, true)
+  check('personal: 300 capturas IA', PLAN_PERSONAL.capturasIaMes, 300)
+  check('personal: nombre', PLAN_PERSONAL.nombre, 'Personal')
+  check('venta: Free sigue con 3 sobres', defPlan(planRow('free', 0), 'venta').sobresMax, 3)
+}
 
 console.log(`\ntest-planes: ${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

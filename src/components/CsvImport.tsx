@@ -121,16 +121,16 @@ export default function CsvImport({ data, onDone }: Props) {
   }
 
   return (
-    <div className="rounded-2xl border border-borde bg-tarjeta p-4  ">
-      <h3 className="mb-2 font-bold">Importar CSV</h3>
+    <div className="tarjeta p-4">
+      <h3 className="mb-2 text-[17px] font-semibold">Importar CSV</h3>
       <p className="mb-3 text-sm text-humo">
         Columnas esperadas: fecha, comercio/descripción y monto. Se deduplica por hash (fecha + monto + comercio + cuenta) y se aplican tus reglas por comercio.
       </p>
       <div className="mb-3 flex gap-2">
-        <select value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label="Cuenta para importar" className="flex-1 rounded-xl border border-borde p-2 ">
+        <select value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label="Cuenta para importar" className="campo-chico flex-1">
           {data.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
-        <label className="cursor-pointer rounded-xl bg-dorado px-4 py-2 text-sm font-semibold text-tinta">
+        <label className="btn-primario-chico cursor-pointer">
           Elegir archivo CSV
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f) }} />
         </label>
@@ -144,14 +144,14 @@ export default function CsvImport({ data, onDone }: Props) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.hash} className={r.duplicate ? 'text-humo line-through' : ''}>
-                    <td>{r.date}</td><td>{r.merchant}</td><td>{formatMoney(r.amount, currency)}</td>
+                    <td>{r.date}</td><td>{r.merchant}</td><td className="nums">{formatMoney(r.amount, currency)}</td>
                     <td>{r.duplicate ? 'Duplicado, se omite' : r.ruleApplied ? 'Regla aplicada' : 'Nuevo'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button onClick={importRows} disabled={importing} className="w-full rounded-xl bg-dorado py-2 font-extrabold tracking-wide text-tinta disabled:opacity-50">
+          <button onClick={importRows} disabled={importing} className="btn-primario w-full">
             {importing ? 'Importando…' : `Importar ${rows.filter((r) => !r.duplicate).length} movimientos nuevos`}
           </button>
         </>

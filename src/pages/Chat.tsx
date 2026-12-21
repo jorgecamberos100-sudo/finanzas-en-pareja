@@ -1,6 +1,6 @@
 import type { AppData } from '../App'
 import type { Transaction } from '../types'
-import { capturasRestantes, capturasUsadas, defPlan } from '../lib/planes'
+import { EDICION, capturasRestantes, capturasUsadas, defPlan } from '../lib/planes'
 import ChatCapture from '../components/ChatCapture'
 import PibbiHeader from '../components/PibbiHeader'
 import ThemeToggle from '../components/ThemeToggle'
@@ -27,7 +27,7 @@ export default function Chat({ data, onSave, onRefresh }: Props) {
         // Sin salto, el título conserva su ancho y el interruptor baja a
         // una segunda línea del encabezado (flex-wrap), como los botones
         // de Movimientos.
-        title={<span className="whitespace-nowrap">Chat de captura 💬</span>}
+        title={<span className="whitespace-nowrap">Chat de captura</span>}
         subtitle={
           <>
             <p className="text-sm text-humo">
@@ -36,7 +36,9 @@ export default function Chat({ data, onSave, onRefresh }: Props) {
             </p>
             <p className="mt-1 text-xs text-humo">
               Plan {def.nombre} · Capturas con IA este mes: {capturasUsadas(data.plan)}/{def.capturasIaMes}
-              {capturasRestantes(data.plan) === 0 ? ' · Llegaste al límite, pásate a Plus para seguir' : ''}
+              {capturasRestantes(data.plan) === 0
+                ? EDICION === 'venta' ? ' · Llegaste al límite, pásate a Plus para seguir' : ' · Llegaste al límite del mes; el botón + sigue sin límite'
+                : ''}
             </p>
           </>
         }
