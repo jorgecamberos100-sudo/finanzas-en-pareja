@@ -84,12 +84,45 @@ export const PLANES: Record<PlanId, PlanDef> = {
   },
 }
 
+/**
+ * Edición de la app (dic 2026). La misma app sirve para dos cosas:
+ *
+ *   personal: la de George y su pareja. Sin cobro ni pantalla de pago;
+ *             todo ilimitado salvo 300 capturas con IA al mes, para no
+ *             salir de la cuota gratis de Cloudflare.
+ *   venta:    la que se vende, con los planes Free / Plus / Fundadores.
+ *
+ * Se elige con la variable de entorno VITE_EDICION de cada despliegue.
+ * Sin variable (o con cualquier otro valor) es `venta`, así un despliegue
+ * nuevo nunca regala el plan por accidente.
+ */
+export type Edicion = 'personal' | 'venta'
+
+export function leerEdicion(valor: string | undefined): Edicion {
+  return valor === 'personal' ? 'personal' : 'venta'
+}
+
+// En Node (pruebas) import.meta.env no existe: se lee como `venta`.
+const envVite = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+export const EDICION: Edicion = leerEdicion(envVite?.VITE_EDICION)
+
+export const PLAN_PERSONAL: PlanDef = {
+  ...PLANES.plus,
+  nombre: 'Personal',
+  precioMensualMxn: null,
+  precioAnualMxn: null,
+  pagoUnicoMxn: null,
+  descripcion: 'Tu versión: sin cobro ni límites, salvo 300 capturas con IA al mes.',
+}
+
 /** Plan del hogar: sin fila en la BD, el hogar es Free. */
 export function planActual(row: HouseholdPlan | null | undefined): PlanId {
   return row?.plan ?? 'free'
 }
 
-export function defPlan(row: HouseholdPlan | null | undefined): PlanDef {
+/** Límites que aplican al hogar. En la edición personal, siempre PLAN_PERSONAL. */
+export function defPlan(row: HouseholdPlan | null | undefined, edicion: Edicion = EDICION): PlanDef {
+  if (edicion === 'personal') return PLAN_PERSONAL
   return PLANES[planActual(row)]
 }
 

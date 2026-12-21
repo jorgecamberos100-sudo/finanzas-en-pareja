@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icono, IconoCheck } from './ui'
-import { PLANES, etiquetaPrecio, iniciarCheckout } from '../lib/planes'
+import { EDICION, PLANES, etiquetaPrecio, iniciarCheckout } from '../lib/planes'
 import type { PlanId } from '../types'
 
 interface Props {
@@ -28,6 +28,19 @@ export default function Paywall({ motivo, onClose }: Props) {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
+
+  // Edición personal: no hay planes que vender; solo se explica el límite.
+  if (EDICION === 'personal') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Límite del mes">
+        <div className="w-full max-w-lg animate-hoja-subir rounded-t-[28px] bg-tarjeta p-5 shadow-elevado sm:rounded-[28px]">
+          <p className="mb-4 text-[15px] text-crema">{motivo.split('Con Plus')[0].trim()}</p>
+          <p className="mb-4 text-[13px] text-humo">La captura manual con el botón + sigue sin límite.</p>
+          <button onClick={onClose} className="btn-primario w-full">Entendido</button>
+        </div>
+      </div>
+    )
+  }
 
   function elegir(plan: PlanId) {
     const res = iniciarCheckout(plan)
