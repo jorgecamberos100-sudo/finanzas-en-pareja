@@ -103,7 +103,7 @@ const root = process.cwd()
 const marco = readFileSync(join(root, 'src/components/muse/Marco.tsx'), 'utf8')
 const vivo = readFileSync(join(root, 'src/components/muse/PibbiVivo.tsx'), 'utf8')
 const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
-check('la cabecera pone a PIBBI al centro', marco.includes('<PibbiVivo') && marco.includes('left-1/2'), true)
+check('la cabecera pone a PIBBI al centro', (marco.includes('<PibbiVivo') || marco.includes('<PibbiClip')) && marco.includes('left-1/2'), true)
 check('la cabecera muestra el nombre PIBBI fijo', marco.includes('>PIBBI<'), true)
 check('la cabecera tiene botón de menú y pastilla con dos iconos', marco.includes('Abrir el menú') && marco.includes('pildora-flotante'), true)
 check('la barra de abajo muestra el nombre de la pestaña activa', marco.includes('isActive && <span'), true)
@@ -176,7 +176,7 @@ check('Meta lograda: festeja sin un segundo PIBBI (baila el de arriba)', goalSrc
 for (const pagina of ['src/pages/Movimientos.tsx', 'src/pages/Presupuesto.tsx', 'src/pages/Plan.tsx', 'src/pages/Reminders.tsx', 'src/pages/Inicio.tsx', 'src/pages/Ajustes.tsx', 'src/components/ChatCapture.tsx']) {
   check(`Un solo PIBBI: ${pagina} no dibuja otro`, readFileSync(join(root, pagina), 'utf8').includes('PibbiVivo'), false)
 }
-check('Un solo PIBBI: el menú no repite a PIBBI', (readFileSync(join(root, 'src/components/muse/Marco.tsx'), 'utf8').match(/<PibbiVivo/g) ?? []).length, 1)
+check('Un solo PIBBI: el menú no repite a PIBBI', (readFileSync(join(root, 'src/components/muse/Marco.tsx'), 'utf8').match(/<Pibbi(Vivo|Clip)/g) ?? []).length, 1)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

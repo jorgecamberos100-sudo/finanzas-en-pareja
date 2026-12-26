@@ -193,7 +193,7 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
 
   // Mientras lee una foto o un texto, PIBBI se mece arriba y lo dice.
   useEffect(() => {
-    pensar(busy ? 'Haciendo cuentas…' : listening || recording ? 'Te escucho…' : null)
+    pensar(busy ? 'Anotando…' : listening || recording ? 'Te escucho…' : null)
   }, [busy, listening, recording, pensar])
   useEffect(() => () => pensar(null), [pensar])
 

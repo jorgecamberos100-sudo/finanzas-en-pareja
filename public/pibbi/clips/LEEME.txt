@@ -1,0 +1,3 @@
+Aquí van los videos de PIBBI ya preparados (WebP animado sin fondo) y clips.json.
+Se generan con: python3 scripts/preparar-videos-pibbi.py CARPETA_DE_VIDEOS
+Sin clips.json la app usa el PIBBI de imagen de siempre.

@@ -26,7 +26,7 @@
  */
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { NetworkFirst } from 'workbox-strategies'
+import { CacheFirst, NetworkFirst } from 'workbox-strategies'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { skipWaiting, clientsClaim } from 'workbox-core'
 
@@ -86,6 +86,12 @@ registerRoute(
 )
 
 precacheAndRoute(self.__WB_MANIFEST)
+
+// Videos de PIBBI: se bajan la primera vez que se ven y luego salen del celular.
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/pibbi/clips/') && url.pathname.endsWith('.webp'),
+  new CacheFirst({ cacheName: 'pibbi-clips', plugins: [new CacheableResponsePlugin({ statuses: [200] })] }),
+)
 
 registerRoute(
   ({ url }) => url.origin.includes('supabase.co'),

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Icono, type NombreIcono } from '../ui'
-import PibbiVivo from './PibbiVivo'
+import PibbiClip from './PibbiClip'
+import { accionPorReaccion, accionPorVentana } from '../../lib/pibbi-clips'
 import { Icono3D } from './Icono3D'
 import { useReaccionPibbi } from '../../lib/reaccion-pibbi'
 import { PESTANAS } from '../../lib/rutas'
@@ -16,6 +17,11 @@ import { PESTANAS } from '../../lib/rutas'
 
 export function CabeceraApp({ avisosPendientes, onAbrirMenu, grande }: { avisosPendientes: number; onAbrirMenu: () => void; grande: boolean }) {
   const { estado } = useReaccionPibbi()
+  const { pathname } = useLocation()
+  // Primero lo que PIBBI hace por ti; si no, lo de la ventana (una vuelta); si no, reposo.
+  const porTarea = accionPorReaccion(estado)
+  const porVentana = accionPorVentana(pathname)
+  const accion = porTarea ?? porVentana ?? 'reposo'
   return (
     <header className="cabecera-app sticky top-0 z-30 px-4 pb-3 pt-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
       <div className="relative mx-auto flex max-w-lg items-start justify-between">
@@ -24,7 +30,7 @@ export function CabeceraApp({ avisosPendientes, onAbrirMenu, grande }: { avisosP
         </button>
 
         <div className="pointer-events-none absolute left-1/2 top-0 flex -translate-x-1/2 flex-col items-center">
-          <PibbiVivo className={grande ? 'h-[92px]' : 'h-[70px]'} reaccion={estado} />
+          <PibbiClip className={grande ? 'h-[92px]' : 'h-[70px]'} accion={accion} unaVuelta={!porTarea && !!porVentana} reaccion={estado} />
           <div className="relative z-10 -mt-3 max-w-[210px] rounded-[10px] bg-tarjeta px-2.5 py-[3px] text-center shadow-flotante" aria-live="polite">
             <p className="text-[12px] font-semibold leading-tight text-crema">PIBBI</p>
             {estado && <p key={estado.id} className="animate-aparecer truncate text-[11px] leading-tight text-humo">{estado.texto}</p>}
