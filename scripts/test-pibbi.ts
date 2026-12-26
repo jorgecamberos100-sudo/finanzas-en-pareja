@@ -96,37 +96,28 @@ for (const [pose, cfg] of Object.entries(PIBBI_POSES)) {
   }
 }
 
-// 6. PIBBI en todas las ventanas (George, 17 nov): cada vista lleva el
-// encabezado común PibbiHeader con su pose. Lógica pura + fuente: si una
-// ventana pierde su encabezado o usa una pose que no existe, el test falla.
+// 6. PIBBI siempre igual, arriba al centro (estándar Muse, dic 2026):
+// una sola cabecera para toda la app, con PIBBI recortado y su nombre en
+// una pastilla. Ya no se viste, no cambia de nombre ni de tamaño.
 const root = process.cwd()
-const PAGES: Array<{ page: PibbiPage; file: string; pose: string }> = [
-  { page: 'dashboard', file: 'src/pages/Dashboard.tsx', pose: 'saludando' },
-  { page: 'movimientos', file: 'src/pages/Movimientos.tsx', pose: 'calculadora' },
-  { page: 'presupuesto', file: 'src/pages/Presupuesto.tsx', pose: 'contar' },
-  { page: 'plan', file: 'src/pages/Plan.tsx', pose: 'progreso' },
-  { page: 'chat', file: 'src/pages/Chat.tsx', pose: 'avatarCircular' },
-  { page: 'recordatorios', file: 'src/pages/Reminders.tsx', pose: 'perfilLapiz' },
-  { page: 'onboarding', file: 'src/pages/Onboarding.tsx', pose: 'saludando' },
-]
-check('el mapa cubre las 7 ventanas', Object.keys(PAGE_PIBBI_POSES).sort(), PAGES.map((p) => p.page).sort())
-for (const { page, pose } of PAGES) {
-  check(`pose de ${page} es ${pose}`, PAGE_PIBBI_POSES[page], pose)
-  check(`pose de ${page} existe en PIBBI_POSES`, pose in PIBBI_POSES, true)
+const marco = readFileSync(join(root, 'src/components/muse/Marco.tsx'), 'utf8')
+const vivo = readFileSync(join(root, 'src/components/muse/PibbiVivo.tsx'), 'utf8')
+const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
+check('la cabecera pone a PIBBI al centro', marco.includes('<PibbiVivo') && marco.includes('left-1/2'), true)
+check('la cabecera muestra el nombre PIBBI fijo', marco.includes('>PIBBI<'), true)
+check('la cabecera tiene botón de menú y pastilla con dos iconos', marco.includes('Abrir el menú') && marco.includes('pildora-flotante'), true)
+check('la barra de abajo muestra el nombre de la pestaña activa', marco.includes('isActive && <span'), true)
+check('App usa la cabecera y la barra en todas las pantallas', app.includes('<CabeceraApp') && app.includes('<BarraPestanas'), true)
+check('la plática es la pantalla principal', app.includes('path="/" element={<Inicio'), true)
+check('/chat lleva a la plática', app.includes('path="/chat" element={<Navigate to="/"'), true)
+check('PIBBI usa el recorte sin fondo', vivo.includes('/pibbi/pibbi.webp'), true)
+check('PIBBI flota, respira y parpadea', ['pibbi-vivo', 'pibbi-respira', 'pibbi-parpado'].every((c) => vivo.includes(c)), true)
+check('PIBBI reacciona: brinco, baile y vaivén', ['pibbi-salta', 'pibbi-baila-una', 'pibbi-piensa'].every((c) => vivo.includes(c)), true)
+for (const archivo of ['PibbiDresser.tsx', 'PibbiPanel.tsx', 'PibbiNameEditor.tsx', 'PibbiHeader.tsx']) {
+  let existe = true
+  try { readFileSync(join(root, 'src/components', archivo)) } catch { existe = false }
+  check(`ya no existe ${archivo} (PIBBI no se personaliza)`, existe, false)
 }
-for (const { page, file } of PAGES) {
-  const src = readFileSync(join(root, file), 'utf8')
-  check(`${file} importa PibbiHeader`, src.includes("from '../components/PibbiHeader'"), true)
-  check(`${file} renderiza <PibbiHeader`, src.includes('<PibbiHeader'), true)
-  check(`${file} usa PAGE_PIBBI_POSES.${page}`, src.includes(`PAGE_PIBBI_POSES.${page}`), true)
-}
-const headerSrc = readFileSync(join(root, 'src/components/PibbiHeader.tsx'), 'utf8')
-check('PibbiHeader renderiza Mascota', headerSrc.includes('<Mascota'), true)
-check('PibbiHeader: avatar en círculo', headerSrc.includes('circular'), true)
-check('PibbiHeader muestra el nombre de la mascota', headerSrc.includes('{name}'), true)
-check('PibbiHeader abre el panel al tocar (PibbiPanel)', headerSrc.includes('PibbiPanel'), true)
-check('PibbiHeader: tamaño del avatar según el ajuste (HEADER_SIZE_CLASS)', headerSrc.includes('HEADER_SIZE_CLASS[size]'), true)
-check('PibbiHeader no tapa botones a 360 px (flex-wrap)', headerSrc.includes('flex-wrap'), true)
 
 // 7. Sistema de mascota igualito al de Muse (George, 17 nov): nombre,
 //    vibe, tamaño, panel y baile. Lógica pura + fuente.
@@ -165,37 +156,22 @@ check('migración 007: vibe con default alegre y sus 4 valores', mig007.includes
 check('migración 007: size con default normal y sus 3 valores', mig007.includes("default 'normal'") && ['compacto', 'normal', 'grande'].every((s) => mig007.includes(`'${s}'`)), true)
 
 // Fuente: el panel, el baile y el avatar del chat existen.
-const panelSrc = readFileSync(join(root, 'src/components/PibbiPanel.tsx'), 'utf8')
-check('PibbiPanel tiene botón ¡Baila!', panelSrc.includes('¡Baila!'), true)
-check('PibbiPanel tiene editar nombre', panelSrc.includes('PibbiNameEditor'), true)
-check('PibbiPanel tiene personalidad', panelSrc.includes('Personalidad') && panelSrc.includes('PIBBI_VIBES'), true)
-check('PibbiPanel tiene aspecto (prendas)', panelSrc.includes('PibbiDresser'), true)
-check('PibbiPanel tiene tamaño', panelSrc.includes('Tamaño') && panelSrc.includes('PIBBI_SIZES'), true)
-check('PibbiPanel cierra con X y tocando fuera', panelSrc.includes('aria-label="Cerrar"') && panelSrc.includes('aria-label="Cerrar el panel"'), true)
-check('PibbiPanel: avatar grande 96 px, 120 px al bailar', panelSrc.includes('h-24 w-24') && panelSrc.includes('h-[120px] w-[120px]'), true)
-const mascotaSrc = readFileSync(join(root, 'src/components/Mascota.tsx'), 'utf8')
-check('Mascota acepta prop dancing', mascotaSrc.includes('dancing'), true)
-check('Mascota acepta prop circular', mascotaSrc.includes('circular'), true)
-check('Mascota usa el nombre en su alt por defecto', mascotaSrc.includes('nuestro cerdito de los ahorros'), true)
 const cssSrc = readFileSync(join(root, 'src/index.css'), 'utf8')
 check('CSS tiene animación de baile (giro + salto)', cssSrc.includes('@keyframes pibbi-baile') && cssSrc.includes('rotate(360deg)') && cssSrc.includes('translateY(-12px)'), true)
-check('CSS tiene clase .pibbi-baila', cssSrc.includes('.pibbi-baila'), true)
-check('Baile respeta prefers-reduced-motion', cssSrc.includes('.pibbi-baila') && cssSrc.includes('prefers-reduced-motion'), true)
+check('CSS tiene el brinquito al anotar', cssSrc.includes('@keyframes pibbi-salto'), true)
+check('Las reacciones respetan "reducir movimiento"', cssSrc.includes('.pibbi-salta, .pibbi-baila-una, .pibbi-piensa') && cssSrc.includes('prefers-reduced-motion'), true)
 const chatSrc = readFileSync(join(root, 'src/components/ChatCapture.tsx'), 'utf8')
-check('Chat: avatar de 32 px junto a mensajes de la mascota', chatSrc.includes('avatarCircular') && chatSrc.includes('h-8 w-8'), true)
-check('Chat: tocar el avatar abre el panel', chatSrc.includes('PibbiPanel'), true)
+check('Plática: burbujas gris (PIBBI) y azul (tú)', chatSrc.includes('burbuja-pibbi') && chatSrc.includes('burbuja-yo'), true)
+check('Plática: PIBBI piensa arriba mientras lee', chatSrc.includes("pensar(busy ?"), true)
 const onboardingSrc = readFileSync(join(root, 'src/pages/Onboarding.tsx'), 'utf8')
-check('Onboarding paso 4: selector de nombre junto a las prendas', onboardingSrc.includes('PibbiNameEditor'), true)
-check('Onboarding usa el saludo según la vibe', onboardingSrc.includes('saludoPibbi'), true)
+check('Registro: PIBBI arriba y sin paso de vestirlo', onboardingSrc.includes('<PibbiVivo') && !onboardingSrc.includes('PibbiDresser'), true)
 const pibbiSrc = readFileSync(join(root, 'src/lib/pibbi.tsx'), 'utf8')
-check('Provider expone nombre/vibe/tamaño y sus setters', ['setName', 'setVibe', 'setSize'].every((s) => pibbiSrc.includes(s)), true)
-check('Provider lee la identidad de la BD (migración 007)', pibbiSrc.includes('mascot_name, vibe, size'), true)
 check('Provider tiene fallback localStorage sin sesión', pibbiSrc.includes('MASCOT_NAME_STORAGE_KEY'), true)
 const reactionSrc = readFileSync(join(root, 'src/components/PibbiReaction.tsx'), 'utf8')
-check('Reacción celebra bailando a 120 px', reactionSrc.includes('h-[120px] w-[120px]') && reactionSrc.includes('dancing'), true)
-check('Reacción usa el texto según la vibe', reactionSrc.includes('textoReaccion'), true)
+check('Reacción: PIBBI de arriba baila al celebrar', reactionSrc.includes("'baile'") && reactionSrc.includes('reaccionar('), true)
+check('Reacción usa el texto de PIBBI', reactionSrc.includes('textoReaccion'), true)
 const goalSrc = readFileSync(join(root, 'src/components/GoalCard.tsx'), 'utf8')
-check('Meta lograda: celebración según la vibe y baile', goalSrc.includes('celebracionPibbi') && goalSrc.includes('dancing'), true)
+check('Meta lograda: PIBBI celebra bailando', goalSrc.includes('celebracionPibbi') && goalSrc.includes("tipo: 'baile'"), true)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase, getHouseholdId, setHouseholdId, clearHouseholdId, findMyHouseholdId } from './lib/supabase'
 import { useReminderNotifications } from './lib/reminders'
 import { cargarPlan } from './lib/planes-db'
 import { conCortesia, hogarEsCortesia } from './lib/cortesia'
 import { onUpdateAvailable, applyUpdate } from './lib/sw-update'
 import { PibbiProvider } from './lib/pibbi'
-import { leerNombreMascota } from './lib/pibbi-identidad'
 import PibbiReaction, { type ReactionContext } from './components/PibbiReaction'
-import Mascota from './components/Mascota'
-import { Icono, type NombreIcono } from './components/ui'
+import PibbiVivo from './components/muse/PibbiVivo'
+import { BarraPestanas, CabeceraApp, MenuLateral } from './components/muse/Marco'
+import { ReaccionPibbiProvider } from './lib/reaccion-pibbi'
+import { usaFondoSuperficie } from './lib/rutas'
+import { reminderStatus } from './lib/reminders'
+import { Icono } from './components/ui'
 import type { Account, Category, Goal, Household, HouseholdPlan, MoneyDate, Recurring, Reminder, Transaction, UserProfile } from './types'
 import Onboarding from './pages/Onboarding'
-import Dashboard from './pages/Dashboard'
+import Inicio from './pages/Inicio'
 import Movimientos from './pages/Movimientos'
 import Presupuesto from './pages/Presupuesto'
 import Plan from './pages/Plan'
-import Chat from './pages/Chat'
 import Reminders from './pages/Reminders'
 import Ajustes from './pages/Ajustes'
 import { MODO_DEMO } from './lib/supabase'
@@ -75,11 +77,19 @@ export default function App() {
   const [data, setData] = useState<AppData>(EMPTY)
   const [loading, setLoading] = useState(true)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
   const [reaction, setReaction] = useState<{ ctx: ReactionContext; msg: string; key: number } | null>(null)
   const reactionTimer = useRef<number | null>(null)
   const navigate = useNavigate()
   const location = useLocation()
+
+  // Pantallas de lista con el fondo gris muy claro de Muse.
+  useEffect(() => {
+    document.body.classList.toggle('fondo-superficie', usaFondoSuperficie(location.pathname))
+    // Cada pantalla abre desde arriba (salvo los enlaces a una sección, #...).
+    if (!location.hash) window.scrollTo({ top: 0 })
+  }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** PIBBI reacciona cada que se registra un dato, sin bloquear nada. */
   function showReaction(ctx: ReactionContext, msg: string) {
@@ -233,86 +243,67 @@ export default function App() {
       setData((d) => ({ ...d, transactions: d.transactions.filter((t) => t.id !== optimistic.id) }))
     } else {
       setSyncError(null)
-      showReaction('calculando', `¡Guardado! ${leerNombreMascota()} ya hizo las cuentas`)
+      showReaction('apuntando', '¡Anotado!')
       await loadAll()
     }
   }
 
-  if (loading) return <PibbiProvider><UpdateBanner /><div className="flex min-h-screen flex-col items-center justify-center gap-3"><Mascota pose="frente" alt="PIBBI" className="h-24 w-24" /><p className="text-[13px] text-humo">Cargando…</p></div></PibbiProvider>
-  if (!householdId || !data.household) return <PibbiProvider><UpdateBanner /><Onboarding onDone={() => { setLoading(true); loadAll(); navigate('/') }} /></PibbiProvider>
+  const avisosPendientes = (data.reminders ?? []).filter((r) => !r.is_done && ['overdue', 'today', 'tomorrow'].includes(reminderStatus(r))).length
 
-  // Etiqueta corta para pantallas angostas (360 px): con 6 pestañas y
-  // px-3, la última ("Avisos") se salía 46 px de la pantalla y no se podía
-  // tocar. En móvil se reparte el ancho en partes iguales (flex-1) y se
-  // usan las etiquetas cortas; en ≥640 px, las completas.
-  const tabs: { to: string; label: string; short: string; icon: NombreIcono }[] = [
-    { to: '/', label: 'Inicio', short: 'Inicio', icon: 'inicio' },
-    { to: '/movimientos', label: 'Movimientos', short: 'Movim.', icon: 'movimientos' },
-    { to: '/presupuesto', label: 'Presupuesto', short: 'Presup.', icon: 'presupuesto' },
-    { to: '/plan', label: 'Plan', short: 'Plan', icon: 'plan' },
-    { to: '/chat', label: 'Chat', short: 'Chat', icon: 'chat' },
-    { to: '/recordatorios', label: 'Avisos', short: 'Avisos', icon: 'avisos' },
-  ]
+  if (loading) return (
+    <ReaccionPibbiProvider><PibbiProvider><UpdateBanner />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3" role="status" aria-label="Cargando">
+        <PibbiVivo className="h-28" />
+        <p className="text-[14px] text-humo">Un momento…</p>
+      </div>
+    </PibbiProvider></ReaccionPibbiProvider>
+  )
+  if (!householdId || !data.household) return <ReaccionPibbiProvider><PibbiProvider><UpdateBanner /><Onboarding onDone={() => { setLoading(true); loadAll(); navigate('/') }} /></PibbiProvider></ReaccionPibbiProvider>
+
+  const enPlatica = location.pathname === '/'
 
   return (
+    <ReaccionPibbiProvider>
     <PibbiProvider>
     <UpdateBanner />
-    <div className="mx-auto min-h-screen max-w-lg" style={{ paddingBottom: 'calc(7.5rem + env(safe-area-inset-bottom))' }}>
+    <div className="mx-auto min-h-screen max-w-lg" style={{ paddingBottom: enPlatica ? 'calc(10.5rem + env(safe-area-inset-bottom))' : 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
+      <CabeceraApp avisosPendientes={avisosPendientes} onAbrirMenu={() => setMenuAbierto(true)} grande={enPlatica} />
       {MODO_DEMO && (
-        <div className="sticky top-0 z-30 px-3 pt-2" style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}>
-          <div className="flex items-center gap-3 rounded-full border border-borde bg-tarjeta/90 py-1.5 pl-4 pr-1.5 shadow-elevado backdrop-blur">
+        <div className="px-4 pb-2">
+          <div className="flex items-center gap-3 rounded-full bg-elevado py-1.5 pl-4 pr-1.5">
             <span className="flex-1 text-[13px] text-humo">Estás viendo la <strong className="text-crema">demo</strong> con datos de ejemplo</span>
             <button onClick={salirDemo} className="btn-primario-chico">Crear mi cuenta</button>
           </div>
         </div>
       )}
       {syncError && (
-        <div role="alert" className="m-3 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="mx-4 mb-3 flex items-start gap-2 rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{syncError}</span>
+          <span className="flex-1">{syncError}</span>
+          <button onClick={() => { setSyncError(null); void loadAll() }} className="shrink-0 font-semibold underline">Reintentar</button>
         </div>
       )}
-      {reaction && (
-        <div className="px-3 pt-3">
-          <PibbiReaction key={reaction.key} contexto={reaction.ctx} mensaje={reaction.msg} />
-        </div>
-      )}
+      {reaction && <PibbiReaction key={reaction.key} contexto={reaction.ctx} mensaje={reaction.msg} />}
       <Routes>
-        <Route path="/" element={<Dashboard data={data} onRefresh={loadAll} />} />
+        <Route path="/" element={<Inicio data={data} onSave={addTransaction} onRefresh={loadAll} onAnotarAMano={() => setQuickAddOpen(true)} />} />
+        <Route path="/chat" element={<Navigate to="/" replace />} />
         <Route path="/ajustes" element={<Ajustes data={data} onSignOut={handleSignOut} />} />
-        <Route path="/movimientos" element={<Movimientos data={data} onRefresh={loadAll} />} />
+        <Route path="/movimientos" element={<Movimientos data={data} onRefresh={loadAll} onAgregar={() => setQuickAddOpen(true)} />} />
         <Route path="/presupuesto" element={<Presupuesto data={data} onRefresh={loadAll} />} />
         <Route path="/plan" element={<Plan data={data} onRefresh={loadAll} />} />
-        <Route path="/chat" element={<Chat data={data} onSave={addTransaction} onRefresh={loadAll} />} />
         <Route path="/recordatorios" element={<Reminders data={data} onRefresh={loadAll} />} />
         <Route path="/onboarding" element={<Onboarding onDone={() => navigate('/')} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* En el Chat el botón + taparía el de enviar: ahí se captura escribiendo. */}
-      {location.pathname !== '/chat' && location.pathname !== '/ajustes' && <button
-        aria-label="Agregar movimiento"
-        onClick={() => setQuickAddOpen(true)}
-        className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-dorado text-tinta shadow-fab transition hover:bg-dorado/90 active:scale-95"
-        style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
-      >
-        <Icono nombre="mas" className="h-6 w-6" />
-      </button>}
-
-      <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg justify-around border-t border-borde bg-tarjeta pt-2" style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
-        {tabs.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.to === '/'}
-            className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center px-1 text-center text-[11px] leading-tight sm:px-3 sm:text-xs ${isActive ? 'font-semibold text-doradotexto ' : 'text-humo'}`}>
-            <span className="mb-0.5" aria-hidden="true"><Icono nombre={t.icon} className="h-6 w-6" /></span>
-            <span className="sm:hidden">{t.short}</span>
-            <span className="hidden sm:inline">{t.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <BarraPestanas />
+      <MenuLateral abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} hogar={data.household.name} />
 
       {quickAddOpen && (
         <QuickAddModal data={data} onClose={() => setQuickAddOpen(false)} onSave={async (tx) => { await addTransaction(tx); setQuickAddOpen(false) }} />
       )}
     </div>
     </PibbiProvider>
+    </ReaccionPibbiProvider>
   )
 }

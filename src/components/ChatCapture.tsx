@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppData } from '../App'
 import type { ProposedReminder, ReminderRecurrence, Transaction, TxType } from '../types'
-import { dedupeHash, formatMoney, parseAmount } from '../lib/format'
+import { dedupeHash, formatDateEs, formatMoney, parseAmount, todayIso } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import {
   amountMinorToUnits,
@@ -21,15 +21,17 @@ import { defPlan, esCortesia, puedeUsarIA } from '../lib/planes'
 import { registrarCapturaIA } from '../lib/planes-db'
 import Paywall from './Paywall'
 import PibbiReaction, { type ReactionContext } from './PibbiReaction'
-import Mascota from './Mascota'
-import PibbiPanel from './PibbiPanel'
 import { Icono } from './ui'
-import { usePibbi } from '../lib/pibbi'
+import { useReaccionPibbi } from '../lib/reaccion-pibbi'
 
 interface Props {
   data: AppData
   onSave: (tx: Omit<Transaction, 'id' | 'created_at' | 'household_id' | 'dedupe_hash'> & { dedupe_hash?: string | null }) => Promise<void>
   onRefresh: () => void
+  /** Lo primero de la plática: saludo de PIBBI y tarjetas del mes. */
+  intro?: ReactNode
+  /** El + de la barra: anotar a mano (formulario). */
+  onAnotarAMano?: () => void
 }
 
 interface ChatMessage {
@@ -125,9 +127,9 @@ const REVIEW_LABELS: Record<string, string> = {
  * La IA solo PROPONE. Nada se guarda sin que el usuario confirme
  * cada tarjeta editable. La captura manual (botón +) sigue intacta.
  */
-export default function ChatCapture({ data, onSave, onRefresh }: Props) {
-  const { name } = usePibbi()
-  const [panelOpen, setPanelOpen] = useState(false)
+export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAMano }: Props) {
+  const name = 'PIBBI'
+  const { pensar } = useReaccionPibbi()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [reminderDrafts, setReminderDrafts] = useState<ReminderDraft[]>([])
@@ -182,6 +184,12 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
     }
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, drafts.length, reminderDrafts.length, busy])
+
+  // Mientras lee una foto o un texto, PIBBI se mece arriba y lo dice.
+  useEffect(() => {
+    pensar(busy ? 'Haciendo cuentas…' : listening || recording ? 'Te escucho…' : null)
+  }, [busy, listening, recording, pensar])
+  useEffect(() => () => pensar(null), [pensar])
 
   // Zona horaria del dispositivo que captura. Se envía en cada llamada a
   // capture-parse para calcular "hoy" y "ayer" en esta zona.
@@ -257,8 +265,8 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
     pushMessage(
       'assistant',
       proposals.length === 1
-        ? `Te propongo un recordatorio para el ${proposals[0].due_date}. Revísalo abajo y confirma si está bien: no es un gasto, es solo un aviso.`
-        : `Te propongo ${proposals.length} recordatorios. Revisa cada tarjeta y confirma los que estén bien.`,
+        ? `¿Te aviso el ${formatDateEs(proposals[0].due_date)}? Revísalo abajo: es solo un aviso, no un gasto.`
+        : `Encontré ${proposals.length} avisos. Revisa cada uno y guarda los que estén bien.`,
     )
   }
 
@@ -276,8 +284,8 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
     pushMessage(
       'assistant',
       result.entries.length === 1
-        ? `Te propongo 1 movimiento por ${formatMoney(total, currency)}. Revísalo abajo y confirma si está bien.`
-        : `Te propongo ${result.entries.length} movimientos por ${formatMoney(total, currency)} en total. Revisa cada tarjeta y confirma las que estén bien.`,
+        ? `Entendí ${formatMoney(total, currency)}. Revísalo abajo y toca Guardar.`
+        : `Encontré ${result.entries.length} movimientos por ${formatMoney(total, currency)} en total. Revisa cada uno y guarda los que estén bien.`,
     )
   }
 
@@ -570,7 +578,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
       setDrafts((current) => current.filter((item) => item.id !== draft.id))
       pushMessage(
         'assistant',
-        `Guardado: ${formatMoney(amount, currency)}${draft.merchant ? ` en ${draft.merchant}` : ''} (${draft.date}). ${data.partner ? 'Ya se ve en ambos teléfonos.' : 'Ya se ve en tu app.'}`,
+        `Listo, anoté ${formatMoney(amount, currency)}${draft.merchant ? ` en ${draft.merchant}` : ''}${draft.date === todayIso() ? '' : ` del ${formatDateEs(draft.date)}`}. ${data.partner ? 'Ya lo ven los dos.' : 'Ya quedó en tu app.'}`,
       )
 
       // Cada captura confirmada suma al contador mensual del hogar.
@@ -661,101 +669,38 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-4 px-4 pb-40 pt-4">
-      {isEmpty ? (
-        <section className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-          <button
-            type="button"
-            onClick={() => setPanelOpen(true)}
-            aria-label={`Abrir el panel de ${name}`}
-            title={name}
-            className="mb-4 rounded-full transition-transform hover:scale-105 active:scale-95"
-          >
-            <Mascota pose="avatarCircular" circular alt={`${name}, tu cerdito`} className="h-24 w-24" />
-          </button>
-          <h1 className="mb-2 text-2xl font-bold text-crema">{name}</h1>
-          <p className="mb-2 text-sm text-crema">Hola, ¿qué registramos hoy?</p>
-          <p className="max-w-[36ch] text-[13px] leading-relaxed text-humo">
-            Escríbeme un gasto, mándame la foto de un ticket o de tu libreta, o graba una nota de voz.
-            Te propongo los movimientos y tú confirmas antes de guardar. Nada se guarda solo. Y si
-            quieres un aviso, dime “recuérdame pagar la renta”.
-          </p>
-        </section>
-      ) : (
-        <div className="space-y-3" aria-live="polite">
+    <div className="flex min-h-full flex-col gap-2.5 px-4 pt-1">
+      {intro}
+      {isEmpty && !intro && (
+        <p className="burbuja-pibbi">Hola, ¿qué anotamos hoy? Escríbeme un gasto, mándame la foto de un ticket o háblame.</p>
+      )}
+      {!isEmpty && (
+        <div className="flex flex-col gap-2.5" aria-live="polite">
           {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex items-start gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              {message.role === 'assistant' && (
-                <button
-                  type="button"
-                  onClick={() => setPanelOpen(true)}
-                  aria-label={`Abrir el panel de ${name}`}
-                  title={name}
-                  className="mt-0.5 shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95"
-                >
-                  <Mascota pose="avatarCircular" circular alt={`${name}, tu cerdito`} className="h-8 w-8" />
-                </button>
+            <div key={message.id} className={message.role === 'user' ? 'burbuja-yo' : 'burbuja-pibbi'}>
+              {message.imageUrl && (
+                <img src={message.imageUrl} alt="Foto enviada para anotar" className="mb-2 max-h-48 rounded-[14px] object-cover" />
               )}
-              {message.role === 'user' ? (
-                <div className="max-w-[85%] rounded-[20px] bg-elevado px-3 py-2 text-sm text-crema">
-                  {message.imageUrl && (
-                    <img
-                      src={message.imageUrl}
-                      alt="Foto enviada para capturar"
-                      className="mb-2 max-h-48 rounded-xl object-cover"
-                    />
-                  )}
-                  {message.text}
-                </div>
-              ) : (
-                <div className="max-w-[85%] py-2 text-sm leading-relaxed text-crema">
-                  {message.imageUrl && (
-                    <img
-                      src={message.imageUrl}
-                      alt="Foto enviada para capturar"
-                      className="mb-2 max-h-48 rounded-xl object-cover"
-                    />
-                  )}
-                  {message.text}
-                </div>
-              )}
+              {message.text}
             </div>
           ))}
           {busy && (
-            <div className="flex items-start gap-2">
-              <button
-                type="button"
-                onClick={() => setPanelOpen(true)}
-                aria-label={`Abrir el panel de ${name}`}
-                className="mt-0.5 shrink-0 rounded-full"
-              >
-                <Mascota pose="avatarCircular" circular alt={`${name}, tu cerdito`} className="h-8 w-8" />
-              </button>
-              <div
-                className="flex h-8 items-center gap-1.5 rounded-full bg-elevado px-3"
-                role="status"
-                aria-label={`${name} está escribiendo`}
-              >
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-humo" />
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-humo [animation-delay:150ms]" />
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-humo [animation-delay:300ms]" />
-              </div>
+            <div className="burbuja-pibbi flex h-10 items-center gap-1.5" role="status" aria-label={`${name} está pensando`}>
+              <span className="h-2 w-2 animate-pulse rounded-full bg-humo" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-humo [animation-delay:150ms]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-humo [animation-delay:300ms]" />
             </div>
           )}
         </div>
       )}
 
-      {panelOpen && <PibbiPanel open={panelOpen} onClose={() => setPanelOpen(false)} />}
       {reaction && <PibbiReaction contexto={reaction} />}
 
       {reminderDrafts.map((draft) => (
-        <article key={draft.id} className="tarjeta p-5 shadow-tarjeta">
+        <article key={draft.id} className="tarjeta w-[94%] self-start p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-crema">Recordatorio propuesto</h3>
-            <span className="chip">Sin guardar aún · no es un gasto</span>
+            <h3 className="text-[15px] font-semibold text-crema">¿Te aviso de este pago?</h3>
+            <span className="text-[12px] text-humo">Aún no se guarda</span>
           </div>
 
           {draft.proposal.needs_review.length > 0 && (
@@ -838,31 +783,31 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
             <p className="mb-3 text-xs italic text-humo">“{draft.proposal.original_text}”</p>
           )}
 
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setReminderDrafts((current) => current.filter((item) => item.id !== draft.id))}
+              className="btn-secundario h-10 px-3 text-[14px]"
+            >
+              No, gracias
+            </button>
             <button
               type="button"
               onClick={() => void confirmReminderDraft(draft)}
               disabled={savingId === draft.id}
-              className="btn-primario-chico flex-1 disabled:opacity-50"
+              className="btn-primario h-10 px-3 text-[14px]"
             >
-              {savingId === draft.id ? 'Guardando…' : 'Crear recordatorio'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setReminderDrafts((current) => current.filter((item) => item.id !== draft.id))}
-              className="btn-fantasma"
-            >
-              Descartar
+              {savingId === draft.id ? 'Guardando…' : 'Sí, avísame'}
             </button>
           </div>
         </article>
       ))}
 
       {drafts.map((draft) => (
-        <article key={draft.id} className="tarjeta p-5 shadow-tarjeta">
+        <article key={draft.id} className="tarjeta w-[94%] self-start p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-crema">Propuesta para revisar</h3>
-            <span className="chip">Sin guardar aún</span>
+            <h3 className="text-[15px] font-semibold text-crema">¿Así lo anoto?</h3>
+            <span className="text-[12px] text-humo">Aún no se guarda</span>
           </div>
 
           {draft.entry.needs_review.length > 0 && (
@@ -871,7 +816,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
             </p>
           )}
 
-          <div className="mb-3 grid grid-cols-3 gap-2">
+          <div className="segmentado mb-3">
             {(['gasto', 'ingreso', 'transferencia'] as TxType[]).map((type) => (
               <button
                 key={type}
@@ -882,20 +827,24 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
                     splitPct: type === 'transferencia' ? 100 : draft.splitPct,
                   })
                 }
-                className={draft.type === type ? 'chip-activo capitalize' : 'chip capitalize'}
+                className={draft.type === type ? 'segmento-activo' : 'segmento'}
               >
-                {type}
+                {type === 'gasto' ? 'Gasto' : type === 'ingreso' ? 'Ingreso' : 'Entre cuentas'}
               </button>
             ))}
           </div>
 
-          <label className="mb-1 block text-xs text-humo">Monto ({currency})</label>
-          <input
-            inputMode="decimal"
-            value={draft.amount}
-            onChange={(event) => updateDraft(draft.id, { amount: event.target.value })}
-            className="campo-chico mb-3 w-full text-lg font-bold"
-          />
+          <label className="sr-only" htmlFor={`monto-${draft.id}`}>Monto ({currency})</label>
+          <div className="mb-3 flex items-center justify-center">
+            <span className="text-[30px] font-bold text-humo">$</span>
+            <input
+              id={`monto-${draft.id}`}
+              inputMode="decimal"
+              value={draft.amount}
+              onChange={(event) => updateDraft(draft.id, { amount: event.target.value })}
+              className="campo-monto nums w-[60%] border-0 bg-transparent px-1 text-center text-[34px] font-bold tracking-tight text-crema outline-none focus-visible:ring-0"
+            />
+          </div>
 
           <div className="mb-3 grid grid-cols-2 gap-2">
             <div>
@@ -982,21 +931,21 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
             <p className="mb-3 text-xs italic text-humo">“{draft.entry.original_text}”</p>
           )}
 
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setDrafts((current) => current.filter((item) => item.id !== draft.id))}
+              className="btn-secundario h-10 px-3 text-[14px]"
+            >
+              Descartar
+            </button>
             <button
               type="button"
               onClick={() => void confirmDraft(draft)}
               disabled={savingId === draft.id}
-              className="btn-primario-chico flex-1 disabled:opacity-50"
+              className="btn-primario h-10 px-3 text-[14px]"
             >
-              {savingId === draft.id ? 'Guardando…' : 'Confirmar y guardar'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDrafts((current) => current.filter((item) => item.id !== draft.id))}
-              className="btn-fantasma"
-            >
-              Descartar
+              {savingId === draft.id ? 'Guardando…' : 'Guardar'}
             </button>
           </div>
         </article>
@@ -1013,8 +962,8 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
           event.preventDefault()
           void handleText(input)
         }}
-        className="fixed inset-x-4 z-40 mx-auto flex max-w-2xl items-end gap-2 rounded-full border border-borde bg-tarjeta p-2 shadow-elevado"
-        style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
+        className="fixed inset-x-0 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-[480px] items-end gap-1 rounded-[26px] border border-borde bg-tarjeta py-1 pl-1 pr-1 shadow-flotante"
+        style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
       >
         <input
           ref={fileRef}
@@ -1022,7 +971,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
           accept="image/*"
           capture="environment"
           className="hidden"
-          aria-label="Subir foto de ticket o libreta"
+          aria-label="Foto de un ticket o de tu libreta"
           onChange={(event) => {
             const file = event.target.files?.[0]
             if (file) void handleImage(file)
@@ -1030,31 +979,11 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
           }}
         />
 
-        <button
-          type="button"
-          aria-label="Subir foto de ticket o libreta"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy}
-          className="btn-icono h-10 w-10 shrink-0 disabled:opacity-50"
-        >
-          <Icono nombre="camara" className="h-5 w-5" />
-        </button>
-
-        <button
-          type="button"
-          aria-label={recording ? 'Detener grabación de voz' : listening ? 'Escuchando…' : 'Grabar nota de voz'}
-          onClick={() => {
-            if (recording) stopRecording()
-            else if (listening) recognitionRef.current?.stop()
-            else startDictation()
-          }}
-          disabled={busy || !speechSupported}
-          className={`btn-icono h-10 w-10 shrink-0 disabled:opacity-50 ${
-            recording || listening ? 'text-rojosuave' : ''
-          }`}
-        >
-          <Icono nombre="microfono" className="h-5 w-5" />
-        </button>
+        {onAnotarAMano && (
+          <button type="button" aria-label="Anotar a mano" title="Anotar a mano" onClick={onAnotarAMano} className="btn-icono h-10 w-10">
+            <Icono nombre="mas" className="h-[22px] w-[22px]" />
+          </button>
+        )}
 
         <textarea
           ref={textareaRef}
@@ -1070,19 +999,35 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
               void handleText(input)
             }
           }}
-          placeholder="Ej. Gasté $350 en Walmart…"
+          placeholder="Anota un gasto…"
           aria-label="Escribe un gasto, ingreso o transferencia"
-          className="min-h-10 min-w-0 flex-1 resize-none self-center bg-transparent px-1 py-2 text-sm leading-6 text-crema outline-none placeholder:text-humo"
+          className="min-h-10 min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-2 py-2 text-[16px] leading-6 text-crema outline-none placeholder:text-humo focus-visible:ring-0"
         />
 
-        <button
-          type="submit"
-          aria-label="Enviar"
-          disabled={busy || !input.trim()}
-          className="btn-primario flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-0 disabled:opacity-50"
-        >
-          <Icono nombre="flechaArriba" className="h-5 w-5" />
-        </button>
+        {input.trim() ? (
+          <button type="submit" aria-label="Enviar" disabled={busy} className="btn-primario h-10 w-10 shrink-0 p-0">
+            <Icono nombre="flechaArriba" className="h-5 w-5" />
+          </button>
+        ) : (
+          <>
+            <button type="button" aria-label="Foto de un ticket o de tu libreta" onClick={() => fileRef.current?.click()} disabled={busy} className="btn-icono h-10 w-10">
+              <Icono nombre="camara" className="h-[22px] w-[22px]" />
+            </button>
+            <button
+              type="button"
+              aria-label={recording ? 'Detener la nota de voz' : listening ? 'Te escucho… toca para terminar' : 'Hablar'}
+              onClick={() => {
+                if (recording) stopRecording()
+                else if (listening) recognitionRef.current?.stop()
+                else startDictation()
+              }}
+              disabled={busy || !speechSupported}
+              className={`btn-icono h-10 w-10 ${recording || listening ? 'bg-rojosuave/15 text-rojosuave' : ''}`}
+            >
+              <Icono nombre="microfono" className="h-[22px] w-[22px]" />
+            </button>
+          </>
+        )}
       </form>
 
       {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}

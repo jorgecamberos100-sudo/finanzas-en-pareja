@@ -5,11 +5,10 @@ import { monthTotals } from '../lib/split'
 import { defPlan, esCortesia, puedeCrearSobre } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import EnvelopeCard from '../components/EnvelopeCard'
-import Mascota from '../components/Mascota'
-import PibbiHeader from '../components/PibbiHeader'
-import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
 import Paywall from '../components/Paywall'
-import { ChipCategoria, Icono, IconoAlerta } from '../components/ui'
+import PibbiVivo from '../components/muse/PibbiVivo'
+import { Icono3D, Icono3DCategoria } from '../components/muse/Icono3D'
+import { IconoAlerta } from '../components/ui'
 import type { Category } from '../types'
 
 interface Props { data: AppData; onRefresh: () => void }
@@ -26,6 +25,8 @@ export default function Presupuesto({ data, onRefresh }: Props) {
   const [error, setError] = useState<string | null>(null)
   // Motivo del paywall (null = cerrado).
   const [paywall, setPaywall] = useState<string | null>(null)
+  const [abierto, setAbierto] = useState<string | null>(null)
+  const [verOtras, setVerOtras] = useState(false)
 
   const { ingresos } = useMemo(() => monthTotals(data.transactions, month), [data.transactions, month])
   const spentByCategory = useMemo(() => {
@@ -116,160 +117,137 @@ export default function Presupuesto({ data, onRefresh }: Props) {
     startEditLimit(c)
   }
 
-  return (
-    <main className="space-y-5 p-5">
-      <PibbiHeader
-        pose={PAGE_PIBBI_POSES.presupuesto}
-        title="Presupuesto"
-        className="-mx-5 -mt-5 px-5 pb-3 pt-3"
-        subtitle={<>{budgeted.length} sobres este mes · Plan {defPlan(data.plan).nombre}</>}
-      />
+  const cercaDelLimite = budgeted.filter((c) => c.monthly_limit > 0 && (spentByCategory.get(c.id) ?? 0) / c.monthly_limit >= 0.8)
+  const vanBien = budgeted.filter((c) => !cercaDelLimite.includes(c))
+  const fila = (c: Category) => (
+    <EnvelopeCard
+      key={c.id}
+      category={c}
+      spent={spentByCategory.get(c.id) ?? 0}
+      currency={currency}
+      abierto={abierto === c.id}
+      onTocar={() => setAbierto((v) => (v === c.id ? null : c.id))}
+      onTransfer={(cat) => { setTransferFrom(cat); setEditingCategory(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+      onEditLimit={(cat) => { startEditLimit(cat); setTransferFrom(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+    />
+  )
 
-      <section className="tarjeta grid grid-cols-3 divide-x divide-borde text-center">
-        <div className="min-w-0 p-3">
-          <p className="text-xs text-humo">Ingresos</p>
-          <p className="nums text-sm font-bold text-verde">{formatMoney(ingresos, currency)}</p>
+  return (
+    <main className="px-4">
+      <h1 className="titulo-pantalla">Sobres</h1>
+      <p className="mt-1 px-1 text-[15px] text-humo">Cuánto le toca a cada cosa este mes</p>
+
+      <section className="tarjeta mt-4 flex items-center gap-3 p-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-humo">Sin repartir</p>
+          <p className="nums text-[26px] font-bold leading-tight tracking-tight text-crema">{formatMoney(porAsignar, currency)}</p>
+          <p className="text-[12px] text-humo">Entró {formatMoney(ingresos, currency)} · repartido {formatMoney(totalBudget, currency)}</p>
         </div>
-        <div className="min-w-0 p-3">
-          <p className="text-xs text-humo">Presupuestado</p>
-          <p className="nums text-sm font-bold">{formatMoney(totalBudget, currency)}</p>
-        </div>
-        <div className="min-w-0 p-3">
-          <p className="text-xs text-humo">Por asignar</p>
-          <p className="nums text-sm font-bold text-crema">{formatMoney(porAsignar, currency)}</p>
-        </div>
+        {unbudgeted.length > 0 && (
+          <button onClick={() => setVerOtras(true)} className="btn-primario-chico">Repartir</button>
+        )}
       </section>
 
       {recurringTotal > 0 && (
-        <p className="text-sm text-humo">
-          Gastos fijos de este mes: <strong>{formatMoney(recurringTotal, currency)}</strong>. Te quedan libres <strong>{formatMoney(disponibleReal, currency)}</strong>.
+        <p className="mt-3 px-1 text-[13px] text-humo">
+          Sus pagos fijos del mes suman {formatMoney(recurringTotal, currency)}; después de esos les quedan {formatMoney(disponibleReal, currency)} libres.
         </p>
       )}
 
       {pasados.length > 0 && (
-        <div className="tarjeta flex items-center gap-3 border border-borde p-3">
-          <Mascota pose="pensativo" className="h-14 w-14 shrink-0" />
-          <p className="text-sm">
-            Te pasaste un poco en {pasados.map((c) => c.name).join(', ')}, sin drama, lo ajustamos el próximo mes.
-          </p>
+        <div className="tarjeta mt-3 flex items-center gap-3 p-3">
+          <PibbiVivo className="h-12" sinSombra />
+          <p className="text-[14px] text-crema">Te pasaste un poco en {pasados.map((c) => c.name).join(', ')}, sin drama, lo ajustamos el próximo mes.</p>
         </div>
       )}
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}
         </div>
       )}
 
       {editingCategory && (
-        <div className="tarjeta border border-dorado/40 bg-dorado/5 p-4">
-          <h3 className="flex items-center gap-2 font-bold">
-            <ChipCategoria nombre={editingCategory.name} group={editingCategory.group} className="h-7 w-7" />
-            Ajustar límite mensual: {editingCategory.name}
-          </h3>
-          <p className="mt-1 text-xs text-humo">Escribe el nuevo monto presupuestado para este sobre.</p>
-          <input
-            value={newLimit}
-            onChange={(e) => setNewLimit(e.target.value)}
-            inputMode="decimal"
-            placeholder="Nuevo límite mensual (ej. 3500)"
-            className="campo-chico my-2 w-full"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={saveCategoryLimit}
-              disabled={busy}
-              className="btn-primario-chico flex-1"
-            >
-              {busy ? 'Guardando…' : 'Guardar nuevo límite'}
-            </button>
-            <button
-              onClick={() => { setEditingCategory(null); setError(null) }}
-              className="btn-fantasma"
-            >
-              Cancelar
-            </button>
+        <div className="tarjeta mt-3 p-4">
+          <div className="flex items-center gap-3">
+            <Icono3DCategoria nombre={editingCategory.name} group={editingCategory.group} className="h-9 w-9" />
+            <div>
+              <p className="text-[15px] font-semibold text-crema">{editingCategory.name}</p>
+              <p className="text-[13px] text-humo">¿Cuánto le toca cada mes?</p>
+            </div>
+          </div>
+          <input value={newLimit} onChange={(e) => setNewLimit(e.target.value)} inputMode="decimal" placeholder="Ej. 3500" aria-label="Monto del mes" className="campo my-3" autoFocus />
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => { setEditingCategory(null); setError(null) }} className="btn-secundario h-10 text-[14px]">Cancelar</button>
+            <button onClick={saveCategoryLimit} disabled={busy} className="btn-primario h-10 text-[14px]">{busy ? 'Guardando…' : 'Guardar'}</button>
           </div>
         </div>
-      )}
-
-      {budgeted.map((c) => (
-        <EnvelopeCard
-          key={c.id}
-          category={c}
-          spent={spentByCategory.get(c.id) ?? 0}
-          currency={currency}
-          onTransfer={setTransferFrom}
-          onEditLimit={startEditLimit}
-        />
-      ))}
-      {budgeted.length === 0 && <p className="text-sm text-humo">Todavía no tienes sobres. Asigna presupuesto a una categoría de abajo.</p>}
-
-      {unbudgeted.length > 0 && (
-        <section className="tarjeta border border-borde p-4">
-          <h2 className="mb-2 text-sm font-bold text-humo">Otras categorías (sin presupuesto asignado)</h2>
-          <div className="space-y-2">
-            {unbudgeted.map((c) => (
-              <div key={c.id} className="flex items-center justify-between gap-2 rounded-[14px] bg-elevado p-2.5 text-sm">
-                <span className="flex min-w-0 items-center gap-2 font-medium">
-                  <ChipCategoria nombre={c.name} group={c.group} className="h-7 w-7" />
-                  <span className="truncate">{c.name}</span>
-                </span>
-                <button
-                  onClick={() => intentarAsignarSobre(c)}
-                  className="btn-secundario-chico shrink-0"
-                >
-                  + Asignar presupuesto
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
       {transferFrom && (
-        <div className="tarjeta border border-dorado/40 bg-dorado/5 p-4">
-          <h3 className="font-bold">Traspasar desde {transferFrom.name}</h3>
-          <select
-            value={transferTo}
-            onChange={(e) => setTransferTo(e.target.value)}
-            className="campo-chico mb-2 mt-2 w-full"
-          >
-            <option value="">Hacia…</option>
+        <div className="tarjeta mt-3 p-4">
+          <p className="text-[15px] font-semibold text-crema">Pasar dinero de {transferFrom.name}</p>
+          <select value={transferTo} onChange={(e) => setTransferTo(e.target.value)} aria-label="Hacia qué sobre" className="campo mt-3">
+            <option value="">¿A qué sobre?</option>
             {budgeted.filter((c) => c.id !== transferFrom.id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input
-            value={transferAmount}
-            onChange={(e) => setTransferAmount(e.target.value)}
-            inputMode="decimal"
-            placeholder="Monto"
-            className="campo-chico mb-2 w-full"
-          />
-          <div className="flex gap-2">
-            <button onClick={doTransfer} disabled={busy} className="btn-primario-chico flex-1">
-              {busy ? 'Traspasando…' : 'Confirmar traspaso'}
-            </button>
-            <button onClick={() => { setTransferFrom(null); setError(null) }} className="btn-fantasma">
-              Cancelar
-            </button>
+          <input value={transferAmount} onChange={(e) => setTransferAmount(e.target.value)} inputMode="decimal" placeholder="¿Cuánto?" aria-label="Monto" className="campo my-3" />
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => { setTransferFrom(null); setError(null) }} className="btn-secundario h-10 text-[14px]">Cancelar</button>
+            <button onClick={doTransfer} disabled={busy} className="btn-primario h-10 text-[14px]">{busy ? 'Pasando…' : 'Pasar'}</button>
           </div>
         </div>
       )}
 
-      <section>
-        <h2 className="mb-2 font-bold">Recurrentes (gastos fijos y suscripciones)</h2>
-        {data.recurring.length === 0 && <p className="text-sm text-humo">Sin recurrentes. Las suscripciones se restan del disponible del mes.</p>}
-        {data.recurring.map((r) => (
-          <div key={r.id} className="tarjeta mb-2 flex justify-between p-3 text-sm">
-            <span className="flex items-center gap-2">
-              <Icono nombre="repetir" className="h-4 w-4 text-humo" />
-              {r.title} · día {r.due_day}
-            </span>
-            <strong className="nums">{formatMoney(r.amount, currency)}</strong>
+      {cercaDelLimite.length > 0 && (<><p className="etiqueta-grupo">Cerca del límite</p><div className="grupo">{cercaDelLimite.map(fila)}</div></>)}
+      {vanBien.length > 0 && (<><p className="etiqueta-grupo">Van bien</p><div className="grupo">{vanBien.map(fila)}</div></>)}
+
+      {budgeted.length === 0 && (
+        <div className="mt-8 flex flex-col items-center text-center">
+          <PibbiVivo className="h-28" />
+          <p className="mt-4 text-[17px] font-semibold text-crema">Aún no tienen sobres</p>
+          <p className="mt-1 max-w-[32ch] text-[14px] text-humo">Un sobre es lo que le toca a cada cosa del mes, como el súper o la gasolina. Escojan uno abajo.</p>
+        </div>
+      )}
+
+      {unbudgeted.length > 0 && (
+        <>
+          <button onClick={() => setVerOtras((v) => !v)} className="etiqueta-grupo flex w-full items-center justify-between" aria-expanded={verOtras || budgeted.length === 0}>
+            <span>Cosas sin sobre ({unbudgeted.length})</span>
+            <span className="text-doradotexto">{verOtras || budgeted.length === 0 ? 'Ocultar' : 'Ver'}</span>
+          </button>
+          {(verOtras || budgeted.length === 0) && (
+            <div className="grupo">
+              {unbudgeted.map((c) => (
+                <div key={c.id} className="renglon">
+                  <Icono3DCategoria nombre={c.name} group={c.group} className="h-9 w-9" />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-crema">{c.name}</span>
+                  <button onClick={() => intentarAsignarSobre(c)} className="text-[14px] font-semibold text-doradotexto">Darle sobre</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {data.recurring.length > 0 && (
+        <>
+          <p className="etiqueta-grupo">Pagos fijos y suscripciones</p>
+          <div className="grupo">
+            {data.recurring.map((r) => (
+              <div key={r.id} className="renglon">
+                <Icono3D nombre="spiral-calendar" className="h-9 w-9" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold text-crema">{r.title}</p>
+                  <p className="text-[13px] text-humo">Cada mes, el día {r.due_day}</p>
+                </div>
+                <p className="nums text-[15px] font-semibold text-crema">{formatMoney(r.amount, currency)}</p>
+              </div>
+            ))}
           </div>
-        ))}
-        <p className="text-xs text-humo">Total gastado en sobres este mes: {formatMoney(totalSpent, currency)} de {formatMoney(totalBudget, currency)} presupuestados.</p>
-      </section>
+        </>
+      )}
+      {budgeted.length > 0 && <p className="mt-4 px-1 text-[12px] text-humo">Este mes llevan {formatMoney(totalSpent, currency)} de {formatMoney(totalBudget, currency)} en sus sobres.</p>}
 
       {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
     </main>

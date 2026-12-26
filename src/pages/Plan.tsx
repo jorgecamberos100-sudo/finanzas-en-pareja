@@ -5,11 +5,11 @@ import { defPlan, esCortesia, puedeCrearMeta } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import GoalCard from '../components/GoalCard'
 import Paywall from '../components/Paywall'
-import PibbiHeader from '../components/PibbiHeader'
-import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
+import PibbiVivo from '../components/muse/PibbiVivo'
+import { Icono3D } from '../components/muse/Icono3D'
 import PibbiReaction, { type ReactionContext } from '../components/PibbiReaction'
 import type { Account, Goal } from '../types'
-import { Confirmar, IconoAlerta, IconoCheck, IconoLapiz } from '../components/ui'
+import { Confirmar, IconoAlerta, IconoCheck } from '../components/ui'
 
 interface Props { data: AppData; onRefresh: () => void }
 
@@ -142,164 +142,105 @@ export default function Plan({ data, onRefresh }: Props) {
     onRefresh()
   }
 
+  const tipoCuenta: Record<string, string> = { banco: 'Banco', efectivo: 'Efectivo', tarjeta: 'Tarjeta de crédito', deuda: 'Deuda' }
   return (
-    <main className="space-y-5 p-5">
-      <PibbiHeader
-        pose={PAGE_PIBBI_POSES.plan}
-        title="Plan"
-        subtitle="Tus metas, tus cuentas y tu revisión."
-        className="-mx-5 -mt-5 px-5 pb-3 pt-3"
-      />
+    <main className="px-4">
+      <h1 className="titulo-pantalla">Metas</h1>
+      <p className="mt-1 px-1 text-[15px] text-humo">{data.partner ? 'Lo que están juntando juntos' : 'Lo que estás juntando'}</p>
 
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
-          <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}
-        </div>
-      )}
-      {message && (
-        <div role="status" className="flex items-start gap-2 rounded-[14px] bg-verde/10 p-3 text-sm text-verde">
-          <IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />{message}
-        </div>
-      )}
-
-      {/* Una sección a la vez: antes las tres (metas, cuentas, revisión)
-          se apilaban en un scroll largo y nada se encontraba. El control
-          segmentado deja ver una sola; los avisos de error/éxito quedan
-          arriba del control para que siempre se vean. */}
-      <div role="tablist" aria-label="Secciones del plan" className="flex rounded-full border border-borde bg-elevado p-1">
-        {([['metas', 'Metas'], ['cuentas', 'Cuentas'], ['revision', 'Revisión']] as const).map(([clave, etiqueta]) => (
-          <button
-            key={clave}
-            type="button"
-            role="tab"
-            aria-selected={seccion === clave}
-            onClick={() => setSeccion(clave)}
-            className={`flex-1 rounded-full px-2 py-2 text-sm font-semibold ${seccion === clave ? 'bg-dorado text-tinta shadow-tarjeta' : 'text-humo'}`}
-          >
+      <div role="tablist" aria-label="Secciones" className="segmentado mt-4">
+        {([['metas', 'Metas'], ['cuentas', 'Cuentas'], ['revision', data.partner ? 'Su cita' : 'Revisión']] as const).map(([clave, etiqueta]) => (
+          <button key={clave} type="button" role="tab" aria-selected={seccion === clave} onClick={() => setSeccion(clave)} className={seccion === clave ? 'segmento-activo' : 'segmento'}>
             {etiqueta}
           </button>
         ))}
       </div>
 
-      {seccion === 'metas' && (
-      <section>
-        <h2 className="mb-2 font-bold">{data.partner ? 'Metas compartidas' : 'Mis metas'}</h2>
-        <p className="mb-2 text-xs text-humo">
-          {data.goals.length} {data.goals.length === 1 ? 'meta' : 'metas'} · Plan {defPlan(data.plan).nombre}
-        </p>
-        {data.goals.map((g) => (
-          <div key={g.id} className="mb-3">
-            <GoalCard goal={g} currency={currency} onContribute={contribute} onDelete={(goal) => setMetaAEliminar(goal)} />
-          </div>
-        ))}
-        {data.goals.length === 0 && <p className="mb-3 text-sm text-humo">Sin metas todavía. Crea la primera abajo.</p>}
-        <div className="tarjeta p-4">
-          <h3 className="mb-2 font-bold">Nueva meta</h3>
-          <input
-            value={goalName}
-            onChange={(e) => setGoalName(e.target.value)}
-            placeholder="Nombre (ej. Vacaciones en la playa)"
-            className="campo-chico mb-2"
-          />
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              value={goalTarget}
-              onChange={(e) => setGoalTarget(e.target.value)}
-              inputMode="decimal"
-              placeholder="Monto objetivo"
-              className="campo-chico min-w-0 flex-1"
-            />
-            <input
-              value={goalDate}
-              onChange={(e) => setGoalDate(e.target.value)}
-              type="date"
-              className="campo-chico min-w-0 flex-1"
-            />
-          </div>
-          <button
-            onClick={createGoal}
-            disabled={busy}
-            className="btn-primario mt-2 w-full"
-          >
-            {busy ? 'Creando…' : 'Crear meta'}
-          </button>
+      {error && (
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
+          <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}
         </div>
-      </section>)}
+      )}
+      {message && (
+        <div role="status" className="mt-3 flex items-start gap-2 rounded-[16px] bg-verde/10 p-3 text-sm text-verde">
+          <IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />{message}
+        </div>
+      )}
+      {reaction && <PibbiReaction contexto={reaction} />}
+
+      {seccion === 'metas' && (
+        <section className="mt-4 space-y-3">
+          {data.goals.map((g) => (
+            <GoalCard key={g.id} goal={g} currency={currency} onContribute={contribute} onDelete={(goal) => setMetaAEliminar(goal)} />
+          ))}
+          {data.goals.length === 0 && (
+            <div className="flex flex-col items-center py-4 text-center">
+              <PibbiVivo className="h-24" />
+              <p className="mt-3 text-[17px] font-semibold text-crema">¿Para qué quieren juntar?</p>
+              <p className="mt-1 max-w-[30ch] text-[14px] text-humo">Un viaje, un fondo para emergencias, algo para la casa. Pónganle nombre y monto.</p>
+            </div>
+          )}
+          <div className="tarjeta p-4">
+            <p className="text-[15px] font-semibold text-crema">Nueva meta</p>
+            <input value={goalName} onChange={(e) => setGoalName(e.target.value)} placeholder="Nombre, ej. Viaje a Cancún" aria-label="Nombre de la meta" className="campo mt-3" />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <input value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} inputMode="decimal" placeholder="¿Cuánto?" aria-label="Monto de la meta" className="campo min-w-0" />
+              <input value={goalDate} onChange={(e) => setGoalDate(e.target.value)} type="date" aria-label="Para cuándo" className="campo min-w-0" />
+            </div>
+            <button onClick={createGoal} disabled={busy} className="btn-primario mt-3 w-full">{busy ? 'Creando…' : 'Crear meta'}</button>
+          </div>
+        </section>
+      )}
 
       {seccion === 'cuentas' && (
-      <section>
-        <h2 className="mb-2 font-bold">Cuentas y patrimonio</h2>
-        {editingAccount && (
-          <div className="mb-3 rounded-[20px] border border-dorado/40 bg-dorado/5 p-4">
-            <h3 className="font-bold">Ajustar saldo: {editingAccount.name}</h3>
-            <p className="mt-1 text-xs text-humo">Actualiza el saldo actual de esta cuenta para conciliar tu dinero.</p>
-            <input
-              value={accountBalance}
-              onChange={(e) => setAccountBalance(e.target.value)}
-              inputMode="decimal"
-              placeholder="Saldo actual"
-              className="campo-chico my-2"
-            />
-            <div className="flex gap-2">
-              <button
-                onClick={updateAccountBalance}
-                disabled={busy}
-                className="btn-primario flex-1"
-              >
-                {busy ? 'Actualizando…' : 'Guardar saldo'}
-              </button>
-              <button
-                onClick={() => setEditingAccount(null)}
-                className="btn-secundario-chico"
-              >
-                Cancelar
-              </button>
-            </div>
+        <section className="mt-4">
+          <div className="tarjeta p-4">
+            <p className="text-[13px] text-humo">Lo que tienen (cuentas menos deudas)</p>
+            <p className="nums mt-1 text-[28px] font-bold tracking-tight text-crema">{formatMoney(patrimonio, currency)}</p>
           </div>
-        )}
-
-        {data.accounts.map((a) => (
-          <div key={a.id} className="tarjeta mb-2 flex items-center justify-between p-3 text-sm">
-            <div className="min-w-0 pr-2">
-              <p className="truncate font-semibold">{a.name}</p>
-              <p className="text-xs text-humo">{a.type} · {a.visibility === 'privada' ? 'privada' : a.visibility === 'solo_saldo' ? 'solo saldo' : 'compartida'}</p>
+          {editingAccount && (
+            <div className="tarjeta mt-3 p-4">
+              <p className="text-[15px] font-semibold text-crema">¿Cuánto hay hoy en {editingAccount.name}?</p>
+              <input value={accountBalance} onChange={(e) => setAccountBalance(e.target.value)} inputMode="decimal" placeholder="Saldo de hoy" aria-label="Saldo de hoy" className="campo my-3" autoFocus />
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setEditingAccount(null)} className="btn-secundario h-10 text-[14px]">Cancelar</button>
+                <button onClick={updateAccountBalance} disabled={busy} className="btn-primario h-10 text-[14px]">{busy ? 'Guardando…' : 'Guardar'}</button>
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <strong className={a.type === 'deuda' || a.type === 'tarjeta' ? 'text-rojosuave' : ''}>{formatMoney(a.balance, currency)}</strong>
-              <button
-                onClick={() => { setEditingAccount(a); setAccountBalance(String(a.balance)); setError(null); setMessage(null) }}
-                title="Ajustar saldo"
-                aria-label={`Ajustar saldo de ${a.name}`}
-                className="btn-icono"
-              >
-                <IconoLapiz className="h-4 w-4" />
-              </button>
-            </div>
+          )}
+          <p className="etiqueta-grupo">Sus cuentas</p>
+          <div className="grupo">
+            {data.accounts.map((a) => {
+              const debe = a.type === 'deuda' || a.type === 'tarjeta'
+              return (
+                <button key={a.id} onClick={() => { setEditingAccount(a); setAccountBalance(String(a.balance)); setError(null); setMessage(null) }} className="renglon w-full text-left" aria-label={`Cambiar el saldo de ${a.name}`}>
+                  <Icono3D nombre={debe ? 'credit-card' : a.type === 'efectivo' ? 'dollar-banknote' : 'bank'} className="h-9 w-9" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-semibold text-crema">{a.name}</p>
+                    <p className="text-[13px] text-humo">{tipoCuenta[a.type] ?? a.type} · {a.visibility === 'privada' ? 'solo la ves tú' : a.visibility === 'solo_saldo' ? 'tu pareja ve el saldo' : 'compartida'}</p>
+                  </div>
+                  <p className={`nums text-[15px] font-semibold ${debe ? 'text-rojosuave' : 'text-crema'}`}>{formatMoney(a.balance, currency)}</p>
+                </button>
+              )
+            })}
           </div>
-        ))}
-        <p className="mt-3 text-sm">Patrimonio (activos − deudas): <strong>{formatMoney(patrimonio, currency)}</strong></p>
-      </section>)}
+          <p className="mt-2 px-1 text-[12px] text-humo">Toca una cuenta para poner su saldo de hoy.</p>
+        </section>
+      )}
 
       {seccion === 'revision' && (
-      <section className="tarjeta p-4">
-        <h2 className="font-bold">{data.partner ? 'Money date' : 'Mi revisión'}</h2>
-        <p className="mb-2 text-sm text-humo">{data.partner ? 'Revisión en pareja: resumen del período, notas y acuerdos, y liquidación de la deuda mutua (se liquida desde el chat con PIBBI).' : 'Tu revisión: resumen del período, notas y acuerdos.'}</p>
-        <textarea
-          value={moneyNotes}
-          onChange={(e) => setMoneyNotes(e.target.value)}
-          placeholder="Notas y acuerdos de hoy…"
-          rows={3}
-          className="campo-chico mb-2"
-        />
-        <button
-          onClick={saveMoneyDate}
-          disabled={busy}
-          className="btn-primario w-full"
-        >
-          {busy ? 'Guardando…' : data.partner ? 'Guardar money date' : 'Guardar revisión'}
-        </button>
-        {reaction && <div className="mt-2"><PibbiReaction contexto={reaction} /></div>}
-      </section>)}
+        <section className="tarjeta mt-4 p-4">
+          <div className="flex items-center gap-3">
+            <PibbiVivo className="h-14" sinSombra />
+            <div>
+              <p className="text-[17px] font-semibold text-crema">{data.partner ? 'Su cita del mes' : 'Tu revisión del mes'}</p>
+              <p className="text-[14px] text-humo">10 minutos para ver cómo les fue y qué acuerdan.</p>
+            </div>
+          </div>
+          <textarea value={moneyNotes} onChange={(e) => setMoneyNotes(e.target.value)} placeholder="¿Qué acordaron hoy?" aria-label="Notas y acuerdos" rows={4} className="campo mt-3" />
+          <button onClick={saveMoneyDate} disabled={busy} className="btn-primario mt-3 w-full">{busy ? 'Guardando…' : 'Guardar acuerdos'}</button>
+        </section>
+      )}
 
       {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
 

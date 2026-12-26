@@ -3,15 +3,8 @@ import { supabase, setHouseholdId, getHouseholdId, findMyHouseholdId } from '../
 import { traducirErrorAuth, esCorreoYaRegistrado } from '../lib/auth'
 import { crearHogar } from '../lib/household'
 import { resolverSesionExistente } from '../lib/google-auth'
-import Mascota from '../components/Mascota'
-import PibbiHeader from '../components/PibbiHeader'
-import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
-import PibbiDresser from '../components/PibbiDresser'
-import PibbiNameEditor from '../components/PibbiNameEditor'
-import ThemeToggle from '../components/ThemeToggle'
 import GoogleSignInButton from '../components/GoogleSignInButton'
-import { usePibbi } from '../lib/pibbi'
-import { saludoPibbi } from '../lib/pibbi-identidad'
+import PibbiVivo from '../components/muse/PibbiVivo'
 import { Icono, PasoBarra } from '../components/ui'
 import { entrarDemo } from '../lib/demo'
 
@@ -33,9 +26,8 @@ const SEED_CATEGORIES = [
   { group: 'Ingresos', name: 'Sueldo', icon: '💼', monthly_limit: 0, rollover: false },
 ]
 
-/** Wizard de 5 pasos: cuenta → modo (solo o en pareja) → invitación opcional → viste a PIBBI → listo. */
+/** Wizard de 5 pasos: cuenta → modo (solo o en pareja) → invitación opcional → preparar cuentas → listo. */
 export default function Onboarding({ onDone }: Props) {
-  const { name: mascotName, vibe } = usePibbi()
   const [step, setStep] = useState(1)
   /** Paso 1 tiene dos modos: registrarse (nuevo) o iniciar sesión (ya tiene cuenta). */
   const [mode, setMode] = useState<'registro' | 'login'>('registro')
@@ -212,23 +204,22 @@ export default function Onboarding({ onDone }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-lg p-5">
-      <div className="mb-6 flex items-center justify-between">
-        <PasoBarra paso={step} total={5} className="flex-1" />
-        <ThemeToggle className="ml-4 rounded-full border border-borde bg-tarjeta p-2 text-crema" />
+    <div className="mx-auto max-w-lg px-5 pb-10" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
+      {/* PIBBI arriba al centro con su nombre, como en toda la app. */}
+      <div className="flex flex-col items-center">
+        <PibbiVivo className="h-[104px]" reaccion={step === 5 ? { tipo: 'baile', id: 5 } : null} />
+        <span className="relative z-10 -mt-3 rounded-[10px] bg-tarjeta px-2.5 py-[3px] text-[12px] font-semibold text-crema shadow-flotante">PIBBI</span>
       </div>
+      {step > 1 && step < 5 && <PasoBarra paso={step} total={5} className="mx-auto mt-5 max-w-[240px]" />}
 
       {step === 1 && (
         <section>
-          <div className="mb-4 flex items-start gap-3">
-            <Mascota className="h-16 w-16 shrink-0" />
-            <p className="rounded-[20px] rounded-tl-sm bg-elevado p-3 text-sm text-crema">
-              {saludoPibbi(vibe, mascotName).replace(/[🐷🙋🎉]/gu, '')}
-            </p>
-          </div>
+          <p className="burbuja-pibbi mx-auto mb-6 mt-5 block w-fit max-w-[90%] text-center">
+            Hola, soy PIBBI. Les ayudo a llevar las cuentas de los dos, sin hojas de cálculo.
+          </p>
           {mode === 'login' ? (
             <>
-              <h1 className="text-2xl font-bold">Inicia sesión</h1>
+              <h1 className="text-[26px] font-bold tracking-tight">Inicia sesión</h1>
               <p className="mb-4 text-humo">Entra con el correo y la contraseña con los que creaste tu cuenta.</p>
               <input
                 value={email}
@@ -270,7 +261,7 @@ export default function Onboarding({ onDone }: Props) {
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-bold">Crea tu cuenta</h1>
+              <h1 className="text-[26px] font-bold tracking-tight">Crea tu cuenta</h1>
               <p className="mb-4 text-humo">Si luego invitas a tu pareja, tendrá su propio login y todo se sincroniza en tiempo real.</p>
               <input
                 value={name}
@@ -348,15 +339,11 @@ export default function Onboarding({ onDone }: Props) {
 
       {step === 2 && (
         <section>
-          <PibbiHeader
-            pose={PAGE_PIBBI_POSES.onboarding}
-            title="¿Cómo quieres usar la app?"
-            subtitle="Puedes usarla solo por ahora e invitar a tu pareja después, o en pareja desde el inicio."
-            className="mb-4"
-          />
+          <h1 className="mt-5 text-[26px] font-bold tracking-tight">¿Cómo la van a usar?</h1>
+          <p className="mb-4 mt-1 text-[15px] text-humo">Puedes usarla solo por ahora e invitar a tu pareja después, o en pareja desde el inicio.</p>
 
           {/* Modo individual: hogar de 1 persona, sin código ni invitación obligatoria. */}
-          <div className="tarjeta mb-4 border border-borde p-4">
+          <div className="tarjeta mb-4 p-4">
             <p className="text-lg font-bold">Solo yo por ahora</p>
             <p className="mb-3 text-sm text-humo">Tu hogar es solo tuyo. Sin códigos y sin invitar a nadie por ahora; podrás invitar a tu pareja cuando quieras desde Inicio.</p>
             <button onClick={() => void createHousehold(true)} disabled={busy} className="btn-primario w-full">
@@ -371,7 +358,7 @@ export default function Onboarding({ onDone }: Props) {
           </div>
 
           {/* Ruta principal en pareja: el primero crea el hogar. No necesita ningún código. */}
-          <div className="tarjeta mb-4 border border-dorado/40 p-4">
+          <div className="tarjeta mb-4 p-4">
             <p className="text-lg font-bold">Soy el primero: crear nuestro hogar</p>
             <p className="mb-3 text-sm text-humo">Tú creas el hogar y la app te da un código para compartir con tu pareja. No necesitas ningún código para esto.</p>
             <input
@@ -392,7 +379,7 @@ export default function Onboarding({ onDone }: Props) {
           </div>
 
           {/* Ruta secundaria: solo para quien ya recibió un código de su pareja. */}
-          <div className="tarjeta border border-borde bg-elevado p-4">
+          <div className="tarjeta p-4">
             <p className="text-lg font-bold">Mi pareja ya creó el hogar</p>
             <p className="mb-3 text-sm text-humo">Solo si tu pareja ya creó el hogar y te pasó su código.</p>
             {joinExpanded ? (
@@ -436,15 +423,11 @@ export default function Onboarding({ onDone }: Props) {
 
       {step === 3 && (
         <section>
-          <PibbiHeader
-            pose={PAGE_PIBBI_POSES.onboarding}
-            title={soloMode ? 'Invita a tu pareja (opcional)' : 'Invita a tu pareja'}
-            subtitle={soloMode
-              ? 'Si algún día quieres compartir la app, este es tu código. No es obligatorio: puedes seguir usando la app solo.'
-              : 'Comparte este código o enlace. Tu pareja crea su cuenta y se une con él.'}
-            className="mb-4"
-          />
-          <div className="tarjeta mb-4 border border-borde bg-elevado p-4 text-center">
+          <h1 className="mt-5 text-[26px] font-bold tracking-tight">{soloMode ? 'Invita a tu pareja cuando quieras' : 'Invita a tu pareja'}</h1>
+          <p className="mb-4 mt-1 text-[15px] text-humo">{soloMode
+            ? 'Si algún día quieres compartir la app, este es tu código. No es obligatorio: puedes seguir usándola solo.'
+            : 'Mándale este código o enlace. Tu pareja crea su cuenta y se une con él.'}</p>
+          <div className="tarjeta mb-4 p-4 text-center">
             <p className="nums text-3xl font-extrabold tracking-widest text-crema">{inviteCode}</p>
             <p className="mt-1 break-all text-sm text-humo">{`${window.location.origin}/onboarding?codigo=${inviteCode}`}</p>
           </div>
@@ -456,32 +439,24 @@ export default function Onboarding({ onDone }: Props) {
 
       {step === 4 && (
         <section>
-          <h1 className="text-2xl font-bold">Viste a {mascotName}</h1>
-          <p className="mb-4 text-humo">Ponle nombre y elige la prenda de tu {mascotName}. Puedes cambiar todo cuando quieras desde Inicio, tocando a tu cerdito. Este paso es opcional.</p>
-          <div className="tarjeta mb-4 border border-borde p-4">
-            <PibbiNameEditor title="Ponle nombre a tu cerdito" />
-          </div>
-          <div className="tarjeta mb-4 border border-borde p-4">
-            <PibbiDresser title="Prendas" />
-          </div>
-          <p className="mb-4 text-sm text-humo">Crearemos tus 3 cuentas (efectivo, banco y tarjeta) y 13 categorías con límites mensuales de ejemplo en MXN. Luego podrás editar todo.</p>
+          <h1 className="mt-5 text-[26px] font-bold tracking-tight">Preparo sus cuentas</h1>
+          <p className="mb-4 mt-1 text-[15px] text-humo">Les creo 3 cuentas (efectivo, banco y tarjeta) y 13 sobres con montos de ejemplo en pesos. Después pueden cambiar todo.</p>
           <button onClick={seedAccountsAndCategories} disabled={busy} className="btn-primario w-full">
-            {busy ? 'Creando cuentas…' : 'Crear mis cuentas y terminar'}
+            {busy ? 'Preparando…' : 'Listo, prepáralas'}
           </button>
         </section>
       )}
 
       {step === 5 && (
-        <section className="text-center">
-          <Mascota pose="celebrando" dancing alt={`${mascotName} celebrando: tu hogar está listo`} className="mx-auto mb-4 h-[120px] w-[120px]" />
-          <h1 className="text-2xl font-bold">¡Listo!</h1>
-          <p className="mb-4 text-humo">Tu hogar está creado. Toca el botón “+” para registrar tu primer movimiento guiado: monto, categoría, quién pagó y listo.</p>
-          <button onClick={onDone} className="btn-primario w-full">Ir al inicio</button>
+        <section className="mt-5 text-center">
+          <h1 className="text-[26px] font-bold tracking-tight">¡Su hogar está listo!</h1>
+          <p className="mb-5 mt-1 text-[15px] text-humo">Cuéntenle a PIBBI su primer gasto, escribiendo, con foto o hablando.</p>
+          <button onClick={onDone} className="btn-primario w-full">Empezar</button>
         </section>
       )}
 
       {error && (
-        <div role="alert" className="mt-4 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

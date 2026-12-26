@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0A0A0C" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="description" content="Finanzas en Pareja: control mutuo de ingresos, gastos, presupuesto por sobres, metas y deuda mutua. Gratis para los dos." />
     <title>Finanzas en Pareja</title>
 
@@ -33,11 +33,14 @@
          data-theme en <html> antes de que se cargue ningún CSS de React. -->
     <script>
       ;(function () {
-        var tema = 'noche'
+        // Sin nada guardado: claro (estilo Muse aprobado, dic 2026).
+        // 'auto' sigue al celular; 'noche' es oscuro a mano.
+        var tema = 'dia'
         try {
           var guardado = localStorage.getItem('finanzas-tema')
-          if (guardado === 'dia' || guardado === 'esmeralda') tema = 'dia'
-        } catch (e) { /* almacenamiento bloqueado: noche */ }
+          if (guardado === 'noche') tema = 'noche'
+          else if (guardado === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) tema = 'noche'
+        } catch (e) { /* almacenamiento bloqueado: claro */ }
         document.documentElement.dataset.theme = tema
       })()
     </script>
