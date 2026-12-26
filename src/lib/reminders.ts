@@ -220,6 +220,9 @@ export type ReminderIntent = 'strong' | 'weak' | 'none'
 export function detectReminderIntent(text: string): ReminderIntent {
   const t = normalize(text)
   if (/\b(recuerdame|recuerda|avisa|avisame|alerta|recordatorio|alarma|ponme un aviso|acuerdate)\b/.test(t)) return 'strong'
+  // Si el mensaje cuenta algo que ya pasó ("gasté", "pagué", "pagó Luis"),
+  // es un movimiento, no un aviso.
+  if (/\b(gaste|gastamos|pague|pagamos|compre|compramos|me costo|nos costo)\b/.test(t) || /pagó/i.test(text)) return 'none'
   if (/\b(pagar|pago|vence|vencimiento|hay que pagar|se cobra|me cobran|toca pagar)\b/.test(t)) return 'weak'
   return 'none'
 }

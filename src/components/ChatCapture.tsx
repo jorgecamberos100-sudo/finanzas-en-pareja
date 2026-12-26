@@ -667,6 +667,14 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
     getSpeechRecognition() !== null || Boolean(navigator.mediaDevices?.getUserMedia)
   const isEmpty = messages.length === 0 && drafts.length === 0 && reminderDrafts.length === 0
 
+  // Al enviar, el campo queda vacío: vuelve a su alto de una línea.
+  useEffect(() => {
+    if (input === '' && textareaRef.current) {
+      textareaRef.current.style.height = ''
+      textareaRef.current.style.overflowY = 'hidden'
+    }
+  }, [input])
+
   function resizeTextarea(textarea: HTMLTextAreaElement) {
     textarea.style.height = 'auto'
     const lineHeight = Number.parseFloat(window.getComputedStyle(textarea).lineHeight) || 24
@@ -1006,7 +1014,7 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
           }}
           placeholder="Anota un gasto…"
           aria-label="Escribe un gasto, ingreso o transferencia"
-          className="min-h-10 min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-2 py-2 text-[16px] leading-6 text-crema outline-none placeholder:text-humo focus-visible:ring-0"
+          className="campo-monto min-h-10 min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-2 py-2 text-[16px] leading-6 text-crema outline-none placeholder:text-humo focus-visible:ring-0"
         />
 
         {input.trim() ? (

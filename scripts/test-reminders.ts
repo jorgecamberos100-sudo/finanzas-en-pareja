@@ -71,6 +71,8 @@ check('gasto normal no es recordatorio', parseReminderText('Gasté $350 en Walma
 check('intención gasto = none', detectReminderIntent('Gasté $350 en Walmart'), 'none')
 check('intención recuérdame = strong', detectReminderIntent('recuérdame pagar la renta'), 'strong')
 check('intención pagar el 1ro = weak', detectReminderIntent('pagar la renta el 1ro'), 'weak')
+check('gasto pasado con "pagó Luis" = none', detectReminderIntent('Gasté 260 en Calimax mitad y mitad, pagó Luis'), 'none')
+check('gasto pasado "pagué la luz" = none', detectReminderIntent('pagué la luz 640'), 'none')
 
 const p6 = parseReminderText('pagar la renta el 1ro', { categories: cats })
 check('ambiguo pagar renta 1ro: fecha', p6?.due_date, '2026-12-01')
