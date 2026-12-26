@@ -6,7 +6,6 @@ import { defPlan, esCortesia, puedeCrearSobre } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import EnvelopeCard from '../components/EnvelopeCard'
 import Paywall from '../components/Paywall'
-import PibbiVivo from '../components/muse/PibbiVivo'
 import { Icono3D, Icono3DCategoria } from '../components/muse/Icono3D'
 import { IconoAlerta } from '../components/ui'
 import type { Category } from '../types'
@@ -156,7 +155,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
 
       {pasados.length > 0 && (
         <div className="tarjeta mt-3 flex items-center gap-3 p-3">
-          <PibbiVivo className="h-12" sinSombra />
+          <Icono3D nombre="envelope" className="h-10 w-10" />
           <p className="text-[14px] text-crema">Te pasaste un poco en {pasados.map((c) => c.name).join(', ')}, sin drama, lo ajustamos el próximo mes.</p>
         </div>
       )}
@@ -204,7 +203,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
 
       {budgeted.length === 0 && (
         <div className="mt-8 flex flex-col items-center text-center">
-          <PibbiVivo className="h-28" />
+          <Icono3D nombre="envelope" className="h-20 w-20" />
           <p className="mt-4 text-[17px] font-semibold text-crema">Aún no tienen sobres</p>
           <p className="mt-1 max-w-[32ch] text-[14px] text-humo">Un sobre es lo que le toca a cada cosa del mes, como el súper o la gasolina. Escojan uno abajo.</p>
         </div>

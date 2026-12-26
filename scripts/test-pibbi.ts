@@ -171,7 +171,12 @@ const reactionSrc = readFileSync(join(root, 'src/components/PibbiReaction.tsx'),
 check('Reacción: PIBBI de arriba baila al celebrar', reactionSrc.includes("'baile'") && reactionSrc.includes('reaccionar('), true)
 check('Reacción usa el texto de PIBBI', reactionSrc.includes('textoReaccion'), true)
 const goalSrc = readFileSync(join(root, 'src/components/GoalCard.tsx'), 'utf8')
-check('Meta lograda: PIBBI celebra bailando', goalSrc.includes('celebracionPibbi') && goalSrc.includes("tipo: 'baile'"), true)
+check('Meta lograda: festeja sin un segundo PIBBI (baila el de arriba)', goalSrc.includes('celebracionPibbi') && !goalSrc.includes('PibbiVivo'), true)
+// Un solo PIBBI a la vez: dentro de la app solo lo dibuja la cabecera.
+for (const pagina of ['src/pages/Movimientos.tsx', 'src/pages/Presupuesto.tsx', 'src/pages/Plan.tsx', 'src/pages/Reminders.tsx', 'src/pages/Inicio.tsx', 'src/pages/Ajustes.tsx', 'src/components/ChatCapture.tsx']) {
+  check(`Un solo PIBBI: ${pagina} no dibuja otro`, readFileSync(join(root, pagina), 'utf8').includes('PibbiVivo'), false)
+}
+check('Un solo PIBBI: el menú no repite a PIBBI', (readFileSync(join(root, 'src/components/muse/Marco.tsx'), 'utf8').match(/<PibbiVivo/g) ?? []).length, 1)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

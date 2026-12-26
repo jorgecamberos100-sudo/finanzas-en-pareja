@@ -3,7 +3,7 @@ import type { Goal } from '../types'
 import { formatDateEs, formatMoney, parseAmount } from '../lib/format'
 import { expectedProgress } from '../lib/split'
 import { celebracionPibbi } from '../lib/pibbi-identidad'
-import PibbiVivo from './muse/PibbiVivo'
+import { Icono3D } from './muse/Icono3D'
 
 interface Props {
   goal: Goal
@@ -63,7 +63,7 @@ export default function GoalCard({ goal, currency = 'MXN', onContribute, onDelet
 
       {pct >= 100 && (
         <div className="mt-3 flex items-center gap-3 rounded-[18px] bg-elevado p-3">
-          <PibbiVivo className="h-14" sinSombra reaccion={{ tipo: 'baile', id: 1 }} />
+          <Icono3D nombre="party-popper" className="h-11 w-11" />
           <p className="text-[14px] font-semibold text-crema">{celebracionPibbi('alegre', 'PIBBI')}</p>
         </div>
       )}

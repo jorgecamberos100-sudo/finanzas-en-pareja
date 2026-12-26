@@ -6,7 +6,6 @@ import { defPlan, esCortesia, esMovimientoAntiguo, puedeExportarCsv } from '../l
 import { supabase } from '../lib/supabase'
 import CsvImport from '../components/CsvImport'
 import Paywall from '../components/Paywall'
-import PibbiVivo from '../components/muse/PibbiVivo'
 import { Icono3D, icono3DCategoria } from '../components/muse/Icono3D'
 import { Alerta, Confirmar, Icono } from '../components/ui'
 import type { Category, Transaction } from '../types'
@@ -245,7 +244,7 @@ export default function Movimientos({ data, onRefresh, onAgregar }: Props) {
           </div>
         ) : (
           <div className="mt-8 flex flex-col items-center text-center">
-            <PibbiVivo className="h-28" />
+            <Icono3D nombre="receipt" className="h-20 w-20" />
             <p className="mt-4 text-[17px] font-semibold text-crema">Aún no hay movimientos</p>
             <p className="mt-1 max-w-[30ch] text-[14px] text-humo">Cuéntale a PIBBI un gasto en la plática o toca Agregar.</p>
           </div>

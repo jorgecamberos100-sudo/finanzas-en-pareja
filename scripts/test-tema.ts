@@ -186,7 +186,7 @@ check('css: listas agrupadas', css.includes('.grupo') && css.includes('.renglon'
 
 // 6. Usos de PIBBI: gasto excesivo = PIBBI preocupado, sin juzgar, en Sobres.
 const pres = readFileSync(join(root, 'src/pages/Presupuesto.tsx'), 'utf8')
-check('Sobres: PIBBI avisa cuando un sobre se pasa', pres.includes('<PibbiVivo') && pres.includes('Te pasaste un poco'))
+check('Sobres: avisa sin drama cuando un sobre se pasa, sin un segundo PIBBI', !pres.includes('<PibbiVivo') && pres.includes('Te pasaste un poco'), true)
 check('Sobres: el mensaje no juzga', pres.includes('sin drama'))
 
 // 7. PIBBI con el cuerpo entero (recorte sin fondo, object-contain).

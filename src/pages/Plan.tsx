@@ -5,7 +5,6 @@ import { defPlan, esCortesia, puedeCrearMeta } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import GoalCard from '../components/GoalCard'
 import Paywall from '../components/Paywall'
-import PibbiVivo from '../components/muse/PibbiVivo'
 import { Icono3D } from '../components/muse/Icono3D'
 import PibbiReaction, { type ReactionContext } from '../components/PibbiReaction'
 import type { Account, Goal } from '../types'
@@ -175,7 +174,7 @@ export default function Plan({ data, onRefresh }: Props) {
           ))}
           {data.goals.length === 0 && (
             <div className="flex flex-col items-center py-4 text-center">
-              <PibbiVivo className="h-24" />
+              <Icono3D nombre="bullseye" className="h-20 w-20" />
               <p className="mt-3 text-[17px] font-semibold text-crema">¿Para qué quieren juntar?</p>
               <p className="mt-1 max-w-[30ch] text-[14px] text-humo">Un viaje, un fondo para emergencias, algo para la casa. Pónganle nombre y monto.</p>
             </div>
@@ -231,7 +230,7 @@ export default function Plan({ data, onRefresh }: Props) {
       {seccion === 'revision' && (
         <section className="tarjeta mt-4 p-4">
           <div className="flex items-center gap-3">
-            <PibbiVivo className="h-14" sinSombra />
+            <Icono3D nombre="spiral-calendar" className="h-11 w-11" />
             <div>
               <p className="text-[17px] font-semibold text-crema">{data.partner ? 'Su cita del mes' : 'Tu revisión del mes'}</p>
               <p className="text-[14px] text-humo">10 minutos para ver cómo les fue y qué acuerdan.</p>

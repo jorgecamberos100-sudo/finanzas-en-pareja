@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Icono, type NombreIcono } from '../ui'
 import PibbiVivo from './PibbiVivo'
+import { Icono3D } from './Icono3D'
 import { useReaccionPibbi } from '../../lib/reaccion-pibbi'
 import { PESTANAS } from '../../lib/rutas'
 
@@ -95,7 +96,7 @@ export function MenuLateral({ abierto, onCerrar, hogar }: { abierto: boolean; on
       <aside className={`absolute inset-y-0 left-0 flex w-[82%] max-w-[320px] flex-col bg-tarjeta shadow-elevado transition-transform duration-200 ease-out ${abierto ? 'translate-x-0' : '-translate-x-full'}`}
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))', paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-3 px-5 pb-4">
-          <PibbiVivo className="h-14" sinSombra />
+          <Icono3D nombre="house" className="h-12 w-12" />
           <div className="min-w-0">
             <p className="text-[17px] font-bold text-crema">Finanzas en pareja</p>
             <p className="truncate text-[13px] text-humo">{hogar}</p>

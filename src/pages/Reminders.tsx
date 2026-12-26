@@ -19,7 +19,6 @@ import {
   unsubscribePush,
 } from '../lib/reminders'
 import PibbiReaction, { type ReactionContext } from '../components/PibbiReaction'
-import PibbiVivo from '../components/muse/PibbiVivo'
 import { Icono3D, icono3DCategoria } from '../components/muse/Icono3D'
 import { Confirmar, IconoAlerta, IconoCheck } from '../components/ui'
 
@@ -313,7 +312,7 @@ export default function Reminders({ data, onRefresh }: Props) {
       {upcoming.length > 0 && (<><p className="etiqueta-grupo">Lo que viene</p><div className="grupo">{upcoming.map(card)}</div></>)}
       {urgent.length === 0 && upcoming.length === 0 && !verForm && (
         <div className="mt-8 flex flex-col items-center text-center">
-          <PibbiVivo className="h-24" />
+          <Icono3D nombre="bell" className="h-20 w-20" />
           <p className="mt-3 text-[17px] font-semibold text-crema">Nada por pagar</p>
           <p className="mt-1 max-w-[30ch] text-[14px] text-humo">Agrega la renta, la luz o el internet y PIBBI les avisa a los dos.</p>
         </div>
