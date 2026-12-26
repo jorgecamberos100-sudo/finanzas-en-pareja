@@ -83,7 +83,7 @@ TOTAL $73.50
 const t1 = parsearTicketOcr(ticketConTotal, opts)
 check('ticket con TOTAL: 1 entrada', t1.entries.length, 1)
 check('ticket con TOTAL: monto 7350 centavos', t1.entries[0]?.amount_minor, 7350)
-check('ticket con TOTAL: comercio walmart', t1.entries[0]?.merchant, 'walmart')
+check('ticket con TOTAL: comercio Walmart', t1.entries[0]?.merchant, 'Walmart')
 check('ticket con TOTAL: fecha del ticket', t1.entries[0]?.occurred_at, '2026-11-12')
 check('ticket con TOTAL: provider local-ocr', t1.provider, 'local-ocr')
 

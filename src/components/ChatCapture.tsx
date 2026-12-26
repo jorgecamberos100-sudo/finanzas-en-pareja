@@ -966,7 +966,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
 
           {draft.type === 'gasto' && data.partner && (
             <p className="mb-3 text-xs text-humo">
-              Split: {draft.splitPct}% lo asume{' '}
+              Reparto: {draft.splitPct}% lo asume{' '}
               {draft.paidBy === data.me?.id ? 'quien pagó (tú)' : (data.partner.name || 'tu pareja')} ·{' '}
               {draft.paidBy === data.me?.id
                 ? `${data.partner.name || 'tu pareja'} te debe`

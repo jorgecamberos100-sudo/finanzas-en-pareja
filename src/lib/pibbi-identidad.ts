@@ -35,9 +35,9 @@ export const PIBBI_SIZES: { id: PibbiSize; name: string; desc: string }[] = [
 
 /** Clase Tailwind del avatar del encabezado según el tamaño elegido. */
 export const HEADER_SIZE_CLASS: Record<PibbiSize, string> = {
-  compacto: 'h-8 w-8',
-  normal: 'h-10 w-10',
-  grande: 'h-14 w-14',
+  compacto: 'h-11 w-11',
+  normal: 'h-14 w-14',
+  grande: 'h-[72px] w-[72px]',
 }
 
 export function isPibbiVibe(v: string | null | undefined): v is PibbiVibe {

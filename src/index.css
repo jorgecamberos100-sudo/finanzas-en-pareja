@@ -213,27 +213,16 @@ select option {
      pone Mascota.tsx), así dos PIBBIs en pantalla no se mueven al unísono.
    Sin librerías ni GIFs: solo CSS. Con prefers-reduced-motion, quieto. */
 @keyframes pibbi-flotar {
-  0%    { transform: translateY(-2px) rotate(0deg); }
-  12.5% { transform: translateY(-3.4px) rotate(-0.7deg); }
-  25%   { transform: translateY(-4px) rotate(-1deg); }
-  37.5% { transform: translateY(-3.4px) rotate(-0.7deg); }
-  50%   { transform: translateY(-2px) rotate(0deg); }
-  62.5% { transform: translateY(-0.6px) rotate(0.6deg); }
-  75%   { transform: translateY(0px) rotate(0.9deg); }
-  87.5% { transform: translateY(-0.6px) rotate(0.6deg); }
-  100%  { transform: translateY(-2px) rotate(0deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25%      { transform: translate3d(0, -5px, 0) rotate(-1.6deg); }
+  50%      { transform: translate3d(0, -7px, 0) rotate(0deg); }
+  75%      { transform: translate3d(0, -4px, 0) rotate(1.6deg); }
 }
 
 @keyframes pibbi-respirar {
-  0%    { transform: scale(1); }
-  12.5% { transform: scale(1.014); }
-  25%   { transform: scale(1.02); }
-  37.5% { transform: scale(1.014); }
-  50%   { transform: scale(1); }
-  62.5% { transform: scale(0.986); }
-  75%   { transform: scale(0.98); }
-  87.5% { transform: scale(0.986); }
-  100%  { transform: scale(1); }
+  0%, 100% { transform: scale3d(1, 1, 1); }
+  45%      { transform: scale3d(1.018, 1.035, 1); }
+  60%      { transform: scale3d(1.012, 1.025, 1); }
 }
 
 @keyframes pibbi-parpadeo {
@@ -244,21 +233,15 @@ select option {
 }
 
 @keyframes pibbi-sombra {
-  0%    { transform: scaleX(0.88); opacity: 0.32; }
-  12.5% { transform: scaleX(0.82); opacity: 0.26; }
-  25%   { transform: scaleX(0.78); opacity: 0.22; }
-  37.5% { transform: scaleX(0.82); opacity: 0.26; }
-  50%   { transform: scaleX(0.88); opacity: 0.32; }
-  62.5% { transform: scaleX(0.95); opacity: 0.4; }
-  75%   { transform: scaleX(1); opacity: 0.45; }
-  87.5% { transform: scaleX(0.95); opacity: 0.4; }
-  100%  { transform: scaleX(0.88); opacity: 0.32; }
+  0%, 100% { transform: scaleX(1); opacity: 0.45; }
+  50%      { transform: scaleX(0.78); opacity: 0.22; }
 }
 
 .pibbi-vivo {
-  animation: pibbi-flotar 4.8s linear infinite;
+  animation: pibbi-flotar 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: var(--pibbi-float-delay, 0s);
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .pibbi-respira {
@@ -266,7 +249,7 @@ select option {
   height: 100%;
   width: 100%;
   transform-origin: 50% 60%;
-  animation: pibbi-respirar 7.2s linear infinite;
+  animation: pibbi-respirar 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: var(--pibbi-breathe-delay, 0s);
   will-change: transform;
 }
@@ -296,7 +279,7 @@ select option {
   border-radius: 9999px;
   background: var(--sombra);
   filter: blur(4px);
-  animation: pibbi-sombra 4.8s linear infinite;
+  animation: pibbi-sombra 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: var(--pibbi-float-delay, 0s);
   pointer-events: none;
 }

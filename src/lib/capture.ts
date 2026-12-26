@@ -220,9 +220,17 @@ export function findCategory(text: string, categories: Category[]): Category | n
   return null
 }
 
+/** Nombre del comercio como se escribe: siglas en mayúsculas, lo demás con mayúscula inicial. */
+const SIGLAS = new Set(['cfe', 'oxxo', 'heb', 'izzi'])
+function nombreComercio(clave: string): string {
+  if (SIGLAS.has(clave)) return clave.toUpperCase()
+  if (clave === 'sams') return "Sam's"
+  return clave.replace(/(^|\s)\S/g, (c) => c.toUpperCase())
+}
+
 export function extractMerchant(text: string): string | null {
   const t = normalize(text)
-  for (const m of MERCHANT_KEYWORDS) if (t.includes(m)) return m
+  for (const m of MERCHANT_KEYWORDS) if (t.includes(m)) return nombreComercio(m)
   const m = text.match(/\ben\s+([A-ZÁÉÍÓÚ][\wÁÉÍÓÚáéíóúñ]+(?:\s+[A-ZÁÉÍÓÚ][\wÁÉÍÓÚáéíóúñ]+)?)/)
   if (m) return m[1].trim()
   return null

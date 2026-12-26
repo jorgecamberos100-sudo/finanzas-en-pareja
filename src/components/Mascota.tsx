@@ -87,7 +87,7 @@ export default function Mascota({ pose = 'frente', accessory, alt, className = '
   const seed = [...uid].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
   const delays = {
     '--pibbi-float-delay': `${-((seed % 48) / 10)}s`, // ciclo 4.8 s
-    '--pibbi-breathe-delay': `${-((seed % 72) / 10)}s`, // ciclo 7.2 s
+    '--pibbi-breathe-delay': `${-((seed % 36) / 10)}s`, // ciclo 3.6 s
     '--pibbi-blink-delay': `${-((seed % 42) / 10)}s`, // ciclo 4.2 s
   } as React.CSSProperties
   // Micro-interacción al tocarlo: el envoltorio escala (hover/active) y el
