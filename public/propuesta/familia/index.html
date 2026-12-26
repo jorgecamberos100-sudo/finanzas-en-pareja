@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propuesta · Finanzas en pareja</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+vercel-live-feedback{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:Inter,system-ui,sans-serif;color:#1C1C1E;-webkit-font-smoothing:antialiased;background:#fff}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+.pant{display:none;position:relative;max-width:500px;min-height:100vh;margin:0 auto;padding:20px 18px 170px}
+.pant.on{display:block}
+#chat{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 52%,#E6EFFB 100%)}
+#movimientos,#sobres{background:linear-gradient(180deg,#F4F4F6 0%,#F4F4F6 60%,#E9F0FA 100%);padding-bottom:120px}
+/* cabecera */
+.cab{position:relative;height:118px}
+.menu{position:absolute;left:0;top:4px;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06)}
+.dos-ic{position:absolute;right:0;top:4px;height:42px;padding:0 6px;border-radius:21px;background:#fff;display:flex;align-items:center;gap:2px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06)}
+.dos-ic span{width:34px;height:34px;display:grid;place-items:center;color:#1C1C1E}
+.pj{position:absolute;left:50%;top:0;transform:translateX(-50%);display:grid;justify-items:center}
+.pj img{width:84px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.10));animation:resp 3.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes resp{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}
+.nom{margin-top:-14px;background:#fff;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.06);text-align:center;line-height:1.3}
+.nom small{display:block;font-size:10.5px;font-weight:400;color:#8A8A8E}
+.cab.chica{height:96px}
+.cab.chica .pj img{width:62px}
+/* conversación */
+.conv{display:flex;flex-direction:column;gap:8px}
+.b{max-width:82%;padding:11px 15px;border-radius:20px;font-size:15px;line-height:1.38}
+.b.p{background:#EEEEF0;align-self:flex-start}
+.b.u{background:#D6E6FB;align-self:flex-end}
+.card{background:#fff;border:1px solid #ECECEF;border-radius:22px;box-shadow:0 2px 12px rgba(0,0,0,.05);padding:16px;width:94%}
+.card .t{font-size:13px;color:#8A8A8E;display:flex;align-items:center;gap:8px}
+.big{font-size:36px;font-weight:700;letter-spacing:-.03em;margin-top:6px}
+.big small{font-size:18px;color:#A0A0A5;font-weight:600}
+.bar{height:6px;border-radius:6px;background:#EEEEF0;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:#2F6FEB}
+.sub{font-size:13px;color:#8A8A8E;margin-top:8px}
+.hr{height:1px;background:#F0F0F2;margin:14px -16px}
+.renglon{display:flex;align-items:center;gap:12px}
+.renglon .tx{flex:1;font-size:14.5px;font-weight:600}
+.renglon .tx small{display:block;font-size:12.5px;color:#8A8A8E;font-weight:400;margin-top:1px}
+.flecha{color:#B0B0B5}
+.e{width:34px;height:34px;object-fit:contain;flex:none}
+.pago .monto{font-size:16px;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.gris{height:40px;border-radius:20px;background:#EEEEF0;font-size:14px;font-weight:600}
+.azul{height:40px;border-radius:20px;background:linear-gradient(180deg,#3B7BF5,#1F5FE6);color:#fff;font-size:14px;font-weight:600}
+.hecho{font-size:11px;color:#8A8A8E;align-self:flex-end;margin:-4px 6px 0}
+/* abajo */
+.abajo{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(500px,100vw);padding:0 16px 18px}
+.msj{height:48px;border-radius:24px;background:#fff;border:1px solid #E6E6EA;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.msj .ph{flex:1;font-size:15px;color:#9A9AA0}
+.msj span{width:34px;height:34px;display:grid;place-items:center;color:#1C1C1E}
+.tabs{margin:10px auto 0;width:88%;height:58px;border-radius:29px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);display:flex;justify-content:space-around;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.07)}
+.tabs span{width:48px;height:40px;border-radius:20px;display:grid;place-items:center;color:#1C1C1E}
+.tabs span.on{background:#EEEEF0}
+/* secundarias */
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 4px 14px}
+.buscar{height:42px;border-radius:21px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px;color:#9A9AA0;border:1px solid #ECECEF}
+.seg{display:flex;background:#E9E9EC;border-radius:20px;padding:3px;margin:12px 0 4px}
+.seg span{flex:1;text-align:center;font-size:14px;font-weight:500;padding:8px 0;border-radius:17px;color:#6C6C70}
+.seg span.on{background:#fff;color:#1C1C1E;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lab{font-size:13px;font-weight:600;color:#8A8A8E;margin:18px 6px 8px}
+.grupo{background:#fff;border-radius:20px;border:1px solid #ECECEF;overflow:hidden}
+.fila{display:flex;align-items:center;gap:12px;padding:13px 16px;position:relative}
+.fila+.fila::before{content:"";position:absolute;left:62px;right:0;top:0;height:1px;background:#F0F0F2}
+.fila .tx{flex:1;font-size:15px;font-weight:600}
+.fila .tx small{display:block;font-size:13px;color:#8A8A8E;font-weight:400;margin-top:2px}
+.fila .m{font-size:15px;font-weight:600}
+.fila .m.mas{color:#1E8E5A}
+.aviso{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECECEF;border-radius:20px;padding:13px 16px;margin-top:12px}
+.aviso .tx{flex:1;font-size:14px;line-height:1.35}
+.aviso .tx b{font-weight:600}
+.link{color:#1F5FE6;font-weight:600;font-size:14px}
+.sobre .tx{flex:1}
+.mini-bar{height:5px;border-radius:5px;background:#EEEEF0;margin-top:9px;overflow:hidden}
+.mini-bar i{display:block;height:100%;border-radius:5px;background:#2F6FEB}
+.mini-bar i.cerca{background:#F06B5B}
+.resumen{background:#fff;border:1px solid #ECECEF;border-radius:22px;padding:16px;margin-top:14px;display:flex;align-items:center;gap:12px}
+.resumen .tx{flex:1}
+.resumen .l{font-size:13px;color:#8A8A8E}
+.resumen .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.azul.ch{height:38px;padding:0 18px}
+.etq{position:fixed;top:4px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.05);color:#8A8A8E;z-index:9}
+</style></head><body>
+<div class="etq">Datos de ejemplo</div>
+
+<!-- ICONOS -->
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0111 0v5.5l1.5 1.5H5zM10 20a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+ <symbol id="i-pareja" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16.5" cy="10" r="2.6" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14.5 15.2c2.6-.5 5 1 5.6 3.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3V18H4z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="4" width="6" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M6.5 11.5a5.5 5.5 0 0011 0M12 17v3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-1.9-.1-2.8-.4L5 19.5l1.2-3.4C4.8 14.9 4 13.2 4 11.3 4 7.5 7.6 4.5 12 4.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+ <symbol id="i-lista" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9 9h6M9 12.5h6M9 16h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-sobre" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4.8 7.5L12 12.5l7.2-5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+ <symbol id="i-meta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="12" cy="12" r="3.3" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+ <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M15.5 15.5L19 19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+ <symbol id="i-der" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- PANTALLA PRINCIPAL: CONVERSACIÓN -->
+<section class="pant" id="chat">
+ <div class="cab">
+  <span class="menu"><svg width="22" height="22"><use href="#i-menu"/></svg></span>
+  <div class="pj"><img src="../pibbi.png" alt="PIBBI"><div class="nom">PIBBI</div></div>
+  <span class="dos-ic"><span><svg width="22" height="22"><use href="#i-pareja"/></svg></span><span><svg width="22" height="22"><use href="#i-campana"/></svg></span></span>
+ </div>
+ <div class="conv">
+  <div class="b p">Buenos días, Ana. Así van este mes:</div>
+  <div class="card">
+   <div class="t">Les queda este mes</div>
+   <div class="big">$35,833<small>.50</small></div>
+   <div class="bar"><i style="width:72%"></i></div>
+   <div class="sub">Llevan $19,166 gastados de $26,800 que planearon</div>
+   <div class="hr"></div>
+   <div class="renglon"><div class="tx">Luis te debe $3,899<small>por gastos compartidos</small></div><span class="flecha"><svg width="20" height="20"><use href="#i-der"/></svg></span></div>
+  </div>
+  <div class="b u">Gasté 350 en Walmart, mitad y mitad</div>
+  <div class="b p">Listo, lo anoté en Súper. Luis te debe $175 de ese gasto.</div>
+  <div class="card pago">
+   <div class="renglon"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Credit%20card/3D/credit_card_3d.png" alt=""><div class="tx">Tarjeta de crédito<small>Toca pagar el jueves 28</small></div><div class="monto">$6,180</div></div>
+   <div class="btns"><button class="gris">Después</button><button class="azul">Ya la pagué</button></div>
+  </div>
+ </div>
+ <div class="abajo">
+  <div class="msj"><span><svg width="22" height="22"><use href="#i-mas"/></svg></span><div class="ph">Anota un gasto…</div><span><svg width="22" height="22"><use href="#i-cam"/></svg></span><span><svg width="22" height="22"><use href="#i-mic"/></svg></span></div>
+  <div class="tabs"><span class="on"><svg width="24" height="24"><use href="#i-chat"/></svg></span><span><svg width="24" height="24"><use href="#i-lista"/></svg></span><span><svg width="24" height="24"><use href="#i-sobre"/></svg></span><span><svg width="24" height="24"><use href="#i-meta"/></svg></span></div>
+ </div>
+</section>
+
+<!-- MOVIMIENTOS -->
+<section class="pant" id="movimientos">
+ <div class="cab chica">
+  <span class="menu"><svg width="22" height="22"><use href="#i-menu"/></svg></span>
+  <div class="pj"><img src="../pibbi.png" alt="PIBBI"><div class="nom">PIBBI</div></div>
+ </div>
+ <h1>Movimientos</h1>
+ <div class="buscar"><svg width="20" height="20"><use href="#i-lupa"/></svg>Buscar movimientos</div>
+ <div class="seg"><span class="on">Todos</span><span>Ana</span><span>Luis</span></div>
+ <div class="aviso"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Convenience%20store/3D/convenience_store_3d.png" alt=""><div class="tx"><b>OXXO $318.50</b><br>Lo leí de una foto. ¿Está bien?</div><span class="link">Revisar</span></div>
+ <div class="lab">Hoy</div>
+ <div class="grupo">
+  <div class="fila"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Shopping%20cart/3D/shopping_cart_3d.png" alt=""><div class="tx">Walmart<small>Súper · pagó Ana · mitad y mitad</small></div><div class="m">−$350</div></div>
+ </div>
+ <div class="lab">Martes 23</div>
+ <div class="grupo">
+  <div class="fila"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Dress/3D/dress_3d.png" alt=""><div class="tx">Zara<small>Ropa · solo de Ana</small></div><div class="m">−$690</div></div>
+  <div class="fila"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Fuel%20pump/3D/fuel_pump_3d.png" alt=""><div class="tx">Pemex<small>Gasolina · pagó Luis · mitad y mitad</small></div><div class="m">−$650</div></div>
+ </div>
+ <div class="lab">Lunes 21</div>
+ <div class="grupo">
+  <div class="fila"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Fork%20and%20knife%20with%20plate/3D/fork_and_knife_with_plate_3d.png" alt=""><div class="tx">Mariscos Ruben<small>Comer fuera · pagó Luis · mitad y mitad</small></div><div class="m">−$740</div></div>
+  <div class="fila"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Money%20bag/3D/money_bag_3d.png" alt=""><div class="tx">Quincena de Luis<small>Ingreso</small></div><div class="m mas">+$13,000</div></div>
+ </div>
+ <div class="abajo" style="padding-bottom:18px">
+  <div class="tabs"><span><svg width="24" height="24"><use href="#i-chat"/></svg></span><span class="on"><svg width="24" height="24"><use href="#i-lista"/></svg></span><span><svg width="24" height="24"><use href="#i-sobre"/></svg></span><span><svg width="24" height="24"><use href="#i-meta"/></svg></span></div>
+ </div>
+</section>
+
+<!-- SOBRES -->
+<section class="pant" id="sobres">
+ <div class="cab chica">
+  <span class="menu"><svg width="22" height="22"><use href="#i-menu"/></svg></span>
+  <div class="pj"><img src="../pibbi.png" alt="PIBBI"><div class="nom">PIBBI</div></div>
+ </div>
+ <h1>Sobres</h1>
+ <div class="seg"><span class="on">Este mes</span><span>Mes pasado</span></div>
+ <div class="resumen"><div class="tx"><div class="l">Sin repartir</div><div class="v">$28,200</div></div><button class="azul ch">Repartir</button></div>
+ <div class="lab">Cerca del límite</div>
+ <div class="grupo">
+  <div class="fila sobre"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Shopping%20cart/3D/shopping_cart_3d.png" alt=""><div class="tx">Súper y mercado<small>Quedan $811 de $6,000</small><div class="mini-bar"><i class="cerca" style="width:86%"></i></div></div></div>
+ </div>
+ <div class="lab">Van bien</div>
+ <div class="grupo">
+  <div class="fila sobre"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Fork%20and%20knife%20with%20plate/3D/fork_and_knife_with_plate_3d.png" alt=""><div class="tx">Comer fuera<small>Quedan $700 de $2,500</small><div class="mini-bar"><i style="width:72%"></i></div></div></div>
+  <div class="fila sobre"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Fuel%20pump/3D/fuel_pump_3d.png" alt=""><div class="tx">Gasolina<small>Quedan $750 de $2,500</small><div class="mini-bar"><i style="width:70%"></i></div></div></div>
+  <div class="fila sobre"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Video%20game/3D/video_game_3d.png" alt=""><div class="tx">Diversión<small>Quedan $780 de $1,200</small><div class="mini-bar"><i style="width:35%"></i></div></div></div>
+  <div class="fila sobre"><img class="e" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Light%20bulb/3D/light_bulb_3d.png" alt=""><div class="tx">Luz e internet<small>Quedan $361 de $1,600</small><div class="mini-bar"><i style="width:77%"></i></div></div></div>
+ </div>
+ <div class="abajo" style="padding-bottom:18px">
+  <div class="tabs"><span><svg width="24" height="24"><use href="#i-chat"/></svg></span><span><svg width="24" height="24"><use href="#i-lista"/></svg></span><span class="on"><svg width="24" height="24"><use href="#i-sobre"/></svg></span><span><svg width="24" height="24"><use href="#i-meta"/></svg></span></div>
+ </div>
+</section>
+
+<script>
+function ver(){var h=(location.hash||'#chat').slice(1);document.querySelectorAll('.pant').forEach(function(s){s.classList.toggle('on',s.id===h)})}
+addEventListener('hashchange',ver);ver();
+</script>
+</body></html>
