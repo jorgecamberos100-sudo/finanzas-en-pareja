@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estilo Noche · Finanzas en pareja</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+vercel-live-feedback{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#06060A;color:#F4F1EA;font-family:Sora,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0}
+.app{position:relative;max-width:500px;min-height:100vh;margin:0 auto;padding:22px 20px 120px;overflow:hidden;
+ background:
+  radial-gradient(420px 320px at 85% -40px, rgba(212,178,120,.22), transparent 70%),
+  radial-gradient(380px 380px at -60px 320px, rgba(120,90,200,.20), transparent 70%),
+  radial-gradient(500px 300px at 50% 105%, rgba(240,112,95,.12), transparent 70%),
+  #06060A}
+.top{display:flex;justify-content:space-between;align-items:center}
+.fecha{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#C9B48A}
+.hola{font-size:24px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.pareja{display:flex}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;
+ background:linear-gradient(145deg,#2a2630,#141218);border:1px solid rgba(212,178,120,.55);color:#E9D6AE;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.av+.av{margin-left:-10px}
+/* tarjeta 3D */
+.escena{perspective:900px;margin:26px 0 22px}
+.tarjeta{position:relative;height:214px;border-radius:26px;padding:22px 22px;transform:rotateX(9deg) rotateY(-7deg);transform-style:preserve-3d;
+ background:
+  radial-gradient(260px 160px at 100% 0%, rgba(232,206,150,.35), transparent 60%),
+  linear-gradient(140deg,#2b2633 0%,#16141c 55%,#0d0c12 100%);
+ border:1px solid rgba(255,255,255,.14);
+ box-shadow:0 40px 60px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,178,120,.18) inset, 0 1px 0 rgba(255,255,255,.18) inset;
+ animation:flota 7s cubic-bezier(.45,0,.55,1) infinite;overflow:hidden}
+.tarjeta::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);transform:translateX(-30%)}
+@keyframes flota{0%,100%{transform:rotateX(9deg) rotateY(-7deg) translateY(0)}50%{transform:rotateX(6deg) rotateY(-3deg) translateY(-6px)}}
+.t-arriba{display:flex;justify-content:space-between;align-items:center}
+.marca{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#D8C08E}
+.chip{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#f3dfae,#b89558 55%,#e8cf98);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.queda{font-size:12px;color:#B7AFA2;margin-top:26px}
+.cifra{font-size:46px;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-top:4px;
+ background:linear-gradient(180deg,#fff 30%,#d9cfbf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cifra small{font-size:22px;font-weight:500}
+.barra{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:16px;overflow:hidden}
+.barra i{display:block;height:100%;width:72%;border-radius:5px;background:linear-gradient(90deg,#b89558,#f1dba8)}
+.nota{font-size:11.5px;color:#A49C90;margin-top:9px}
+.sombra{height:18px;margin:-6px 30px 0;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(6px)}
+/* vidrio */
+.vidrio{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.pibbi{display:flex;gap:12px;align-items:center;padding:12px 16px 12px 10px}
+.pibbi .p{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(240,140,150,.35),transparent 70%)}
+.pibbi img{width:44px;filter:drop-shadow(0 6px 10px rgba(240,112,130,.35));animation:resp 3.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes resp{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.03)}}
+.pibbi b{display:block;font-size:13px;font-weight:600;color:#F2D9A8}
+.pibbi span{font-size:13px;color:#D9D3C9;line-height:1.4}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini{padding:16px}
+.mini .l{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9D958A}
+.mini .v{font-size:22px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.verde{color:#7DDBB4}
+.h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B48A;margin:24px 4px 10px}
+.fila{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:#E9D6AE;flex:none}
+.fila .tx{flex:1;font-size:14px;line-height:1.35}
+.fila .tx small{display:block;font-size:12px;color:#9D958A;margin-top:2px}
+.fila .m{font-weight:600;font-size:15px}
+.oro{padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#f3dfae,#c3a065);color:#1a1408;font-weight:600;font-size:13px;box-shadow:0 8px 20px rgba(212,178,120,.25)}
+.sep{height:1px;background:rgba(255,255,255,.07);margin:0 16px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:calc(min(500px,100vw) - 32px);height:68px;border-radius:26px;display:flex;align-items:center;justify-content:space-around;
+ background:rgba(20,19,26,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 20px 40px rgba(0,0,0,.6)}
+nav a{color:#8E877C;display:grid;place-items:center;gap:3px;font-size:10px}
+nav a.on{color:#F2D9A8}
+.mas{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;margin-top:-26px;background:linear-gradient(145deg,#f3dfae,#b89558);color:#1a1408;box-shadow:0 14px 30px rgba(212,178,120,.35),0 1px 0 rgba(255,255,255,.6) inset}
+.etq{position:fixed;top:6px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.1em;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);color:#9D958A;z-index:9}
+</style></head><body>
+<div class="etq">ESTILO 1 · NOCHE</div>
+<div class="app">
+ <div class="top">
+  <div><div class="fecha">Sábado 26 de diciembre</div><div class="hola">Hola, Ana y Luis</div></div>
+  <div class="pareja"><div class="av">A</div><div class="av">L</div></div>
+ </div>
+ <div class="escena"><div class="tarjeta">
+  <div class="t-arriba"><span class="marca">Finanzas en pareja</span><span class="chip"></span></div>
+  <div class="queda">Les queda este mes</div>
+  <div class="cifra">$35,833<small>.50</small></div>
+  <div class="barra"><i></i></div>
+  <div class="nota">Llevan $19,166 gastados de $26,800 que planearon</div>
+ </div><div class="sombra"></div></div>
+
+ <div class="vidrio pibbi"><div class="p"><img src="pibbi-chico.png" alt="PIBBI"></div>
+  <div><b>PIBBI</b><span>Van muy bien. El jueves toca pagar la tarjeta.</span></div></div>
+
+ <div class="dos">
+  <div class="vidrio mini"><div class="l">Entró</div><div class="v verde">$55,000</div></div>
+  <div class="vidrio mini"><div class="l">Salió</div><div class="v">$19,166</div></div>
+ </div>
+
+ <div class="h2">Entre ustedes</div>
+ <div class="vidrio fila"><div class="ico">L</div><div class="tx">Luis te debe <b>$3,899</b><small>por gastos compartidos</small></div><button class="oro">Saldar</button></div>
+
+ <div class="h2">Por pagar</div>
+ <div class="vidrio">
+  <div class="fila"><div class="ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="16" height="11" rx="2.5"/><path d="M2 9h16"/></svg></div><div class="tx">Tarjeta de crédito<small>Jueves 28 · en 2 días</small></div><div class="m">$6,180</div></div>
+  <div class="sep"></div>
+  <div class="fila"><div class="ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l7-5 7 5v8H3z"/><path d="M8 17v-5h4v5"/></svg></div><div class="tx">Renta<small>1 de enero · en 6 días</small></div><div class="m">$8,000</div></div>
+ </div>
+</div>
+<nav>
+ <a class="on"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l8-6 8 6v9H3z"/></svg>Hoy</a>
+ <a><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h14M4 11h14M4 16h9"/></svg>Movimientos</a>
+ <div class="mas"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+ <a><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="16" height="12" rx="2"/><path d="M3 7l8 5 8-5"/></svg>Sobres</a>
+ <a><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="3.5"/></svg>Metas</a>
+</nav>
+</body></html>
