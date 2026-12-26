@@ -1,104 +1,95 @@
-#!/usr/bin/env python3
-"""Prepara los videos de PIBBI hechos en Muse para la app.
-
-Uso: python3 scripts/preparar-videos-pibbi.py CARPETA_DE_VIDEOS
-
-- Quita el fondo verde (#00FF00) y deja a PIBBI con transparencia.
-- Recorta todos los clips con el MISMO cuadro (para que PIBBI no cambie de
-  tamaño ni de lugar al pasar de un clip a otro), con los pies abajo.
-- Guarda cada clip como WebP animado de 276×276 (3 veces los 92 px de la
-  app), 20 cuadros por segundo, en public/pibbi/clips/<accion>-<n>.webp
-- Escribe public/pibbi/clips/clips.json con la duración de cada clip.
-- Avisa si un clip no empieza o no termina en la postura base (para que
-  el cambio entre clips no brinque).
-
-El nombre del archivo decide la acción: reposo, anotar, cuentas, leer,
-sobres, metas, avisos, escuchar, foto, pensar, error o festejo.
-"""
-import json, os, re, shutil, subprocess, sys, tempfile, unicodedata
-from PIL import Image, ImageChops
-
-ACCIONES = ['reposo', 'anotar', 'cuentas', 'leer', 'sobres', 'metas', 'avisos', 'escuchar', 'foto', 'pensar', 'error', 'festejo']
-SINONIMOS = {'idle': 'reposo', 'espera': 'reposo', 'registrar': 'anotar', 'libreta': 'anotar', 'ipad': 'cuentas', 'lentes': 'leer', 'libro': 'leer'}
-LADO, FPS = 276, 16
-LLAVE = 'chromakey=0x00FF00:0.17:0.07,despill=type=green:mix=0.6:expand=0.1'
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SALIDA = os.path.join(RAIZ, 'public', 'pibbi', 'clips')
-
-def sin_acentos(t):
-    return ''.join(c for c in unicodedata.normalize('NFD', t.lower()) if unicodedata.category(c) != 'Mn')
-
-def accion_de(nombre):
-    n = sin_acentos(nombre)
-    for a in ACCIONES:
-        if a in n: return a
-    for k, a in SINONIMOS.items():
-        if k in n: return a
-    return None
-
-def correr(args):
-    r = subprocess.run(args, capture_output=True, text=True)
-    if r.returncode != 0: raise SystemExit(f'ffmpeg falló en {args[-1]}:\n{r.stderr[-800:]}')
-    return r.stdout
-
-def cuadros_sin_fondo(video, carpeta, fps):
-    os.makedirs(carpeta, exist_ok=True)
-    correr(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'fps={fps},{LLAVE},format=rgba', os.path.join(carpeta, 'c%04d.png')])
-    return sorted(os.path.join(carpeta, f) for f in os.listdir(carpeta))
-
-def caja(png):
-    a = Image.open(png).getchannel('A').point(lambda v: 255 if v > 40 else 0)
-    return a.getbbox()
-
-def main():
-    if len(sys.argv) < 2: raise SystemExit(__doc__)
-    carpeta = sys.argv[1]
-    videos = sorted(f for f in os.listdir(carpeta) if re.search(r'\.(mp4|mov|webm|m4v)$', f, re.I))
-    if not videos: raise SystemExit('No hay videos en ' + carpeta)
-    tmp = tempfile.mkdtemp()
-    clips = []
-    for v in videos:
-        a = accion_de(v)
-        if not a: print('  ? no sé qué acción es', v, '(lo salto)'); continue
-        frames = cuadros_sin_fondo(os.path.join(carpeta, v), os.path.join(tmp, v), FPS)
-        clips.append((a, v, frames))
-    if not clips: raise SystemExit('Ningún video tiene nombre de acción')
-    # Un solo cuadro para todos: la unión de donde aparece PIBBI en todos los clips
-    x0 = y0 = 10**9; x1 = y1 = 0
-    for _, _, frames in clips:
-        for f in frames:
-            b = caja(f)
-            if b: x0, y0, x1, y1 = min(x0, b[0]), min(y0, b[1]), max(x1, b[2]), max(y1, b[3])
-    ancho, alto = x1 - x0, y1 - y0
-    lado = int(max(ancho, alto) * 1.1)
-    cx = (x0 + x1) // 2
-    izq, arriba = cx - lado // 2, y1 - lado + int(lado * 0.02)  # pies abajo
-    os.makedirs(SALIDA, exist_ok=True)
-    for f in os.listdir(SALIDA):
-        if f.endswith('.webp') or f == 'clips.json': os.remove(os.path.join(SALIDA, f))
-    manifiesto, cuenta = {}, {}
-    for a, v, frames in clips:
-        cuenta[a] = cuenta.get(a, 0) + 1
-        nombre = f'{a}-{cuenta[a]}.webp'
-        lista = []
-        for f in frames:
-            im = Image.open(f).convert('RGBA')
-            lienzo = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
-            lienzo.paste(im, (-izq, -arriba))
-            lista.append(lienzo.resize((LADO, LADO), Image.LANCZOS))
-        # ¿empieza y termina en la postura base? (compara el primer y último cuadro)
-        dif = ImageChops.difference(lista[0], lista[-1]).getchannel('A').point(lambda v: 255 if v > 60 else 0)
-        borde = (dif.histogram()[255] / (LADO * LADO)) * 100
-        lista[0].save(os.path.join(SALIDA, nombre), save_all=True, append_images=lista[1:], duration=int(1000 / FPS), loop=0, quality=68, method=6, lossless=False)
-        ms = len(lista) * int(1000 / FPS)
-        manifiesto.setdefault(a, []).append({'src': f'/pibbi/clips/{nombre}', 'ms': ms})
-        kb = os.path.getsize(os.path.join(SALIDA, nombre)) // 1024
-        aviso = '' if borde < 1.5 else f'  ← el final no coincide con el inicio ({borde:.1f}% distinto); puede brincar al cambiar'
-        print(f'  {nombre}: {ms / 1000:.1f} s, {kb} KB{aviso}')
-    if 'reposo' not in manifiesto: print('  ! falta un clip de reposo: sin él la app sigue con la imagen fija')
-    with open(os.path.join(SALIDA, 'clips.json'), 'w') as fh: json.dump(manifiesto, fh, ensure_ascii=False, indent=1)
-    shutil.rmtree(tmp)
-    print('Listo:', ', '.join(f'{k} ({len(v)})' for k, v in manifiesto.items()))
-
-if __name__ == '__main__':
-    main()
+import sys, json, os, subprocess, numpy as np  # uso: python3 scripts/preparar-videos-pibbi.py public/pibbi/clips (videos de Muse en SRC)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image
+from pibbi_llave import quitar_verde
+SRC=os.environ.get('SRC','entrega-pibbi'); OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/clips'
+LADO=int(os.environ.get('LADO','276')); FPS=float(os.environ.get('FPS','16')); Q=int(os.environ.get('Q','68'))
+PLAN={
+ 'reposo':  dict(archivo='reposo-2', entrada=None, bucle=(0,189), vueltas=1, mezcla=14),
+ 'anotar':  dict(archivo='anotar-2', entrada=(0,44), bucle=(44,74), vueltas=2, mezcla=6),
+ 'cuentas': dict(archivo='cuentas-1', entrada=(0,54), bucle=(54,91), vueltas=2, mezcla=6),
+}
+def cuadros(nombre):
+    p=subprocess.run(['ffmpeg','-v','error','-i',f'{SRC}/{nombre}.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
+    return np.frombuffer(p,np.uint8).reshape(-1,960,960,3)
+def borde(h,w,m=110):
+    y=np.arange(h)[:,None]; x=np.arange(w)[None,:]
+    d=np.minimum(np.minimum(x,w-1-x),y)  # abajo no se desvanece (pies)
+    t=np.clip(d/m,0,1); return t*t*(3-2*t)
+os.makedirs(OUT,exist_ok=True)
+keyed={}
+SOLO=os.environ.get('SOLO')
+if SOLO: PLAN={k:v for k,v in PLAN.items() if k in SOLO.split(',')}
+for acc,p in PLAN.items():
+    V=cuadros(p['archivo']); fr=[]
+    usados=set()
+    if p['entrada']: usados|=set(range(p['entrada'][0],p['entrada'][1]+1))
+    usados|=set(range(p['bucle'][0],p['bucle'][1]+1))
+    M=borde(960,960)
+    k={}
+    for i in sorted(usados):
+        im=quitar_verde(V[i]); a=np.asarray(im).copy(); a[...,3]=(a[...,3]*M).astype(np.uint8); k[i]=a
+    keyed[acc]=k
+# recorte común
+ys=[];xs=[]
+for k in keyed.values():
+    for a in k.values():
+        m=a[...,3]>128
+        yy=np.where(m.any(1))[0]; xx=np.where(m.any(0))[0]
+        ys+= [yy[0],yy[-1]]; xs+=[xx[0],xx[-1]]
+top,bot,izq,der=min(ys),max(ys),min(xs),max(xs)
+lado=int(max(bot-top,der-izq)*1.04); cx=(izq+der)//2
+x0=max(0,min(960-lado,cx-lado//2)); y1=min(960,bot+int(lado*0.02)); y0=max(0,y1-lado); lado=min(lado,960-x0,y1-y0)
+print('recorte',x0,y0,lado)
+from PIL import ImageFilter
+DIST=int(os.environ.get('DIST','28'))
+def suelto(im):
+    a=np.asarray(im).copy(); al=a[...,3]
+    m=al>40
+    # cuerpo principal: se crece desde el centro del cuerpo dentro de lo visible
+    h,w=m.shape; semilla=np.zeros_like(m); semilla[int(h*0.55),int(w*0.5)]=True
+    if not m[int(h*0.55),int(w*0.5)]: return im
+    prev=None; cur=semilla
+    while prev is None or (cur!=prev).any():
+        prev=cur; cur=np.asarray(Image.fromarray(cur.astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)))>0; cur&=m
+    if (m&~cur).sum()<4: return im
+    peso=np.zeros(m.shape,np.float32); peso[cur]=1; cerca=cur
+    for d in range(1,DIST+1):
+        cerca=np.asarray(Image.fromarray(cerca.astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)))>0
+        nuevo=cerca&(peso==0)&m; t=1-d/DIST; peso[nuevo]=t*t*(3-2*t)
+    # ablandar la orilla del peso
+    pe=np.asarray(Image.fromarray((peso*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)))/255.0
+    pe=np.maximum(pe,cur.astype(np.float32))
+    a[...,3]=(al*pe).astype(np.uint8); return Image.fromarray(a,'RGBA')
+def prep(a): return suelto(Image.fromarray(a,'RGBA').crop((x0,y0,x0+lado,y0+lado)).resize((LADO,LADO),Image.LANCZOS))
+def mezcla(a,b,w): return (a.astype(np.float32)*(1-w)+b.astype(np.float32)*w).astype(np.uint8)
+man={}
+for acc,p in PLAN.items():
+    k=keyed[acc]; seq=[]
+    b0,b1=p['bucle']; L=p['mezcla']
+    bucle=[k[i] for i in range(b0,b1+1)]
+    # cola que se funde hacia el primer cuadro del bucle
+    for j in range(L):
+        w=(j+1)/(L+1); bucle[-L+j]=mezcla(bucle[-L+j],k[b0],w)
+    if p['entrada']:
+        e0,e1=p['entrada']; ent=[k[i] for i in range(e0,e1)]
+        seq=ent+bucle[:-1]*p['vueltas']+[k[b0]]+ent[::-1][:-1]+[k[e0]]
+    else:
+        seq=bucle[:-1]+[k[b0]]
+    # 24 -> FPS
+    n=int(round(len(seq)*FPS/24)); idx=[min(len(seq)-1,round(j*24/FPS)) for j in range(n)]
+    imgs=[prep(seq[i]) for i in idx]
+    ms=int(round(1000/FPS)); dest=f'{OUT}/{acc}-1.webp'
+    imgs[0].save(dest,save_all=True,append_images=imgs[1:],duration=ms,loop=0,quality=Q,alpha_quality=int(os.environ.get('AQ','70')),method=6,lossless=False,minimize_size=True,allow_mixed=False)
+    arr=[np.asarray(f,np.float32) for f in imgs]; d=[np.abs(f-arr[0]).mean() for f in arr]
+    bases=[]; i=0
+    while i<len(d):
+        if d[i]<=14:
+            j=i
+            while j+1<len(d) and d[j+1]<=14: j+=1
+            if (j-i+1)*ms>=300 or i==0: bases.append([i*ms,(j+1)*ms])
+            i=j+1
+        else: i+=1
+    man[acc]=[{'src':f'/pibbi/clips/{acc}-1.webp','ms':ms*len(imgs),'bases':bases}]
+    print(acc,len(imgs),'cuadros',ms*len(imgs),'ms',os.path.getsize(dest)//1024,'KB')
+json.dump(man,open(f'{OUT}/clips.json','w'),indent=1)

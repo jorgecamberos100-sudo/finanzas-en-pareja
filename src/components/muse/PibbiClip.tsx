@@ -22,16 +22,35 @@ function cargarManifiesto(): Promise<ManifiestoClips | null> {
   return manifiesto
 }
 
-function precarga(src: string): Promise<void> {
-  return new Promise((ok) => {
+// Cada clip se baja una sola vez y se guarda en memoria. Para que empiece
+// siempre desde el primer cuadro (la postura base), cada vez que entra se
+// le da una dirección nueva: el navegador lo toma como imagen nueva y no
+// lo continúa donde se quedó la vez anterior.
+const bajados = new Map<string, Promise<Blob | null>>()
+function baja(src: string): Promise<Blob | null> {
+  let p = bajados.get(src)
+  if (!p) {
+    p = fetch(src).then((r) => (r.ok ? r.blob() : null)).catch(() => null)
+    bajados.set(src, p)
+  }
+  return p
+}
+async function preparaImagen(src: string): Promise<string> {
+  const blob = await baja(src)
+  const url = blob && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : src
+  await new Promise<void>((ok) => {
     const img = new Image()
     img.onload = () => { if ('decode' in img) img.decode().then(() => ok(), () => ok()); else ok() }
     img.onerror = () => ok()
-    img.src = src
+    img.src = url
   })
+  return url
+}
+function suelta(url: string | undefined) {
+  if (url && url.startsWith('blob:')) URL.revokeObjectURL(url)
 }
 
-interface Capa { src: string; inicio: number; ms: number; accion: AccionPibbi; key: number }
+interface Capa { src: string; inicio: number; ms: number; bases?: [number, number][]; accion: AccionPibbi; key: number }
 
 interface Props {
   className?: string
@@ -54,7 +73,9 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
   const activaRef = useRef<0 | 1>(0)
   const capasRef = useRef<[Capa | null, Capa | null]>([null, null])
   const pon = (i: 0 | 1, capa: Capa) => {
-    const n: [Capa | null, Capa | null] = [capasRef.current[0], capasRef.current[1]]; n[i] = capa
+    const n: [Capa | null, Capa | null] = [capasRef.current[0], capasRef.current[1]]
+    const vieja = n[i]; if (vieja && vieja.src !== capa.src) window.setTimeout(() => suelta(vieja.src), 400)
+    n[i] = capa
     capasRef.current = n; activaRef.current = i; setCapas(n); setActiva(i)
   }
 
@@ -75,19 +96,25 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
     const yo = ++pedido.current
     if (pendiente.current) window.clearTimeout(pendiente.current)
     if (vuelta.current) window.clearTimeout(vuelta.current)
-    void precarga(elegido.clip.src).then(() => {
-      if (yo !== pedido.current) return
+    void preparaImagen(elegido.clip.src).then((url) => {
+      if (yo !== pedido.current) { suelta(url); return }
       const ahora = performance.now()
-      // Desde el reposo entra de inmediato; desde una acción espera a la postura base
-      const espera = !actual || actual.accion === 'reposo' ? 0 : esperaHastaBase(actual.inicio, ahora, actual.ms)
-      pendiente.current = window.setTimeout(() => entra(elegido.accion, elegido.clip), espera)
+      // Desde el reposo entra en cuanto PIBBI está de frente (máximo 1.2 s);
+      // desde una acción termina su vuelta (guarda la libreta) y luego entra.
+      const espera = !actual ? 0 : actual.accion === 'reposo'
+        ? esperaHastaBase(actual.inicio, ahora, actual.ms, actual.bases, 1200)
+        : esperaHastaBase(actual.inicio, ahora, actual.ms, actual.bases)
+      pendiente.current = window.setTimeout(() => entra(elegido.accion, elegido.clip, url), espera)
     })
-    function entra(a: AccionPibbi, clip: ClipPibbi) {
+    function entra(a: AccionPibbi, clip: ClipPibbi, url: string) {
       const otra = (activaRef.current === 0 ? 1 : 0) as 0 | 1
-      pon(otra, { src: clip.src, inicio: performance.now(), ms: clip.ms, accion: a, key: Date.now() })
+      pon(otra, { src: url, inicio: performance.now(), ms: clip.ms, bases: clip.bases, accion: a, key: Date.now() })
       if (unaVuelta && a !== 'reposo') {
         const r = elegirClip('reposo', m)
-        if (r) vuelta.current = window.setTimeout(() => { if (yo === pedido.current) entra('reposo', r.clip) }, clip.ms)
+        if (r) vuelta.current = window.setTimeout(() => {
+          if (yo !== pedido.current) return
+          void preparaImagen(r.clip.src).then((u) => { if (yo === pedido.current) entra('reposo', r.clip, u); else suelta(u) })
+        }, Math.max(0, clip.ms - 120))
       }
     }
   }, [accion, m, reducir, unaVuelta])

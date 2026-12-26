@@ -1,0 +1,50 @@
+{
+ "reposo": [
+  {
+   "src": "/pibbi/clips/reposo-1.webp",
+   "ms": 7973,
+   "bases": [
+    [
+     0,
+     2613
+    ],
+    [
+     7102,
+     7973
+    ]
+   ]
+  }
+ ],
+ "anotar": [
+  {
+   "src": "/pibbi/clips/anotar-1.webp",
+   "ms": 6231,
+   "bases": [
+    [
+     0,
+     603
+    ],
+    [
+     5695,
+     6231
+    ]
+   ]
+  }
+ ],
+ "cuentas": [
+  {
+   "src": "/pibbi/clips/cuentas-1.webp",
+   "ms": 7638,
+   "bases": [
+    [
+     0,
+     603
+    ],
+    [
+     7102,
+     7638
+    ]
+   ]
+  }
+ ]
+}

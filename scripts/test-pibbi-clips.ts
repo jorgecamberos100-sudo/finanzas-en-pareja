@@ -2,6 +2,7 @@
 import { accionPorReaccion, accionPorVentana, elegirClip, esperaHastaBase, validarManifiesto } from '../src/lib/pibbi-clips'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+const clip = readFileSync(join(import.meta.dir, '../src/components/muse/PibbiClip.tsx'), 'utf8')
 let ok = 0, mal = 0
 function check(nombre: string, real: unknown, esperado: unknown) {
   const bien = JSON.stringify(real) === JSON.stringify(esperado)
@@ -26,9 +27,15 @@ check('festejo sin clip usa reposo', elegirClip('festejo', m, 0)?.accion, 'repos
 check('sin manifiesto no hay clip', elegirClip('anotar', null), null)
 check('espera a la postura base', esperaHastaBase(0, 2500, 4000), 1500)
 check('justo en la postura base entra ya', esperaHastaBase(0, 4000, 4000), 0)
+const bases: [number, number][] = [[0, 2600], [7100, 7900]]
+check('reposo de frente: entra ya', esperaHastaBase(0, 1000, 7900, bases, 1200), 0)
+check('reposo volteado, falta poco: espera', esperaHastaBase(0, 6300, 7900, bases, 1200), 800)
+check('reposo volteado, falta mucho: entra ya con fundido', esperaHastaBase(0, 3000, 7900, bases, 1200), 0)
+check('manifiesto: guarda los tramos base', validarManifiesto({ reposo: [{ src: '/pibbi/clips/r.webp', ms: 7900, bases }] })?.reposo?.[0].bases, bases)
+check('manifiesto: tira tramos mal hechos', validarManifiesto({ reposo: [{ src: '/pibbi/clips/r.webp', ms: 7900, bases: 'x' }] })?.reposo?.[0].bases, undefined)
+check('cada vez que entra un clip empieza desde el primer cuadro', clip.includes('createObjectURL') && clip.includes('revokeObjectURL'), true)
 const marco = readFileSync(join(import.meta.dir, '../src/components/muse/Marco.tsx'), 'utf8')
 check('la cabecera usa PIBBI en video con respaldo', marco.includes('<PibbiClip'), true)
-const clip = readFileSync(join(import.meta.dir, '../src/components/muse/PibbiClip.tsx'), 'utf8')
 check('reducir movimiento: imagen fija', clip.includes('prefers-reduced-motion') && clip.includes('<PibbiVivo'), true)
 console.log(`test-pibbi-clips: ${ok} pasaron, ${mal} fallaron`)
 if (mal) process.exit(1)

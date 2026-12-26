@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIBBI en video</title>
+<style>
+:root{--noche:255 255 255;--tarjeta:255 255 255;--elevado:238 238 240;--crema:28 28 30;--humo:99 99 104;--burbuja:214 230 251;--azul:31 95 230;
+--fondo:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 50%,#E7EFFB 100%);--sombra:0 1px 2px rgba(17,17,19,.06),0 6px 20px rgba(17,17,19,.08)}
+.oscuro{--noche:10 10 12;--tarjeta:28 28 31;--elevado:38 38 44;--crema:245 245 247;--humo:156 163 175;--burbuja:30 56 100;--azul:110 168 254;
+--fondo:linear-gradient(180deg,#0A0A0C 0%,#0A0A0C 55%,#0E1626 100%);--sombra:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:rgb(var(--crema));background:#e9e9ee;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+body.oscuro{background:#000}
+.titulo{font-size:15px;font-weight:600;margin:14px 16px 4px;text-align:center}
+.nota{font-size:13px;color:rgb(var(--humo));margin:0 18px 10px;text-align:center;max-width:380px;line-height:1.35}
+.telefono{width:min(100%,390px);height:560px;border-radius:34px;overflow:hidden;position:relative;background:rgb(var(--noche));background-image:var(--fondo);box-shadow:0 20px 50px -20px rgba(0,0,0,.35)}
+body:not(.oscuro) .telefono{outline:1px solid rgba(0,0,0,.06)}
+header{position:relative;padding:14px 16px 0;height:150px}
+.boton{position:absolute;top:14px;width:44px;height:44px;border-radius:999px;background:rgb(var(--tarjeta));box-shadow:var(--sombra);display:flex;align-items:center;justify-content:center;color:rgb(var(--crema))}
+.boton.izq{left:16px}.pildora{position:absolute;right:16px;top:14px;height:44px;width:84px;border-radius:999px;background:rgb(var(--tarjeta));box-shadow:var(--sombra)}
+.pibbi{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.escena{position:relative;width:92px;height:92px}
+.escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .2s ease-out;user-select:none;-webkit-user-drag:none}
+.etiqueta{position:relative;z-index:2;margin-top:-12px;background:rgb(var(--tarjeta));box-shadow:var(--sombra);border-radius:10px;padding:3px 10px;text-align:center;max-width:210px}
+.etiqueta b{display:block;font-size:12px}.etiqueta span{display:block;font-size:11px;color:rgb(var(--humo));min-height:0}
+.chat{padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.globo{max-width:78%;padding:9px 13px;border-radius:20px;font-size:15px;line-height:1.3}
+.suyo{align-self:flex-start;background:rgb(var(--elevado))}
+.tuyo{align-self:flex-end;background:rgb(var(--burbuja))}
+.mando{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mando button{border:0;font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:999px;background:rgb(var(--tarjeta));color:rgb(var(--crema));box-shadow:var(--sombra)}
+.mando button.activo{background:rgb(var(--azul));color:#fff}
+.mando button:disabled{opacity:.45}
+.abajo{display:flex;gap:8px;margin:12px 0 22px}
+.abajo button{border:0;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:#fff;color:#1c1c1e;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+body.oscuro .abajo button{background:#26262c;color:#f5f5f7}
+.abajo button.activo{background:#1f5fe6;color:#fff}
+</style>
+</head>
+<body>
+<p class="titulo">PIBBI en video, a su tamaño real</p>
+<p class="nota">Toca un botón: PIBBI saca la libreta o la tableta, trabaja y la guarda. Al terminar vuelve solo a estar tranquilo.</p>
+<div class="telefono">
+  <header>
+    <div class="boton izq"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 9.5h12M6 14.5h12"/></svg></div>
+    <div class="pibbi">
+      <div class="escena" id="escena"><img id="c0" alt=""><img id="c1" alt="" style="opacity:0"></div>
+      <div class="etiqueta"><b>PIBBI</b><span id="estado"></span></div>
+    </div>
+    <div class="pildora"></div>
+  </header>
+  <div class="chat" id="chat">
+    <div class="globo suyo">¡Hola! Dime qué gastaron y yo lo anoto.</div>
+  </div>
+  <div class="mando">
+    <button data-a="anotar" data-t="Anotando…" data-u="Gasté 350 en el súper" data-r="Listo, anoté $350 en Súper.">Anotar un gasto</button>
+    <button data-a="cuentas" data-t="Haciendo cuentas…" data-u="¿Cuánto llevamos este mes?" data-r="Llevan $8,420 de $12,000. Van bien.">Hacer cuentas</button>
+    <button disabled>Leer (falta el video)</button>
+  </div>
+</div>
+<div class="abajo"><button id="claro" class="activo">Claro</button><button id="oscuro">Oscuro</button></div>
+<script>
+(async function(){
+  const m = await fetch('/pibbi/clips/clips.json').then(r=>r.json())
+  const src = a => m[a][0].src
+  const blobs = {}
+  async function baja(a){ if(!blobs[a]) blobs[a]=fetch(src(a)).then(r=>r.blob()); return blobs[a] }
+  async function prepara(a){ const b=await baja(a); const u=URL.createObjectURL(b); await new Promise(ok=>{const i=new Image(); i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(ok,ok)}; i.onerror=ok; i.src=u}); return u }
+  function espera(c, ahora, max){ const fase=((ahora-c.inicio)%c.ms+c.ms)%c.ms; for(const [a,b] of c.bases){ if(fase>=a&&fase<=b) return 0 } let w=Infinity; for(const [a] of c.bases){ w=Math.min(w, a>fase?a-fase:a+c.ms-fase) } return w<=max?w:0 }
+  const capas=[document.getElementById('c0'),document.getElementById('c1')]
+  let activa=0, actual=null, pedido=0, timers=[]
+  ;[...'reposo anotar cuentas'.split(' ')].forEach(baja)
+  async function cambia(a){
+    const yo=++pedido; timers.forEach(clearTimeout); timers=[]
+    const u=await prepara(a); if(yo!==pedido){URL.revokeObjectURL(u);return}
+    const ahora=performance.now()
+    const w=!actual?0:espera(actual, ahora, actual.a==='reposo'?1200:Infinity)
+    timers.push(setTimeout(()=>entra(a,u,yo),w))
+  }
+  function entra(a,u,yo){
+    const otra=activa?0:1, vieja=capas[otra].src
+    capas[otra].src=u; capas[otra].style.opacity=1; capas[activa].style.opacity=0
+    if(vieja&&vieja.startsWith('blob:')) setTimeout(()=>URL.revokeObjectURL(vieja),400)
+    activa=otra; actual={a, inicio:performance.now(), ms:m[a][0].ms, bases:m[a][0].bases}
+    if(a!=='reposo'){
+      timers.push(setTimeout(()=>{ if(yo!==pedido) return; termina() }, m[a][0].ms-120))
+    }
+  }
+  const est=document.getElementById('estado'), chat=document.getElementById('chat'), botones=[...document.querySelectorAll('.mando button[data-a]')]
+  function termina(){ est.textContent=''; botones.forEach(b=>b.classList.remove('activo')); const yo=++pedido; prepara('reposo').then(u=>{ if(yo===pedido) entra('reposo',u,yo); else URL.revokeObjectURL(u) }) }
+  function globo(t,c){ const d=document.createElement('div'); d.className='globo '+c; d.textContent=t; chat.appendChild(d); while(chat.children.length>4) chat.removeChild(chat.firstChild) }
+  botones.forEach(b=>b.onclick=()=>{
+    botones.forEach(x=>x.classList.remove('activo')); b.classList.add('activo')
+    globo(b.dataset.u,'tuyo'); est.textContent=b.dataset.t
+    cambia(b.dataset.a)
+    setTimeout(()=>{ globo(b.dataset.r,'suyo') }, 2600)
+  })
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(reducir){ capas[0].src=src('reposo') } else { cambia('reposo') }
+  const cl=document.getElementById('claro'), os=document.getElementById('oscuro')
+  cl.onclick=()=>{document.body.classList.remove('oscuro');document.querySelector('.telefono').classList.remove('oscuro');cl.classList.add('activo');os.classList.remove('activo')}
+  os.onclick=()=>{document.body.classList.add('oscuro');document.querySelector('.telefono').classList.add('oscuro');os.classList.add('activo');cl.classList.remove('activo')}
+  window.__muestra={cambia}
+})()
+</script>
+</body>
+</html>
