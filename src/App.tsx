@@ -87,7 +87,9 @@ export default function App() {
   // Pantallas de lista con el fondo gris muy claro de Muse.
   useEffect(() => {
     document.body.classList.toggle('fondo-superficie', usaFondoSuperficie(location.pathname))
-  }, [location.pathname])
+    // Cada pantalla abre desde arriba (salvo los enlaces a una sección, #...).
+    if (!location.hash) window.scrollTo({ top: 0 })
+  }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** PIBBI reacciona cada que se registra un dato, sin bloquear nada. */
   function showReaction(ctx: ReactionContext, msg: string) {

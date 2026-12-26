@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppData } from '../App'
 import type { ProposedReminder, ReminderRecurrence, Transaction, TxType } from '../types'
-import { dedupeHash, formatMoney, parseAmount } from '../lib/format'
+import { dedupeHash, formatDateEs, formatMoney, parseAmount, todayIso } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import {
   amountMinorToUnits,
@@ -265,8 +265,8 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
     pushMessage(
       'assistant',
       proposals.length === 1
-        ? `Te propongo un recordatorio para el ${proposals[0].due_date}. Revísalo abajo y confirma si está bien: no es un gasto, es solo un aviso.`
-        : `Te propongo ${proposals.length} recordatorios. Revisa cada tarjeta y confirma los que estén bien.`,
+        ? `¿Te aviso el ${formatDateEs(proposals[0].due_date)}? Revísalo abajo: es solo un aviso, no un gasto.`
+        : `Encontré ${proposals.length} avisos. Revisa cada uno y guarda los que estén bien.`,
     )
   }
 
@@ -284,8 +284,8 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
     pushMessage(
       'assistant',
       result.entries.length === 1
-        ? `Te propongo 1 movimiento por ${formatMoney(total, currency)}. Revísalo abajo y confirma si está bien.`
-        : `Te propongo ${result.entries.length} movimientos por ${formatMoney(total, currency)} en total. Revisa cada tarjeta y confirma las que estén bien.`,
+        ? `Entendí ${formatMoney(total, currency)}. Revísalo abajo y toca Guardar.`
+        : `Encontré ${result.entries.length} movimientos por ${formatMoney(total, currency)} en total. Revisa cada uno y guarda los que estén bien.`,
     )
   }
 
@@ -578,7 +578,7 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
       setDrafts((current) => current.filter((item) => item.id !== draft.id))
       pushMessage(
         'assistant',
-        `Guardado: ${formatMoney(amount, currency)}${draft.merchant ? ` en ${draft.merchant}` : ''} (${draft.date}). ${data.partner ? 'Ya se ve en ambos teléfonos.' : 'Ya se ve en tu app.'}`,
+        `Listo, anoté ${formatMoney(amount, currency)}${draft.merchant ? ` en ${draft.merchant}` : ''}${draft.date === todayIso() ? '' : ` del ${formatDateEs(draft.date)}`}. ${data.partner ? 'Ya lo ven los dos.' : 'Ya quedó en tu app.'}`,
       )
 
       // Cada captura confirmada suma al contador mensual del hogar.
@@ -834,13 +834,17 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
             ))}
           </div>
 
-          <label className="mb-1 block text-xs text-humo">Monto ({currency})</label>
-          <input
-            inputMode="decimal"
-            value={draft.amount}
-            onChange={(event) => updateDraft(draft.id, { amount: event.target.value })}
-            className="campo-chico mb-3 w-full text-lg font-bold"
-          />
+          <label className="sr-only" htmlFor={`monto-${draft.id}`}>Monto ({currency})</label>
+          <div className="mb-3 flex items-center justify-center">
+            <span className="text-[30px] font-bold text-humo">$</span>
+            <input
+              id={`monto-${draft.id}`}
+              inputMode="decimal"
+              value={draft.amount}
+              onChange={(event) => updateDraft(draft.id, { amount: event.target.value })}
+              className="nums w-[60%] border-0 bg-transparent px-1 text-center text-[34px] font-bold tracking-tight text-crema outline-none focus-visible:ring-0"
+            />
+          </div>
 
           <div className="mb-3 grid grid-cols-2 gap-2">
             <div>
