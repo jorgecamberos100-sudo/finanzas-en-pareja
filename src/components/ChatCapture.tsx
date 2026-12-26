@@ -115,11 +115,17 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 const REVIEW_LABELS: Record<string, string> = {
-  category: 'categoría',
+  category: 'la categoría',
   payer: 'quién pagó',
-  date: 'fecha',
-  amount: 'monto',
-  merchant: 'comercio',
+  date: 'la fecha',
+  amount: 'el monto',
+  merchant: 'el comercio',
+}
+
+/** "a", "a y b", "a, b y c" */
+function listaNatural(items: string[]): string {
+  if (items.length <= 1) return `${items[0] ?? ''}.`
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}.`
 }
 
 /**
@@ -704,10 +710,9 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
           </div>
 
           {draft.proposal.needs_review.length > 0 && (
-            <p className="mb-3 text-xs text-rojosuave">
-              Revisar: {draft.proposal.needs_review
-                .map((item) => (item === 'date' ? 'fecha' : item === 'amount' ? 'monto' : item === 'category' ? 'categoría' : item))
-                .join(', ')}
+            <p className="mb-3 text-xs text-humo">
+              Revisa {listaNatural(draft.proposal.needs_review
+                .map((item) => (item === 'date' ? 'la fecha' : item === 'amount' ? 'el monto' : item === 'category' ? 'la categoría' : item)))}
             </p>
           )}
 
@@ -811,8 +816,8 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
           </div>
 
           {draft.entry.needs_review.length > 0 && (
-            <p className="mb-3 text-xs text-rojosuave">
-              Revisar: {draft.entry.needs_review.map((item) => REVIEW_LABELS[item] ?? item).join(', ')}
+            <p className="mb-3 text-xs text-humo">
+              Revisa {listaNatural(draft.entry.needs_review.map((item) => REVIEW_LABELS[item] ?? item))}
             </p>
           )}
 

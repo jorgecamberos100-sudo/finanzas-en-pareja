@@ -180,15 +180,16 @@ const MERCHANT_KEYWORDS = [
   'cfe', 'telmex', 'izzi', 'totalplay', 'netflix', 'spotify', 'disney', 'amazon',
   'mercado libre', 'liverpool', 'palacio de hierro', 'sams', 'heb', 'bodega aurrera',
   'starbucks', 'uber', 'didi', 'rappi', 'corner shop',
+  'calimax', 'smart & final', 'smart and final', 'la comer', 'city club', 'casa ley', 'pemex',
 ]
 
 /** Palabras clave -> fragmento del nombre de categoría (seed / onboarding). */
 const CATEGORY_KEYWORDS: Array<{ match: string[]; category: string }> = [
-  { match: ['despensa', 'super', 'mercado', 'walmart', 'soriana', 'chedraui', 'costco', 'oxxo', 'abarrotes', 'verdura', 'fruta', 'tortilla', 'panaderia'], category: 'Súper y mercado' },
-  { match: ['gasolina', 'gas ', 'uber', 'didi', 'taxi', 'metro', 'camion', 'transporte', 'estacionamiento', 'tenencia', 'verificacion'], category: 'Gasolina y transporte' },
+  { match: ['despensa', 'super', 'mercado', 'walmart', 'soriana', 'chedraui', 'costco', 'oxxo', 'abarrotes', 'verdura', 'fruta', 'tortilla', 'panaderia', 'calimax', 'smart & final', 'smart and final', 'la comer', 'comercial mexicana', 'aurrera', 'sams', 'city club', 'heb', 'casa ley', 'super ley', 'mercado soriana'], category: 'Súper y mercado' },
+  { match: ['gasolina', 'gas ', 'pemex', 'chevron', 'arco ', 'g500', 'uber', 'didi', 'taxi', 'metro', 'camion', 'transporte', 'estacionamiento', 'tenencia', 'verificacion'], category: 'Gasolina y transporte' },
   { match: ['luz', 'cfe', 'agua', 'internet', 'telmex', 'izzi', 'totalplay', 'telefono', 'celular', 'recibo'], category: 'Luz, agua e internet' },
   { match: ['renta', 'hipoteca', 'alquiler', 'departamento'], category: 'Renta / Hipoteca' },
-  { match: ['farmacia', 'doctor', 'medico', 'salud', 'medicina', 'hospital', 'dentista', 'consulta'], category: 'Salud y farmacia' },
+  { match: ['farmacia', 'doctor', 'medico', 'salud', 'medicina', 'hospital', 'dentista', 'consulta', 'similares', 'benavides', 'guadalajara'], category: 'Salud y farmacia' },
   { match: ['restaurante', 'tacos', 'pizza', 'cafe', 'starbucks', 'uber eats', 'rappi', 'cena', 'desayuno', 'comer fuera', 'taqueria'], category: 'Comer fuera' },
   { match: ['cine', 'ocio', 'fiesta', 'concierto', 'juego', 'entretenimiento', 'pelicula'], category: 'Ocio y entretenimiento' },
   { match: ['netflix', 'spotify', 'disney', 'suscripcion', 'membresia', 'gimnasio', 'gym'], category: 'Suscripciones' },
