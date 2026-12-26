@@ -12,9 +12,9 @@ PLAN={
 def cuadros(nombre):
     p=subprocess.run(['ffmpeg','-v','error','-i',f'{SRC}/{nombre}.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
     return np.frombuffer(p,np.uint8).reshape(-1,960,960,3)
-def borde(h,w,m=110):
+def borde(h,w,m=110,lados_solo=False):
     y=np.arange(h)[:,None]; x=np.arange(w)[None,:]
-    d=np.minimum(np.minimum(x,w-1-x),y)  # abajo no se desvanece (pies)
+    d=np.minimum(x,w-1-x)+0*y if lados_solo else np.minimum(np.minimum(x,w-1-x),np.minimum(y,h-1-y))
     t=np.clip(d/m,0,1); return t*t*(3-2*t)
 os.makedirs(OUT,exist_ok=True)
 keyed={}
@@ -28,13 +28,13 @@ for acc,p in PLAN.items():
     M=borde(960,960)
     k={}
     for i in sorted(usados):
-        im=quitar_verde(V[i]); a=np.asarray(im).copy(); a[...,3]=(a[...,3]*M).astype(np.uint8); k[i]=a
+        im=quitar_verde(V[i]); k[i]=np.asarray(im).copy()
     keyed[acc]=k
 # recorte común
 ys=[];xs=[]
 for k in keyed.values():
     for a in k.values():
-        m=a[...,3]>128
+        m=(a[...,3]*M)>128
         yy=np.where(m.any(1))[0]; xx=np.where(m.any(0))[0]
         ys+= [yy[0],yy[-1]]; xs+=[xx[0],xx[-1]]
 top,bot,izq,der=min(ys),max(ys),min(xs),max(xs)
@@ -43,25 +43,31 @@ x0=max(0,min(960-lado,cx-lado//2)); y1=min(960,bot+int(lado*0.02)); y0=max(0,y1-
 print('recorte',x0,y0,lado)
 from PIL import ImageFilter
 DIST=int(os.environ.get('DIST','28'))
-def suelto(im):
+def suelto(im, Mb):
     a=np.asarray(im).copy(); al=a[...,3]
     m=al>40
     # cuerpo principal: se crece desde el centro del cuerpo dentro de lo visible
     h,w=m.shape; semilla=np.zeros_like(m); semilla[int(h*0.55),int(w*0.5)]=True
-    if not m[int(h*0.55),int(w*0.5)]: return im
+    if not m[int(h*0.55),int(w*0.5)]:
+        a[...,3]=(al*ML).astype(np.uint8); return Image.fromarray(a,'RGBA')
     prev=None; cur=semilla
     while prev is None or (cur!=prev).any():
         prev=cur; cur=np.asarray(Image.fromarray(cur.astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)))>0; cur&=m
-    if (m&~cur).sum()<4: return im
+    if (m&~cur).sum()<4:
+        a[...,3]=(al*ML).astype(np.uint8); return Image.fromarray(a,'RGBA')
+    # la orilla del video solo desvanece lo que no es el cuerpo (libreta, tableta)
     peso=np.zeros(m.shape,np.float32); peso[cur]=1; cerca=cur
     for d in range(1,DIST+1):
         cerca=np.asarray(Image.fromarray(cerca.astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)))>0
         nuevo=cerca&(peso==0)&m; t=1-d/DIST; peso[nuevo]=t*t*(3-2*t)
     # ablandar la orilla del peso
     pe=np.asarray(Image.fromarray((peso*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)))/255.0
-    pe=np.maximum(pe,cur.astype(np.float32))
+    pe=pe*Mb
+    pe=np.maximum(pe,cur.astype(np.float32))*ML
     a[...,3]=(al*pe).astype(np.uint8); return Image.fromarray(a,'RGBA')
-def prep(a): return suelto(Image.fromarray(a,'RGBA').crop((x0,y0,x0+lado,y0+lado)).resize((LADO,LADO),Image.LANCZOS))
+ML=np.asarray(Image.fromarray((borde(960,960,lados_solo=True)*255).astype(np.uint8)).crop((x0,y0,x0+lado,y0+lado)).resize((LADO,LADO),Image.BILINEAR),np.float32)/255.0
+MB=np.asarray(Image.fromarray((borde(960,960)*255).astype(np.uint8)).crop((x0,y0,x0+lado,y0+lado)).resize((LADO,LADO),Image.BILINEAR),np.float32)/255.0
+def prep(a): return suelto(Image.fromarray(a,'RGBA').crop((x0,y0,x0+lado,y0+lado)).resize((LADO,LADO),Image.LANCZOS), MB)
 def mezcla(a,b,w): return (a.astype(np.float32)*(1-w)+b.astype(np.float32)*w).astype(np.uint8)
 man={}
 for acc,p in PLAN.items():
