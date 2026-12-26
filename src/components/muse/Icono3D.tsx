@@ -47,7 +47,7 @@ export function icono3DCategoria(nombre: string, group?: string | null): NombreI
   if (tiene('viaje', 'vacacion', 'vuelo')) return 'airplane'
   if (tiene('regalo')) return 'wrapped-gift'
   if (tiene('tarjeta', 'deuda', 'crédito', 'credito', 'préstamo', 'prestamo')) return 'credit-card'
-  if (tiene('seguro')) return 'shield'
+  if (tiene('seguro', 'imprevist', 'emergencia')) return 'shield'
   if (tiene('banco', 'comisi')) return 'bank'
   if (tiene('sueldo', 'quincena', 'nómina', 'nomina', 'ingreso', 'salario')) return 'money-bag'
   if (tiene('venta', 'negocio', 'freelance')) return 'dollar-banknote'
