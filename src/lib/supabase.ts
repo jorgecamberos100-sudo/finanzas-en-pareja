@@ -1,4 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { crearClienteDemo, leerModoDemo } from './demo'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -9,7 +10,12 @@ if (!url || !anonKey) {
   )
 }
 
-export const supabase = createClient(url ?? 'https://placeholder.supabase.co', anonKey ?? 'placeholder-anon-key')
+/** Modo demo (ver lib/demo.ts): datos de ejemplo, sin cuenta ni base de datos real. */
+export const MODO_DEMO = leerModoDemo()
+
+export const supabase: SupabaseClient = MODO_DEMO
+  ? (crearClienteDemo() as unknown as SupabaseClient)
+  : createClient(url ?? 'https://placeholder.supabase.co', anonKey ?? 'placeholder-anon-key')
 
 /** Id del hogar activo (se guarda tras el onboarding / login). */
 export const HOUSEHOLD_KEY = 'fp_household_id'

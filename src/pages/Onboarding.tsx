@@ -13,6 +13,7 @@ import GoogleSignInButton from '../components/GoogleSignInButton'
 import { usePibbi } from '../lib/pibbi'
 import { saludoPibbi } from '../lib/pibbi-identidad'
 import { Icono, PasoBarra } from '../components/ui'
+import { entrarDemo } from '../lib/demo'
 
 interface Props { onDone: () => void }
 
@@ -336,6 +337,12 @@ export default function Onboarding({ onDone }: Props) {
               </button>
             </>
           )}
+          <div className="mt-6 border-t border-borde pt-5 text-center">
+            <p className="text-[13px] text-humo">¿Quieres verla antes de crear tu cuenta?</p>
+            <button onClick={entrarDemo} className="btn-secundario mt-2 w-full">
+              Ver cómo funciona
+            </button>
+          </div>
         </section>
       )}
 

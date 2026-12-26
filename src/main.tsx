@@ -4,11 +4,12 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 import { initServiceWorker } from './lib/sw-update'
-import { aplicarTema, leerTema } from './lib/tema'
+import { aplicarPreferenciaTema, leerPreferenciaTema, seguirTemaDelSistema } from './lib/tema'
 
-// Tema noche/día antes del primer render: sin parpadeo y con la
-// elección guardada (noche por defecto). Ver src/lib/tema.ts.
-aplicarTema(leerTema())
+// Tema antes del primer render: sin parpadeo. Por defecto sigue el modo
+// claro u oscuro del celular; en Ajustes se puede fijar. Ver src/lib/tema.ts.
+aplicarPreferenciaTema(leerPreferenciaTema())
+seguirTemaDelSistema()
 
 // Registro del service worker + aviso de actualización (ver sw-update.ts).
 initServiceWorker()

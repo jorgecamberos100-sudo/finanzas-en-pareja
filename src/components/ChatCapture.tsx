@@ -17,7 +17,7 @@ import {
   detectReminderIntent,
   parseReminderText,
 } from '../lib/reminders'
-import { defPlan, puedeUsarIA } from '../lib/planes'
+import { defPlan, esCortesia, puedeUsarIA } from '../lib/planes'
 import { registrarCapturaIA } from '../lib/planes-db'
 import Paywall from './Paywall'
 import PibbiReaction, { type ReactionContext } from './PibbiReaction'
@@ -192,6 +192,9 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
 
   function mensajeLimiteIA(): string {
     const def = defPlan(data.plan)
+    if (esCortesia(data.plan)) {
+      return `Ya usaste tus ${def.capturasIaMes} capturas con IA de este mes. El mes que entra se reinician solas. La captura manual con el botón + sigue sin límite.`
+    }
     return `Ya usaste tus ${def.capturasIaMes} capturas con IA de este mes (plan ${def.nombre}). Con Plus las capturas con IA son ilimitadas (uso justo: 300 al mes). La captura manual con el botón + sigue disponible.`
   }
 
@@ -573,7 +576,9 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
       // Cada captura confirmada suma al contador mensual del hogar.
       try {
         const increment = await registrarCapturaIA(data.household.id)
-        if (increment && !increment.allowed) {
+        // El hogar de cortesía no se frena por el tope del servidor (que aún lo
+        // ve como Free mientras no se aplique la migración 008).
+        if (increment && !increment.allowed && !esCortesia(data.plan)) {
           pushMessage(
             'assistant',
             `Llegaste al límite de capturas con IA de este mes (${increment.used}/${increment.limit}). Con Plus son ilimitadas (uso justo: 300 al mes).`,
@@ -1080,7 +1085,7 @@ export default function ChatCapture({ data, onSave, onRefresh }: Props) {
         </button>
       </form>
 
-      {paywall && <Paywall motivo={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
       <div ref={messagesEndRef} />
     </div>
   )

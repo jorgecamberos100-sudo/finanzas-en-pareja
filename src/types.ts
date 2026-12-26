@@ -165,8 +165,10 @@ export interface MoneyDate {
   settled_amount: number
 }
 
-/** Plan del hogar (migración 005): monetización Free / Plus / Fundadores. */
-export type PlanId = 'free' | 'plus' | 'fundadores'
+/** Planes que se venden (migración 005): Free / Plus / Fundadores. */
+export type PlanVenta = 'free' | 'plus' | 'fundadores'
+/** Plan del hogar: los de venta, o 'cortesia' (el hogar del dueño, sin cobro). */
+export type PlanId = PlanVenta | 'cortesia'
 
 export interface HouseholdPlan {
   household_id: string

@@ -5,7 +5,8 @@ App de finanzas para una pareja, en español (es-MX) y pesos mexicanos (MXN). Pa
 - **Manual y privado:** no se conecta a ningún banco. Los movimientos se registran a mano, por CSV o con el chat de IA (foto, voz o texto).
 - **El chat propone, tú confirmas:** la IA convierte un mensaje en movimientos o recordatorios, pero **nada se guarda sin pulsar Confirmar**.
 - **Todo compartido al instante:** cada movimiento, meta o recordatorio aparece en el teléfono de la pareja por Realtime.
-- **Dos ediciones, un solo código** (variable `VITE_EDICION` en Vercel): `personal` es la nuestra, sin cobro ni pantalla de pago (todo ilimitado salvo 300 capturas con IA al mes); sin la variable queda la edición de `venta`, con los planes Free, Plus y Fundadores. El botón `+` siempre es gratis y sin límite.
+- **Una sola versión, la de vender** (26-dic-2026): planes Free, Plus y Fundadores. Nuestro hogar es de **cortesía**: sin cobro ni pantalla de pago, todo ilimitado salvo 300 capturas con IA al mes. Se marca con la migración 008 (plan `cortesia`) o, mientras tanto, con la variable `VITE_CORTESIA` de Vercel (huellas SHA-256 de los correos, nunca los correos). El botón `+` siempre es gratis y sin límite.
+- **Demo sin cuenta:** "Ver cómo funciona" en la entrada (o `?demo=1`) abre la app con datos de ejemplo de una pareja, sin tocar la base de datos.
 - **$0 al mes:** todos los servicios (Supabase, Vercel, Cloudflare AI y Groq/Z.AI) corren en sus niveles gratuitos.
 - **PIBBI, la mascota:** un cerdito rosa que reacciona a lo que registras, se puede vestir y aparece en las pantallas principales. **El rosa es solo de PIBBI; el resto de la app usa negro y azul.**
 

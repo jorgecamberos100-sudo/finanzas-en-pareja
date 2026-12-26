@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Icono, IconoCheck } from './ui'
-import { EDICION, PLANES, etiquetaPrecio, iniciarCheckout } from '../lib/planes'
-import type { PlanId } from '../types'
+import { PLANES, etiquetaPrecio, iniciarCheckout, type Periodo } from '../lib/planes'
+import type { PlanVenta } from '../types'
 
 interface Props {
   /** Por qué apareció el paywall (ej. "Ya usaste tus 10 capturas con IA de este mes."). */
   motivo: string
   onClose: () => void
+  /** Hogar de cortesía (el del dueño): no se le vende nada, solo se explica el límite. */
+  cortesia?: boolean
 }
 
 /**
@@ -15,7 +17,7 @@ interface Props {
  * que el pago se activará pronto (ver iniciarCheckout en lib/planes.ts).
  * La captura manual con el botón + siempre es gratis y sin límite.
  */
-export default function Paywall({ motivo, onClose }: Props) {
+export default function Paywall({ motivo, onClose, cortesia = false }: Props) {
   const [mensaje, setMensaje] = useState<string | null>(null)
   const plus = PLANES.plus
   const fundadores = PLANES.fundadores
@@ -29,8 +31,8 @@ export default function Paywall({ motivo, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  // Edición personal: no hay planes que vender; solo se explica el límite.
-  if (EDICION === 'personal') {
+  // Hogar de cortesía: no hay planes que vender; solo se explica el límite.
+  if (cortesia) {
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Límite del mes">
         <div className="w-full max-w-lg animate-hoja-subir rounded-t-[28px] bg-tarjeta p-5 shadow-elevado sm:rounded-[28px]">
@@ -42,8 +44,8 @@ export default function Paywall({ motivo, onClose }: Props) {
     )
   }
 
-  function elegir(plan: PlanId) {
-    const res = iniciarCheckout(plan)
+  function elegir(plan: PlanVenta, periodo: Periodo = 'mensual') {
+    const res = iniciarCheckout(plan, periodo)
     setMensaje(res.mensaje)
   }
 
@@ -84,7 +86,7 @@ export default function Paywall({ motivo, onClose }: Props) {
             Quiero Plus ($59/mes)
           </button>
           <button
-            onClick={() => elegir('plus')}
+            onClick={() => elegir('plus', 'anual')}
             className="btn-secundario mt-2 w-full"
           >
             Plus anual ($399/año)

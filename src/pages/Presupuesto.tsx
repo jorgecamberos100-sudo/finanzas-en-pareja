@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { AppData } from '../App'
 import { formatMoney, monthKey, parseAmount } from '../lib/format'
 import { monthTotals } from '../lib/split'
-import { defPlan, puedeCrearSobre } from '../lib/planes'
+import { defPlan, esCortesia, puedeCrearSobre } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import EnvelopeCard from '../components/EnvelopeCard'
 import Mascota from '../components/Mascota'
@@ -269,7 +269,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
         <p className="text-xs text-humo">Total gastado en sobres este mes: {formatMoney(totalSpent, currency)} de {formatMoney(totalBudget, currency)} presupuestados.</p>
       </section>
 
-      {paywall && <Paywall motivo={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
     </main>
   )
 }

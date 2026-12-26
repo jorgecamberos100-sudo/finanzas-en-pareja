@@ -11,7 +11,7 @@
 // de publicar.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { temaDesdeStorage, siguienteTema, META_THEME_COLOR, TEMA_KEY } from '../src/lib/tema.ts'
+import { temaDesdeStorage, siguienteTema, preferenciaDesdeStorage, META_THEME_COLOR, TEMA_KEY } from '../src/lib/tema.ts'
 
 // Se corre con npm desde la raíz del repo (igual que los demás test:*).
 const root = process.cwd()
@@ -31,6 +31,10 @@ check("'noche' -> noche", temaDesdeStorage('noche'), 'noche')
 check("'esmeralda' (viejo) -> dia", temaDesdeStorage('esmeralda'), 'dia')
 check('valor raro -> noche', temaDesdeStorage('rosa'), 'noche')
 check('vacío -> noche', temaDesdeStorage(''), 'noche')
+check('preferencia: sin guardar sigue al celular', preferenciaDesdeStorage(null), 'auto')
+check("preferencia: 'auto'", preferenciaDesdeStorage('auto'), 'auto')
+check("preferencia: 'dia' manual se respeta", preferenciaDesdeStorage('dia'), 'dia')
+check("preferencia: 'noche' manual se respeta", preferenciaDesdeStorage('noche'), 'noche')
 check('ciclo: noche -> día', siguienteTema('noche'), 'dia')
 check('ciclo: día -> noche', siguienteTema('dia'), 'noche')
 check('meta noche', META_THEME_COLOR['noche'], '#0A0A0C')
@@ -175,7 +179,8 @@ check('ThemeToggle tiene las dos etiquetas', toggle.includes('Cambiar a tema dí
 check('ThemeToggle ya no tiene esmeralda', !toggle.includes('Cambiar a tema esmeralda'))
 check('ThemeToggle usa sol y luna (SVG, no emoji)', toggle.includes('<svg') && !toggle.includes('☀') && !toggle.includes('🌙') && !toggle.includes('🍃') && !toggle.includes('M11 20A7 7'))
 const main = readFileSync(join(root, 'src/main.tsx'), 'utf8')
-check('main.tsx aplica el tema antes del render', main.includes('aplicarTema(leerTema())'))
+check('main.tsx aplica el tema antes del render', main.includes('aplicarPreferenciaTema(leerPreferenciaTema())'))
+check('main.tsx sigue el modo del celular', main.includes('seguirTemaDelSistema()'))
 const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
 check('App.tsx ya no mete el interruptor en la barra inferior', !app.includes('<ThemeToggle'))
 const chat = readFileSync(join(root, 'src/pages/Chat.tsx'), 'utf8')

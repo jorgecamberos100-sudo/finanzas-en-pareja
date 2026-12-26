@@ -1,6 +1,6 @@
 import { addDaysToIso } from './capture'
 import { monthKey } from './format'
-import type { HouseholdPlan, PlanId } from '../types'
+import type { HouseholdPlan, PlanId, PlanVenta } from '../types'
 
 /**
  * Planes Free / Plus / Fundadores (modelo de negocio decidido, nov 2026).
@@ -42,7 +42,7 @@ export interface PlanDef {
   descripcion: string
 }
 
-export const PLANES: Record<PlanId, PlanDef> = {
+export const PLANES: Record<PlanVenta, PlanDef> = {
   free: {
     id: 'free',
     nombre: 'Free',
@@ -85,34 +85,69 @@ export const PLANES: Record<PlanId, PlanDef> = {
 }
 
 /**
- * Edición de la app (dic 2026). La misma app sirve para dos cosas:
+ * Una sola versión (26-dic-2026): la app es siempre la de vender, con los
+ * planes Free / Plus / Fundadores. El dueño y su pareja la usan como
+ * cualquier cliente, con su propia cuenta, pero su hogar es de
+ * **cortesía**: sin cobro ni pantalla de pago, todo ilimitado salvo 300
+ * capturas con IA al mes (para no salir de la cuota gratis de Cloudflare).
  *
- *   personal: la de George y su pareja. Sin cobro ni pantalla de pago;
- *             todo ilimitado salvo 300 capturas con IA al mes, para no
- *             salir de la cuota gratis de Cloudflare.
- *   venta:    la que se vende, con los planes Free / Plus / Fundadores.
- *
- * Se elige con la variable de entorno VITE_EDICION de cada despliegue.
- * Sin variable (o con cualquier otro valor) es `venta`, así un despliegue
- * nuevo nunca regala el plan por accidente.
+ * Qué hogares son de cortesía:
+ *   - En la BD, la fila de `household_plan` con plan = 'cortesia'
+ *     (migración 008; la activa solo el dueño desde Supabase).
+ *   - Mientras esa migración no se aplique, la variable VITE_CORTESIA de
+ *     Vercel: lista de huellas SHA-256 (en minúsculas, separadas por coma)
+ *     de los correos de las cuentas de cortesía. Así ningún correo queda
+ *     escrito en el código ni en la app publicada. Basta con que uno de los
+ *     dos miembros del hogar esté en la lista.
  */
-export type Edicion = 'personal' | 'venta'
-
-export function leerEdicion(valor: string | undefined): Edicion {
-  return valor === 'personal' ? 'personal' : 'venta'
-}
-
-// En Node (pruebas) import.meta.env no existe: se lee como `venta`.
-const envVite = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-export const EDICION: Edicion = leerEdicion(envVite?.VITE_EDICION)
-
-export const PLAN_PERSONAL: PlanDef = {
+export const PLAN_CORTESIA: PlanDef = {
   ...PLANES.plus,
-  nombre: 'Personal',
+  id: 'cortesia',
+  nombre: 'Cortesía',
   precioMensualMxn: null,
   precioAnualMxn: null,
   pagoUnicoMxn: null,
-  descripcion: 'Tu versión: sin cobro ni límites, salvo 300 capturas con IA al mes.',
+  descripcion: 'Tu hogar: sin cobro ni límites, salvo 300 capturas con IA al mes.',
+}
+
+/** Huellas de los correos de cortesía, leídas de una lista "a,b,c". */
+export function leerHuellasCortesia(valor: string | undefined): string[] {
+  return (valor ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter((h) => /^[0-9a-f]{64}$/.test(h))
+}
+
+// En Node (pruebas) import.meta.env no existe: no hay hogares de cortesía.
+const envVite = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+export const HUELLAS_CORTESIA: string[] = leerHuellasCortesia(envVite?.VITE_CORTESIA)
+
+/** Normaliza un correo para calcular su huella (sin espacios, minúsculas). */
+export function normalizarCorreo(correo: string): string {
+  return correo.trim().toLowerCase()
+}
+
+/** ¿El plan del hogar es de cortesía (sin cobro ni pantalla de pago)? */
+export function esCortesia(row: HouseholdPlan | null | undefined): boolean {
+  return row?.plan === 'cortesia'
+}
+
+/**
+ * Fila del plan con la cortesía aplicada (cuando la variable la marca y la
+ * BD todavía no). Conserva el contador del mes para mostrarlo igual.
+ */
+export function conCortesia(row: HouseholdPlan | null, householdId: string, ahoraIso: string): HouseholdPlan {
+  return {
+    household_id: householdId,
+    started_at: ahoraIso,
+    ai_captures_month: 0,
+    ai_captures_month_key: monthKey(),
+    founders_number: null,
+    created_at: ahoraIso,
+    updated_at: ahoraIso,
+    ...(row ?? {}),
+    plan: 'cortesia',
+  }
 }
 
 /** Plan del hogar: sin fila en la BD, el hogar es Free. */
@@ -120,10 +155,11 @@ export function planActual(row: HouseholdPlan | null | undefined): PlanId {
   return row?.plan ?? 'free'
 }
 
-/** Límites que aplican al hogar. En la edición personal, siempre PLAN_PERSONAL. */
-export function defPlan(row: HouseholdPlan | null | undefined, edicion: Edicion = EDICION): PlanDef {
-  if (edicion === 'personal') return PLAN_PERSONAL
-  return PLANES[planActual(row)]
+/** Límites que aplican al hogar. */
+export function defPlan(row: HouseholdPlan | null | undefined): PlanDef {
+  const id = planActual(row)
+  if (id === 'cortesia') return PLAN_CORTESIA
+  return PLANES[id] ?? PLANES.free
 }
 
 /**
@@ -184,6 +220,7 @@ export function esMovimientoAntiguo(
 /** Etiqueta corta del precio para el paywall y los encabezados. */
 export function etiquetaPrecio(def: PlanDef): string {
   if (def.id === 'free') return 'Gratis'
+  if (def.id === 'cortesia') return 'Sin costo'
   if (def.id === 'fundadores') return '$699 pago único'
   return `$${def.precioMensualMxn}/mes o $${def.precioAnualMxn}/año`
 }
@@ -206,12 +243,20 @@ export function etiquetaPrecio(def: PlanDef): string {
  * desde el cliente. La activación manual (activarPlanManual) es solo
  * para pruebas.
  */
-export function iniciarCheckout(plan: PlanId): { ok: false; mensaje: string } {
+export type Periodo = 'mensual' | 'anual'
+
+export function iniciarCheckout(plan: PlanVenta, periodo: Periodo = 'mensual'): { ok: false; mensaje: string; plan: PlanVenta; periodo: Periodo } {
   const def = PLANES[plan]
+  const precio =
+    plan === 'plus'
+      ? periodo === 'anual' ? `$${def.precioAnualMxn} al año` : `$${def.precioMensualMxn} al mes`
+      : etiquetaPrecio(def)
   return {
     ok: false,
+    plan,
+    periodo,
     mensaje:
-      `El pago de ${def.nombre} (${etiquetaPrecio(def)}) se activará pronto. ` +
+      `El pago de ${def.nombre}${plan === 'plus' && periodo === 'anual' ? ' anual' : ''} (${precio}) se activará pronto. ` +
       'Por ahora sigues con tu plan actual y nada cambia; te avisaremos cuando el pago con tarjeta esté listo.',
   }
 }

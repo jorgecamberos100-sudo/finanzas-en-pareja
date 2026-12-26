@@ -1,6 +1,6 @@
 import type { AppData } from '../App'
 import type { Transaction } from '../types'
-import { EDICION, capturasRestantes, capturasUsadas, defPlan } from '../lib/planes'
+import { capturasRestantes, capturasUsadas, defPlan, esCortesia } from '../lib/planes'
 import ChatCapture from '../components/ChatCapture'
 import PibbiHeader from '../components/PibbiHeader'
 import ThemeToggle from '../components/ThemeToggle'
@@ -37,7 +37,7 @@ export default function Chat({ data, onSave, onRefresh }: Props) {
             <p className="mt-1 text-xs text-humo">
               Plan {def.nombre} · Capturas con IA este mes: {capturasUsadas(data.plan)}/{def.capturasIaMes}
               {capturasRestantes(data.plan) === 0
-                ? EDICION === 'venta' ? ' · Llegaste al límite, pásate a Plus para seguir' : ' · Llegaste al límite del mes; el botón + sigue sin límite'
+                ? esCortesia(data.plan) ? ' · Llegaste al límite del mes; el botón + sigue sin límite' : ' · Llegaste al límite, pásate a Plus para seguir'
                 : ''}
             </p>
           </>

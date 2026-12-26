@@ -12,10 +12,11 @@ import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
 import PibbiDresser from '../components/PibbiDresser'
 import { usePibbi } from '../lib/pibbi'
 import { Icono, IconoCategoria } from '../components/ui'
+import { textoInvitacion } from './Ajustes'
 
-interface Props { data: AppData; onRefresh: () => void; onSignOut?: () => void }
+interface Props { data: AppData; onRefresh: () => void }
 
-export default function Dashboard({ data, onRefresh, onSignOut }: Props) {
+export default function Dashboard({ data, onRefresh }: Props) {
   const { name: mascotName } = usePibbi()
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
@@ -100,20 +101,15 @@ export default function Dashboard({ data, onRefresh, onSignOut }: Props) {
         title={<>Hola, {data.me?.name ?? 'pareja'}</>}
         subtitle={<>{data.household?.name} · {currency} · {new Date().toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</>}
       >
-        {onSignOut && (
-          <button
-            onClick={() => {
-              if (confirm('¿Cerrar sesión en este dispositivo?')) {
-                onSignOut()
-              }
-            }}
-            title="Cerrar sesión"
-            aria-label="Cerrar sesión"
-            className="btn-icono h-10 w-10 shrink-0 rounded-full"
-          >
-            <Icono nombre="salir" className="h-5 w-5" />
-          </button>
-        )}
+        {/* Ajustes: tema, invitar a la pareja, privacidad, cerrar sesión y borrar cuenta. */}
+        <Link
+          to="/ajustes"
+          title="Ajustes"
+          aria-label="Ajustes"
+          className="btn-icono h-11 w-11 shrink-0 rounded-full"
+        >
+          <Icono nombre="ajustes" className="h-5 w-5" />
+        </Link>
       </PibbiHeader>
 
       <section className="tarjeta border border-borde p-5">
@@ -285,7 +281,16 @@ export default function Dashboard({ data, onRefresh, onSignOut }: Props) {
             <p className="nums text-2xl font-extrabold tracking-widest text-crema">{data.household.invite_code}</p>
             <p className="mt-1 break-all text-xs text-humo">{`${window.location.origin}/onboarding?codigo=${data.household.invite_code}`}</p>
           </div>
-          <button onClick={copyInvite} className="btn-primario w-full">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(textoInvitacion(data.household.invite_code))}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primario flex w-full items-center justify-center gap-2"
+          >
+            <Icono nombre="compartir" className="h-5 w-5" />
+            Mandar por WhatsApp
+          </a>
+          <button onClick={copyInvite} className="btn-secundario mt-2 w-full">
             {copied ? '¡Copiado!' : 'Copiar código y enlace'}
           </button>
           {copyFailed && <p role="alert" className="mt-2 text-center text-xs text-rojosuave">No se pudo copiar automáticamente: copia el código y el enlace de la tarjeta.</p>}

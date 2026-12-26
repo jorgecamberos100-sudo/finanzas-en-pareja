@@ -13,9 +13,12 @@ import {
   capturasUsadas,
   corteHistorialIso,
   defPlan,
-  EDICION,
-  PLAN_PERSONAL,
-  leerEdicion,
+  PLAN_CORTESIA,
+  HUELLAS_CORTESIA,
+  conCortesia,
+  esCortesia,
+  leerHuellasCortesia,
+  normalizarCorreo,
   esMovimientoAntiguo,
   etiquetaPrecio,
   iniciarCheckout,
@@ -179,19 +182,38 @@ check('migración 005: Realtime de household_plan', mig.includes('alter publicat
 check('migración 005: sin drop table', !mig.includes('drop table'))
 check('migración 005: no altera otras tablas', !mig.includes('alter table public.households') && !mig.includes('alter table public.transactions') && !mig.includes('alter table public.goals'))
 
-// Edición personal (dic 2026): sin cobro, solo el tope de IA.
+// Una sola versión (26-dic-2026): el hogar del dueño es de cortesía.
 {
-  check('edición: sin variable es venta', leerEdicion(undefined), 'venta')
-  check('edición: valor raro es venta', leerEdicion('gratis'), 'venta')
-  check('edición: personal', leerEdicion('personal'), 'personal')
-  check('edición: en pruebas se lee venta', EDICION, 'venta')
-  check('personal: Free en BD no limita sobres', defPlan(planRow('free', 0), 'personal').sobresMax, Infinity)
-  check('personal: Free en BD no limita metas', defPlan(planRow('free', 0), 'personal').metasMax, Infinity)
-  check('personal: historial completo', defPlan(planRow('free', 0), 'personal').historialDias, Infinity)
-  check('personal: exporta CSV', defPlan(planRow('free', 0), 'personal').exportaCsv, true)
-  check('personal: 300 capturas IA', PLAN_PERSONAL.capturasIaMes, 300)
-  check('personal: nombre', PLAN_PERSONAL.nombre, 'Personal')
-  check('venta: Free sigue con 3 sobres', defPlan(planRow('free', 0), 'venta').sobresMax, 3)
+  const h1 = 'a'.repeat(64)
+  const h2 = 'B'.repeat(64)
+  check('cortesía: lista vacía sin variable', leerHuellasCortesia(undefined).length, 0)
+  check('cortesía: lee dos huellas y las pasa a minúsculas', leerHuellasCortesia(` ${h1} , ${h2} `).join(','), `${h1},${'b'.repeat(64)}`)
+  check('cortesía: ignora valores que no son huellas', leerHuellasCortesia('correo@x.com,123').length, 0)
+  check('cortesía: en pruebas no hay hogares de cortesía', HUELLAS_CORTESIA.length, 0)
+  check('cortesía: normaliza el correo', normalizarCorreo('  Ana@Ejemplo.COM '), 'ana@ejemplo.com')
+  const c = conCortesia(planRow('free', 7), 'h1', '2026-12-26T00:00:00Z')
+  check('cortesía: marca el plan', c.plan, 'cortesia')
+  check('cortesía: conserva el contador del mes', c.ai_captures_month, 7)
+  check('cortesía: sin fila también se aplica', conCortesia(null, 'h1', '2026-12-26T00:00:00Z').plan, 'cortesia')
+  check('cortesía: esCortesia', esCortesia(c), true)
+  check('cortesía: Free no es cortesía', esCortesia(planRow('free', 0)), false)
+  check('cortesía: sobres ilimitados', defPlan(c).sobresMax, Infinity)
+  check('cortesía: metas ilimitadas', defPlan(c).metasMax, Infinity)
+  check('cortesía: historial completo', defPlan(c).historialDias, Infinity)
+  check('cortesía: exporta CSV', defPlan(c).exportaCsv, true)
+  check('cortesía: 300 capturas IA', PLAN_CORTESIA.capturasIaMes, 300)
+  check('cortesía: sin precio', PLAN_CORTESIA.precioMensualMxn, null)
+  check('cortesía: etiqueta', etiquetaPrecio(PLAN_CORTESIA), 'Sin costo')
+  check('venta: Free sigue con 3 sobres', defPlan(planRow('free', 0)).sobresMax, 3)
+  check('venta: Plus anual distinto del mensual', iniciarCheckout('plus', 'anual').mensaje.includes('$399 al año'), true)
+  check('venta: Plus mensual', iniciarCheckout('plus').mensaje.includes('$59 al mes'), true)
+  const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
+  check('App aplica la cortesía al cargar', app.includes('hogarEsCortesia('))
+  const planesSrc = readFileSync(join(root, 'src/lib/planes.ts'), 'utf8')
+  check('ya no hay ediciones separadas', !planesSrc.includes('VITE_EDICION'))
+  const mig8 = readFileSync(join(root, 'supabase/migrations/008_cortesia_y_planes_seguros.sql'), 'utf8')
+  check('migración 008: agrega cortesía', mig8.includes("'cortesia'"))
+  check('migración 008: set_household_plan solo para service_role', mig8.includes('revoke execute on function public.set_household_plan(uuid, text) from authenticated'))
 }
 
 console.log(`\ntest-planes: ${pass} pasaron, ${fail} fallaron`)

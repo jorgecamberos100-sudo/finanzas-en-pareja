@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { AppData } from '../App'
 import { formatDateEs, formatMoney, todayIso } from '../lib/format'
-import { defPlan, esMovimientoAntiguo, puedeExportarCsv } from '../lib/planes'
+import { defPlan, esCortesia, esMovimientoAntiguo, puedeExportarCsv } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import CsvImport from '../components/CsvImport'
 import Paywall from '../components/Paywall'
@@ -274,7 +274,7 @@ export default function Movimientos({ data, onRefresh }: Props) {
         )}
       </section>
 
-      {paywall && <Paywall motivo={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
     </main>
   )
 }

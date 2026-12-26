@@ -3,6 +3,7 @@ import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase, getHouseholdId, setHouseholdId, clearHouseholdId, findMyHouseholdId } from './lib/supabase'
 import { useReminderNotifications } from './lib/reminders'
 import { cargarPlan } from './lib/planes-db'
+import { conCortesia, hogarEsCortesia } from './lib/cortesia'
 import { onUpdateAvailable, applyUpdate } from './lib/sw-update'
 import { PibbiProvider } from './lib/pibbi'
 import { leerNombreMascota } from './lib/pibbi-identidad'
@@ -17,6 +18,9 @@ import Presupuesto from './pages/Presupuesto'
 import Plan from './pages/Plan'
 import Chat from './pages/Chat'
 import Reminders from './pages/Reminders'
+import Ajustes from './pages/Ajustes'
+import { MODO_DEMO } from './lib/supabase'
+import { salirDemo } from './lib/demo'
 import QuickAddModal from './components/QuickAddModal'
 
 export interface AppData {
@@ -129,12 +133,17 @@ export default function App() {
 
       // Plan del hogar (migración 005). Se carga aparte y tolera que la
       // tabla aún no exista en producción: sin fila, el hogar es Free.
-      const planRow = await cargarPlan(hid)
+      let planRow = await cargarPlan(hid)
 
       const memberRows = (members.data ?? []) as Array<{ user_id: string; user: UserProfile }>
       const me = memberRows.find((m) => m.user_id === user.id)?.user ?? { id: user.id, name: user.email ?? 'Yo', email: user.email ?? '' }
       const partnerMember = memberRows.find((m) => m.user_id !== user.id)
       const partner = partnerMember?.user ?? (partnerMember ? { id: partnerMember.user_id, name: 'Pareja', email: '' } : null)
+
+      // Hogar de cortesía (el del dueño): sin cobro ni pantalla de pago.
+      if (planRow?.plan !== 'cortesia' && (await hogarEsCortesia([me.email, partner?.email]))) {
+        planRow = conCortesia(planRow, hid, new Date().toISOString())
+      }
 
       setData({
         household: hh.data as Household,
@@ -158,6 +167,7 @@ export default function App() {
   }
 
   async function handleSignOut() {
+    if (MODO_DEMO) { salirDemo(); return }
     await supabase.auth.signOut()
     clearHouseholdId()
     setData(EMPTY)
@@ -247,6 +257,14 @@ export default function App() {
     <PibbiProvider>
     <UpdateBanner />
     <div className="mx-auto min-h-screen max-w-lg" style={{ paddingBottom: 'calc(7.5rem + env(safe-area-inset-bottom))' }}>
+      {MODO_DEMO && (
+        <div className="sticky top-0 z-30 px-3 pt-2" style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}>
+          <div className="flex items-center gap-3 rounded-full border border-borde bg-tarjeta/90 py-1.5 pl-4 pr-1.5 shadow-elevado backdrop-blur">
+            <span className="flex-1 text-[13px] text-humo">Estás viendo la <strong className="text-crema">demo</strong> con datos de ejemplo</span>
+            <button onClick={salirDemo} className="btn-primario-chico">Crear mi cuenta</button>
+          </div>
+        </div>
+      )}
       {syncError && (
         <div role="alert" className="m-3 flex items-start gap-2 rounded-[14px] bg-rojosuave/10 p-3 text-sm text-rojosuave">
           <Icono nombre="alerta" className="mt-0.5 h-4 w-4 shrink-0" />
@@ -259,7 +277,8 @@ export default function App() {
         </div>
       )}
       <Routes>
-        <Route path="/" element={<Dashboard data={data} onRefresh={loadAll} onSignOut={handleSignOut} />} />
+        <Route path="/" element={<Dashboard data={data} onRefresh={loadAll} />} />
+        <Route path="/ajustes" element={<Ajustes data={data} onSignOut={handleSignOut} />} />
         <Route path="/movimientos" element={<Movimientos data={data} onRefresh={loadAll} />} />
         <Route path="/presupuesto" element={<Presupuesto data={data} onRefresh={loadAll} />} />
         <Route path="/plan" element={<Plan data={data} onRefresh={loadAll} />} />

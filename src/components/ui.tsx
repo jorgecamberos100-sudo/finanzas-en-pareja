@@ -69,6 +69,8 @@ export const IconoLuna = ({ className }: PIcono) => <Svg className={className}><
 export const IconoUsuarios = ({ className }: PIcono) => <Svg className={className}><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c1-3 3.3-4.6 6-4.6s5 1.6 6 4.6" /><path d="M15.5 5.8a3.2 3.2 0 0 1 0 5.4M17.5 14.9c1.5.6 2.7 1.9 3.5 3.6" /></Svg>
 export const IconoRepetir = ({ className }: PIcono) => <Svg className={className}><path d="M17 3.5 20 6.5l-3 3" /><path d="M4 12V10a3.5 3.5 0 0 1 3.5-3.5H20" /><path d="M7 20.5 4 17.5l3-3" /><path d="M20 12v2a3.5 3.5 0 0 1-3.5 3.5H4" /></Svg>
 export const IconoFlechaArriba = ({ className }: PIcono) => <Svg className={className}><path d="M12 19V5m0 0 6 6m-6-6-6 6" /></Svg>
+export const IconoAjustes = ({ className }: PIcono) => <Svg className={className}><path d="M4 7h9m4 0h3M4 17h3m4 0h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></Svg>
+export const IconoCompartir = ({ className }: PIcono) => <Svg className={className}><path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12" /></Svg>
 
 // ---------- Dispatcher de iconos ----------
 // Uso: <Icono nombre="mas" className="h-6 w-6" />. Un solo punto de entrada
@@ -80,6 +82,7 @@ export type NombreIcono =
   | 'usuario' | 'usuarios' | 'repetir' | 'camara' | 'microfono'
   | 'flechaArriba' | 'flecha' | 'flechaDer' | 'flechaIzq' | 'check' | 'correo'
   | 'copiar' | 'salir' | 'brillo' | 'reloj' | 'buscar' | 'lapiz' | 'sol' | 'luna'
+  | 'ajustes' | 'compartir'
 
 const ICONOS: Record<NombreIcono, ComponentType<PIcono>> = {
   inicio: IconoInicio,
@@ -114,6 +117,8 @@ const ICONOS: Record<NombreIcono, ComponentType<PIcono>> = {
   lapiz: IconoLapiz,
   sol: IconoSol,
   luna: IconoLuna,
+  ajustes: IconoAjustes,
+  compartir: IconoCompartir,
 }
 
 export function Icono({ nombre, className = 'h-5 w-5' }: { nombre: NombreIcono; className?: string }) {

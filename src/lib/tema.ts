@@ -44,21 +44,70 @@ export function siguienteTema(tema: Tema): Tema {
   return tema === 'noche' ? 'dia' : 'noche'
 }
 
-/** Tema guardado en este dispositivo (noche si no hay nada guardado). */
-export function leerTema(): Tema {
+/**
+ * Preferencia (dic 2026, estándar base): 'auto' sigue el modo claro u
+ * oscuro del celular; 'noche' y 'dia' son la elección manual en Ajustes.
+ * Sin nada guardado es 'auto'. Un valor viejo guardado se respeta.
+ */
+export type PreferenciaTema = Tema | 'auto'
+
+export function preferenciaDesdeStorage(valor: string | null): PreferenciaTema {
+  if (valor === null || valor === '' || valor === 'auto') return 'auto'
+  return temaDesdeStorage(valor)
+}
+
+export function leerPreferenciaTema(): PreferenciaTema {
   try {
-    return temaDesdeStorage(window.localStorage.getItem(TEMA_KEY))
+    return preferenciaDesdeStorage(window.localStorage.getItem(TEMA_KEY))
+  } catch {
+    return 'auto'
+  }
+}
+
+/** Tema del celular (claro u oscuro). Sin dato, noche. */
+export function temaDelSistema(): Tema {
+  try {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'dia' : 'noche'
   } catch {
     return 'noche'
   }
 }
 
-/** Aplica el tema: atributo en <html> (lo leen las variables CSS),
- *  meta theme-color y persistencia en localStorage. */
-export function aplicarTema(tema: Tema): void {
+/** Tema que se ve ahora en este dispositivo. */
+export function leerTema(): Tema {
+  const pref = leerPreferenciaTema()
+  return pref === 'auto' ? temaDelSistema() : pref
+}
+
+function pintarTema(tema: Tema): void {
   document.documentElement.dataset.theme = tema
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', META_THEME_COLOR[tema])
+}
+
+/** Aplica la preferencia (automática o manual) y la guarda. */
+export function aplicarPreferenciaTema(pref: PreferenciaTema): void {
+  if (pref !== 'auto') { aplicarTema(pref); return }
+  pintarTema(temaDelSistema())
+  try { window.localStorage.setItem(TEMA_KEY, 'auto') } catch { /* sin storage */ }
+}
+
+let siguiendoSistema = false
+/** En automático, cambia solo cuando el celular cambia de claro a oscuro. */
+export function seguirTemaDelSistema(): void {
+  if (siguiendoSistema) return
+  siguiendoSistema = true
+  try {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (leerPreferenciaTema() === 'auto') pintarTema(temaDelSistema())
+    })
+  } catch { /* navegador viejo: se queda el tema del arranque */ }
+}
+
+/** Aplica un tema manual: atributo en <html> (lo leen las variables CSS),
+ *  meta theme-color y persistencia en localStorage. */
+export function aplicarTema(tema: Tema): void {
+  pintarTema(tema)
   try {
     window.localStorage.setItem(TEMA_KEY, tema)
   } catch {

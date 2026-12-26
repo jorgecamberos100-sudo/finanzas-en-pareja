@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import { PLANES } from './planes'
-import type { HouseholdPlan, PlanId } from '../types'
+import type { HouseholdPlan, PlanId, PlanVenta } from '../types'
 
 /**
  * Acceso a Supabase de los planes (tabla `household_plan`, migración 005).
@@ -55,7 +55,7 @@ export async function registrarCapturaIA(householdId: string): Promise<Increment
       allowed: row.allowed === true,
       used: typeof row.used === 'number' ? row.used : 0,
       limit: typeof row.limit_captures === 'number' ? row.limit_captures : PLANES.free.capturasIaMes,
-      plan: row.plan === 'plus' || row.plan === 'fundadores' ? row.plan : 'free',
+      plan: row.plan === 'plus' || row.plan === 'fundadores' || row.plan === 'cortesia' ? row.plan : 'free',
     }
   } catch {
     return null
@@ -70,7 +70,7 @@ export async function registrarCapturaIA(householdId: string): Promise<Increment
  */
 export async function activarPlanManual(
   householdId: string,
-  plan: PlanId,
+  plan: PlanVenta,
 ): Promise<{ ok: boolean; error?: string; foundersNumber?: number | null }> {
   try {
     const { data, error } = await supabase.rpc('set_household_plan', {
