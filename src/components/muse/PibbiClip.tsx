@@ -25,7 +25,7 @@ function cargarManifiesto(): Promise<ManifiestoClips | null> {
 function precarga(src: string): Promise<void> {
   return new Promise((ok) => {
     const img = new Image()
-    img.onload = () => { const d = (img as HTMLImageElement & { decode?: () => Promise<void> }).decode; if (d) img.decode().then(() => ok(), () => ok()); else ok() }
+    img.onload = () => { if ('decode' in img) img.decode().then(() => ok(), () => ok()); else ok() }
     img.onerror = () => ok()
     img.src = src
   })
