@@ -74,6 +74,10 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   <p class="nota">PIBBI está hecho en 3D, con cabeza, brazos, ojos y orejas que se mueven, y no traba el celular. Si tu celular tiene activado reducir movimiento, PIBBI cambia de postura sin brincar.</p>
 </main>
 
+<script>
+addEventListener('error',(e)=>{const c=document.getElementById('cargando');if(c)c.textContent='No se pudo mostrar a PIBBI: '+(e.message||'error')},true)
+addEventListener('unhandledrejection',(e)=>{const c=document.getElementById('cargando');if(c)c.textContent='No se pudo mostrar a PIBBI: '+(e.reason&&e.reason.message||'error')})
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three'
