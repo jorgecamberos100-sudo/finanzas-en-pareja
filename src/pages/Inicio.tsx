@@ -43,6 +43,9 @@ function cuandoToca(r: Reminder): string {
   if (st === 'overdue') return `Se pasó el ${formatDateEs(r.due_date)}`
   if (st === 'today') return 'Toca pagar hoy'
   if (st === 'tomorrow') return 'Toca pagar mañana'
+  const d = new Date(`${r.due_date}T12:00:00`)
+  const dias = Math.round((d.getTime() - Date.now()) / 86400000)
+  if (dias <= 6) return `Toca pagar el ${d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' })}`
   return `Toca pagar el ${formatDateEs(r.due_date)}`
 }
 
@@ -81,7 +84,7 @@ export default function Inicio({ data, onSave, onRefresh, onAnotarAMano }: Props
     return (data.reminders ?? [])
       .filter((r) => !r.is_done && r.due_date <= limite && !despues.includes(r.id))
       .sort((a, b) => a.due_date.localeCompare(b.due_date))
-      .slice(0, 2)
+      .slice(0, 1)
   }, [data.reminders, despues])
 
   async function saldar() {
