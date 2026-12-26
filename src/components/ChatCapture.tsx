@@ -842,7 +842,7 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
               inputMode="decimal"
               value={draft.amount}
               onChange={(event) => updateDraft(draft.id, { amount: event.target.value })}
-              className="nums w-[60%] border-0 bg-transparent px-1 text-center text-[34px] font-bold tracking-tight text-crema outline-none focus-visible:ring-0"
+              className="campo-monto nums w-[60%] border-0 bg-transparent px-1 text-center text-[34px] font-bold tracking-tight text-crema outline-none focus-visible:ring-0"
             />
           </div>
 

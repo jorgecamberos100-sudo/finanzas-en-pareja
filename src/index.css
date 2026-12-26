@@ -468,3 +468,9 @@ body.fondo-superficie {
     animation: none;
   }
 }
+
+/* Monto grande sin caja: el cursor azul basta para saber dónde se escribe. */
+.campo-monto:focus, .campo-monto:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

@@ -141,7 +141,7 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
             onChange={(e) => { setAmountRaw(e.target.value); setErrores((x) => ({ ...x, monto: undefined })); setError(null) }}
             placeholder="0.00"
             aria-invalid={Boolean(errores.monto)}
-            className={`nums w-[70%] border-0 bg-transparent px-1 py-1 text-center text-[44px] font-bold tracking-tight text-crema outline-none placeholder:text-humo/40 focus-visible:ring-0 ${errores.monto ? 'text-rojosuave' : ''}`}
+            className={`campo-monto nums w-[70%] border-0 bg-transparent px-1 py-1 text-center text-[44px] font-bold tracking-tight text-crema outline-none placeholder:text-humo/40 focus-visible:ring-0 ${errores.monto ? 'text-rojosuave' : ''}`}
           />
         </div>
         {errores.monto && <p role="alert" className="-mt-3 mb-3 text-xs font-medium text-rojosuave">{errores.monto}</p>}
