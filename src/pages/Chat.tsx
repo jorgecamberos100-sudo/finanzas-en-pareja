@@ -5,8 +5,6 @@ import ChatCapture from '../components/ChatCapture'
 import PibbiHeader from '../components/PibbiHeader'
 import ThemeToggle from '../components/ThemeToggle'
 import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
-import { usePibbi } from '../lib/pibbi'
-import { saludoPibbi } from '../lib/pibbi-identidad'
 
 interface Props {
   data: AppData
@@ -17,7 +15,6 @@ interface Props {
 /** Pestaña Chat: captura por texto, foto o voz. La captura manual sigue en el botón +. */
 export default function Chat({ data, onSave, onRefresh }: Props) {
   const def = defPlan(data.plan)
-  const { name, vibe } = usePibbi()
   return (
     <main className="space-y-2">
       <PibbiHeader
@@ -30,12 +27,8 @@ export default function Chat({ data, onSave, onRefresh }: Props) {
         title={<span className="whitespace-nowrap">Chat de captura</span>}
         subtitle={
           <>
-            <p className="text-sm text-humo">
-              {saludoPibbi(vibe, name)} Escríbelo, mándale foto al ticket o a tu libreta, o graba una nota de voz. Revisa la propuesta y confirma: nada se guarda solo.
-              También puedes pedirme un recordatorio: “recuérdame pagar la renta el 1ro”.
-            </p>
-            <p className="mt-1 text-xs text-humo">
-              Plan {def.nombre} · Capturas con IA este mes: {capturasUsadas(data.plan)}/{def.capturasIaMes}
+            <p className="text-[13px] text-humo">
+              Capturas con IA este mes: {capturasUsadas(data.plan)} de {def.capturasIaMes}
               {capturasRestantes(data.plan) === 0
                 ? esCortesia(data.plan) ? ' · Llegaste al límite del mes; el botón + sigue sin límite' : ' · Llegaste al límite, pásate a Plus para seguir'
                 : ''}

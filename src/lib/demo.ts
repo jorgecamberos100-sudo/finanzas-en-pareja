@@ -197,7 +197,9 @@ function semilla(): Store {
     ],
     money_dates: [],
     rules: [],
-    household_plan: [],
+    household_plan: [
+      { household_id: H, plan: 'plus', started_at: ahora, ai_captures_month: 23, ai_captures_month_key: ahora.slice(0, 7), founders_number: null, created_at: ahora, updated_at: ahora },
+    ],
     pibbi_customization: [],
   }
 }

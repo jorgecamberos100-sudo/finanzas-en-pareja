@@ -52,6 +52,19 @@ export default function Dashboard({ data, onRefresh }: Props) {
   // Próximos vencimientos: este mes o el siguiente, ordenados por cercanía.
   const upcoming = useMemo(() => upcomingRecurring(data.recurring), [data.recurring])
 
+  // Recordatorios de los próximos 14 días que no son de hoy ni mañana
+  // (esos ya salen arriba, en "Vence pronto").
+  const nextReminders = useMemo(() => {
+    const hoy = todayIso()
+    const limite = new Date()
+    limite.setDate(limite.getDate() + 14)
+    const lim = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`
+    return (data.reminders ?? [])
+      .filter((r) => !r.is_done && r.due_date >= hoy && r.due_date <= lim && !['overdue', 'today', 'tomorrow'].includes(reminderStatus(r)))
+      .sort((a, b) => a.due_date.localeCompare(b.due_date))
+      .slice(0, 4)
+  }, [data.reminders])
+
   // Recordatorios que vencen hoy, mañana o ya vencieron (sin hacer).
   const dueReminders = useMemo(
     () =>
@@ -257,7 +270,18 @@ export default function Dashboard({ data, onRefresh }: Props) {
 
       <section>
         <h2 className="mb-2 font-bold">Próximos vencimientos</h2>
-        {upcoming.length === 0 && <p className="text-sm text-humo">Sin recurrentes próximos. Agrega suscripciones en Presupuesto.</p>}
+        {upcoming.length === 0 && nextReminders.length === 0 && (
+          <p className="text-sm text-humo">Nada por pagar en las próximas dos semanas. Agrega tus pagos en <Link to="/recordatorios" className="font-semibold text-doradotexto">Avisos</Link>.</p>
+        )}
+        {nextReminders.map((r) => (
+          <Link key={r.id} to="/recordatorios" className="tarjeta mb-2 flex items-center justify-between gap-2 border border-borde p-3 text-sm">
+            <span className="flex min-w-0 items-center gap-2">
+              <Icono nombre="avisos" className="h-4 w-4 shrink-0 text-humo" />
+              <span className="truncate">{formatDateEs(r.due_date)} · {r.title}</span>
+            </span>
+            {r.amount !== null && <strong className="nums shrink-0">{formatMoney(r.amount, currency)}</strong>}
+          </Link>
+        ))}
         {upcoming.map(({ recurring: r, nextMonth }) => (
           <div key={r.id} className="tarjeta mb-2 flex items-center justify-between gap-2 border border-borde p-3 text-sm">
             <span className="flex min-w-0 items-center gap-2">

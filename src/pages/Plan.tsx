@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { AppData } from '../App'
 import { formatMoney, parseAmount, todayIso } from '../lib/format'
-import { defPlan, puedeCrearMeta } from '../lib/planes'
+import { defPlan, esCortesia, puedeCrearMeta } from '../lib/planes'
 import { supabase } from '../lib/supabase'
 import GoalCard from '../components/GoalCard'
 import Paywall from '../components/Paywall'
@@ -185,7 +185,7 @@ export default function Plan({ data, onRefresh }: Props) {
       <section>
         <h2 className="mb-2 font-bold">{data.partner ? 'Metas compartidas' : 'Mis metas'}</h2>
         <p className="mb-2 text-xs text-humo">
-          Plan {defPlan(data.plan).nombre} · {data.goals.length} de {Number.isFinite(defPlan(data.plan).metasMax) ? defPlan(data.plan).metasMax : '∞'} metas
+          {data.goals.length} {data.goals.length === 1 ? 'meta' : 'metas'} · Plan {defPlan(data.plan).nombre}
         </p>
         {data.goals.map((g) => (
           <div key={g.id} className="mb-3">
@@ -301,7 +301,7 @@ export default function Plan({ data, onRefresh }: Props) {
         {reaction && <div className="mt-2"><PibbiReaction contexto={reaction} /></div>}
       </section>)}
 
-      {paywall && <Paywall motivo={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && <Paywall motivo={paywall} cortesia={esCortesia(data.plan)} onClose={() => setPaywall(null)} />}
 
       {/* Confirmación dentro de la app (no el diálogo del navegador). */}
       <Confirmar

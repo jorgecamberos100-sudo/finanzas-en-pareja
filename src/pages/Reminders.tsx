@@ -254,7 +254,7 @@ export default function Reminders({ data, onRefresh }: Props) {
               onClick={() => void markDone(r)}
               className="btn-primario-chico flex-1"
             >
-              {r.recurrence === 'once' ? 'Marcar pagado' : 'Pagado · siguiente'}
+              Ya lo pagué
             </button>
             <button
               onClick={() => startEdit(r)}
@@ -281,8 +281,15 @@ export default function Reminders({ data, onRefresh }: Props) {
       <PibbiHeader
         pose={PAGE_PIBBI_POSES.recordatorios}
         title="Recordatorios"
-        subtitle="Avisos de pagos futuros para los dos. También puedes escribir en el Chat “recuérdame pagar la renta el 1ro” y se crea aquí."
+        subtitle="Pagos que vienen, para los dos. También puedes decirle al Chat “recuérdame pagar la renta el 1ro”."
       />
+      <section>
+        <h2 className="mb-2 font-bold">Próximos y vencidos</h2>
+        {urgent.length === 0 && upcoming.length === 0 && <p className="text-sm text-humo">Sin recordatorios pendientes. Crea el primero aquí abajo o pídeselo al Chat.</p>}
+        {urgent.map(card)}
+        {upcoming.map(card)}
+      </section>
+
       <section className="tarjeta p-4">
         <h2 className="flex items-center gap-2 font-bold">
           <Icono nombre="avisos" className="h-5 w-5 text-doradotexto" />
@@ -293,7 +300,7 @@ export default function Reminders({ data, onRefresh }: Props) {
         </p>
         <p className="mb-2 text-sm">
           Notificaciones: <strong>{perm === 'granted' ? 'activadas' : perm === 'denied' ? 'bloqueadas en el navegador' : perm === 'unsupported' ? 'no soportadas aquí' : 'sin activar'}</strong>
-          {pushSupported() && <> · Push: <strong>{pushOn ? 'activado' : 'apagado'}</strong></>}
+          {pushSupported() && <> · Con la app cerrada: <strong>{pushOn ? 'sí' : 'no'}</strong></>}
         </p>
         {notificationsSupported() && perm !== 'granted' && (
           <button
@@ -453,13 +460,6 @@ export default function Reminders({ data, onRefresh }: Props) {
           })}
         </section>
       )}
-
-      <section>
-        <h2 className="mb-2 font-bold">Próximos y vencidos</h2>
-        {urgent.length === 0 && upcoming.length === 0 && <p className="text-sm text-humo">Sin recordatorios pendientes. Crea el primero arriba o desde el Chat.</p>}
-        {urgent.map(card)}
-        {upcoming.map(card)}
-      </section>
 
       {done.length > 0 && (
         <section>

@@ -122,7 +122,7 @@ export default function Presupuesto({ data, onRefresh }: Props) {
         pose={PAGE_PIBBI_POSES.presupuesto}
         title="Presupuesto"
         className="-mx-5 -mt-5 px-5 pb-3 pt-3"
-        subtitle={<>Plan {defPlan(data.plan).nombre} · {budgeted.length} de {Number.isFinite(defPlan(data.plan).sobresMax) ? defPlan(data.plan).sobresMax : '∞'} sobres</>}
+        subtitle={<>{budgeted.length} sobres este mes · Plan {defPlan(data.plan).nombre}</>}
       />
 
       <section className="tarjeta grid grid-cols-3 divide-x divide-borde text-center">
@@ -140,9 +140,11 @@ export default function Presupuesto({ data, onRefresh }: Props) {
         </div>
       </section>
 
-      <p className="text-sm text-humo">
-        Recurrentes proyectados este mes: <strong>{formatMoney(recurringTotal, currency)}</strong> · Disponible real tras recurrentes: <strong>{formatMoney(disponibleReal, currency)}</strong>
-      </p>
+      {recurringTotal > 0 && (
+        <p className="text-sm text-humo">
+          Gastos fijos de este mes: <strong>{formatMoney(recurringTotal, currency)}</strong>. Te quedan libres <strong>{formatMoney(disponibleReal, currency)}</strong>.
+        </p>
+      )}
 
       {pasados.length > 0 && (
         <div className="tarjeta flex items-center gap-3 border border-borde p-3">

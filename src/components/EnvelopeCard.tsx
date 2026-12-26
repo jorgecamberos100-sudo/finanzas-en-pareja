@@ -26,7 +26,7 @@ export default function EnvelopeCard({ category, spent, rolloverBalance = 0, cur
       <div className="flex items-start justify-between">
         <div>
           <h3 className="flex items-center gap-2 font-bold"><ChipCategoria nombre={category.name} group={category.group} className="h-8 w-8" />{category.name}</h3>
-          <p className="text-xs text-humo">{category.group}{category.rollover ? ' · rollover activado' : ''}</p>
+          <p className="text-xs text-humo">{category.group}{category.rollover ? ' · lo que sobre pasa al otro mes' : ''}</p>
         </div>
         <span className={`rounded-full px-2 py-1 text-xs font-bold ${available < 0 ? 'bg-rojosuave/15 text-rojosuave' : 'bg-elevado text-humo '}`}>
           {available < 0 ? 'Excedido' : 'Disponible'}

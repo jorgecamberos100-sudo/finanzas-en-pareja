@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase, getHouseholdId, setHouseholdId, clearHouseholdId, findMyHouseholdId } from './lib/supabase'
 import { useReminderNotifications } from './lib/reminders'
 import { cargarPlan } from './lib/planes-db'
@@ -79,6 +79,7 @@ export default function App() {
   const [reaction, setReaction] = useState<{ ctx: ReactionContext; msg: string; key: number } | null>(null)
   const reactionTimer = useRef<number | null>(null)
   const navigate = useNavigate()
+  const location = useLocation()
 
   /** PIBBI reacciona cada que se registra un dato, sin bloquear nada. */
   function showReaction(ctx: ReactionContext, msg: string) {
@@ -287,14 +288,15 @@ export default function App() {
         <Route path="/onboarding" element={<Onboarding onDone={() => navigate('/')} />} />
       </Routes>
 
-      <button
+      {/* En el Chat el botón + taparía el de enviar: ahí se captura escribiendo. */}
+      {location.pathname !== '/chat' && location.pathname !== '/ajustes' && <button
         aria-label="Agregar movimiento"
         onClick={() => setQuickAddOpen(true)}
         className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-dorado text-tinta shadow-fab transition hover:bg-dorado/90 active:scale-95"
         style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       >
         <Icono nombre="mas" className="h-6 w-6" />
-      </button>
+      </button>}
 
       <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg justify-around border-t border-borde bg-tarjeta pt-2" style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
         {tabs.map((t) => (

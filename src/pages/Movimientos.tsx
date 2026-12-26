@@ -138,10 +138,12 @@ export default function Movimientos({ data, onRefresh }: Props) {
 
   return (
     <main className="space-y-4 p-4">
-      <PibbiHeader pose={PAGE_PIBBI_POSES.movimientos} title="Movimientos">
-        <button onClick={() => setShowImport((v) => !v)} className="btn-secundario-chico">Importar CSV</button>
-        <button onClick={exportCsv} className="btn-secundario-chico">Exportar CSV</button>
-      </PibbiHeader>
+      <PibbiHeader pose={PAGE_PIBBI_POSES.movimientos} title="Movimientos" subtitle={`${data.transactions.length} registrados`} />
+
+      <div className="flex gap-2">
+        <button onClick={() => setShowImport((v) => !v)} className="btn-secundario-chico flex-1">{showImport ? 'Cerrar importación' : 'Importar CSV'}</button>
+        <button onClick={exportCsv} className="btn-secundario-chico flex-1">Exportar CSV</button>
+      </div>
 
       {txError && <Alerta>{txError}</Alerta>}
 
@@ -170,19 +172,19 @@ export default function Movimientos({ data, onRefresh }: Props) {
           )}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          <select value={filterPerson} onChange={(e) => setFilterPerson(e.target.value)} aria-label="Filtrar por persona" className="campo-chico min-w-[150px] shrink-0">
-            <option value="">Persona: todas</option>
+        <div className="grid grid-cols-3 gap-2">
+          <select value={filterPerson} onChange={(e) => setFilterPerson(e.target.value)} aria-label="Filtrar por persona" className="campo-chico min-w-0 w-full truncate">
+            <option value="">Persona</option>
             {[data.me, data.partner].filter((u): u is NonNullable<typeof u> => Boolean(u)).map((u) => (
               <option key={u.id} value={u.id}>{u.name}</option>
             ))}
           </select>
-          <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} aria-label="Filtrar por categoría" className="campo-chico min-w-[160px] shrink-0">
-            <option value="">Categoría: todas</option>
+          <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} aria-label="Filtrar por categoría" className="campo-chico min-w-0 w-full truncate">
+            <option value="">Categoría</option>
             {data.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <select value={filterAccount} onChange={(e) => setFilterAccount(e.target.value)} aria-label="Filtrar por cuenta" className="campo-chico min-w-[145px] shrink-0">
-            <option value="">Cuenta: todas</option>
+          <select value={filterAccount} onChange={(e) => setFilterAccount(e.target.value)} aria-label="Filtrar por cuenta" className="campo-chico min-w-0 w-full truncate">
+            <option value="">Cuenta</option>
             {data.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         </div>
