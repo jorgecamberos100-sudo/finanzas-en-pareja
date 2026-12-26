@@ -75,8 +75,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 </main>
 
 <script>
-addEventListener('error',(e)=>{const c=document.getElementById('cargando');if(c)c.textContent='No se pudo mostrar a PIBBI: '+(e.message||'error')},true)
-addEventListener('unhandledrejection',(e)=>{const c=document.getElementById('cargando');if(c)c.textContent='No se pudo mostrar a PIBBI: '+(e.reason&&e.reason.message||'error')})
+{const aviso=()=>{const c=document.getElementById('cargando');if(c)c.textContent='Este navegador no pudo dibujar a PIBBI en 3D. Ábrelo desde el navegador de tu celular.'}
+addEventListener('error',aviso,true);addEventListener('unhandledrejection',aviso)}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -93,14 +93,15 @@ const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alph
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.05
+renderer.toneMappingExposure = 1.08
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 50)
+const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 60)
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xf3c9cf, 1.25))
-const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-2.5, 4, 5); scene.add(key)
-const rim = new THREE.DirectionalLight(0xffe9ee, 1.4); rim.position.set(2.5, 3, -4); scene.add(rim)
-const fill = new THREE.DirectionalLight(0xfff4f4, 0.5); fill.position.set(3, 1, 3); scene.add(fill)
+// Luz cálida de estudio: principal cálida, relleno suave y contraluz rosado
+scene.add(new THREE.HemisphereLight(0xfff6f0, 0xe9b9c0, 1.1))
+const key = new THREE.DirectionalLight(0xfff0e2, 1.9); key.position.set(-2.6, 4.2, 5); scene.add(key)
+const rim = new THREE.DirectionalLight(0xffd9e2, 1.6); rim.position.set(2.8, 3.2, -4); scene.add(rim)
+const fill = new THREE.DirectionalLight(0xf3f6ff, 0.55); fill.position.set(3.2, 1.2, 3); scene.add(fill)
 
 /* ---------- Texturas hechas aquí ---------- */
 function lienzoTex(w, h, dibuja) {
@@ -109,13 +110,13 @@ function lienzoTex(w, h, dibuja) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
   return t
 }
-// Pelusa: puntitos al azar para las capas de pelo
+// Pelusa fina: puntitos suaves para las capas de pelo
 const pelo = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256
-  const g = c.getContext('2d'); const img = g.createImageData(256, 256)
-  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() ** 1.6 * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255 }
+  const c = document.createElement('canvas'); c.width = c.height = 512
+  const g = c.getContext('2d'); const img = g.createImageData(512, 512)
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() ** 1.4 * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255 }
   g.putImageData(img, 0, 0)
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10)
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(18, 18)
   return t
 })()
 const degradado = (rgba) => lienzoTex(128, 128, (g, w) => {
@@ -124,194 +125,228 @@ const degradado = (rgba) => lienzoTex(128, 128, (g, w) => {
 })
 
 /* ---------- Materiales ---------- */
-const ROSA = 0xf4a0a6
-const piel = new THREE.MeshPhysicalMaterial({ color: ROSA, roughness: 0.92, sheen: 1, sheenColor: new THREE.Color(0xffdfe4), sheenRoughness: 0.45 })
-const rosaFuerte = new THREE.MeshPhysicalMaterial({ color: 0xe7838d, roughness: 0.8, sheen: 0.6, sheenColor: new THREE.Color(0xffc9d0) })
-const rosaClaro = new THREE.MeshPhysicalMaterial({ color: 0xf8b9bd, roughness: 0.9, sheen: 1, sheenColor: new THREE.Color(0xffeef0) })
-const negroOjo = new THREE.MeshPhysicalMaterial({ color: 0x15100f, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 })
+const ROSA = 0xf59ea4
+const piel = new THREE.MeshPhysicalMaterial({ color: ROSA, roughness: 0.95, sheen: 1, sheenColor: new THREE.Color(0xffdde2), sheenRoughness: 0.5 })
+const trompaMat = new THREE.MeshPhysicalMaterial({ color: 0xf497a0, roughness: 0.85, sheen: 0.7, sheenColor: new THREE.Color(0xffd0d6) })
+const narizMat = new THREE.MeshStandardMaterial({ color: 0xc95466, roughness: 0.7 })
+const negroOjo = new THREE.MeshPhysicalMaterial({ color: 0x120d0c, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 })
 const blanco = new THREE.MeshBasicMaterial({ color: 0xffffff })
 function capasPelo(malla, n, alto) {
   for (let i = 1; i <= n; i++) {
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(ROSA).lerp(new THREE.Color(0xffd3d8), i / n * 0.6), roughness: 1, alphaMap: pelo, alphaTest: 0.25 + (i / n) * 0.6, side: THREE.FrontSide })
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(ROSA).lerp(new THREE.Color(0xffc2c8), i / n * 0.3), roughness: 1, alphaMap: pelo, alphaTest: 0.2 + (i / n) * 0.68 })
     const capa = new THREE.Mesh(malla.geometry, m)
     capa.scale.setScalar(1 + (i / n) * alto); capa.renderOrder = i
     malla.add(capa)
   }
 }
+// Esfera "redondeada en cuadro": más cuadrada que un óvalo, sin esquinas
+function bola(rx, ry, rz, cuadro = 0.75, seg = 56) {
+  const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)); const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
+    const f = (u) => Math.sign(u) * Math.abs(u) ** cuadro
+    p.setXYZ(i, f(x) * rx, f(y) * ry, f(z) * rz)
+  }
+  g.computeVertexNormals(); return g
+}
 
-/* ---------- PIBBI con articulaciones ---------- */
+/* ---------- PIBBI con articulaciones (medidas del dibujo original) ---------- */
 const pibbi = new THREE.Group(); scene.add(pibbi)
-const sombra = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.2), new THREE.MeshBasicMaterial({ map: degradado('rgba(150,60,80,0.28)'), transparent: true, depthWrite: false }))
-sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.005; scene.add(sombra)
+const sombra = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: degradado('rgba(120,50,70,0.32)'), transparent: true, depthWrite: false }))
+sombra.material.userData.vista = [0xd8c4c8, 0]
+sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.004; scene.add(sombra)
 
 const cadera = new THREE.Group(); cadera.position.y = 0.55; pibbi.add(cadera)
 const torso = new THREE.Group(); cadera.add(torso)
-const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(0.6, 48, 32), piel)
-cuerpo.scale.set(1, 0.98, 0.9); cuerpo.position.y = 0.42; torso.add(cuerpo); capasPelo(cuerpo, 8, 0.05)
+const cuerpo = new THREE.Mesh(bola(0.74, 0.58, 0.64, 0.85), piel)
+cuerpo.position.y = 0.23; torso.add(cuerpo); capasPelo(cuerpo, 10, 0.04)
+const panza = new THREE.Mesh(bola(0.5, 0.42, 0.3, 0.9, 40), piel); panza.position.set(0, 0.16, 0.38); torso.add(panza); capasPelo(panza, 6, 0.05)
 
-const cuello = new THREE.Group(); cuello.position.set(0, 0.95, 0); torso.add(cuello)
+const cuello = new THREE.Group(); cuello.position.set(0, 0.72, 0); torso.add(cuello)
 const cabeza = new THREE.Group(); cuello.add(cabeza)
-const craneo = new THREE.Mesh(new THREE.SphereGeometry(0.66, 56, 36), piel)
-craneo.scale.set(1.1, 0.95, 0.96); craneo.position.y = 0.5; cabeza.add(craneo); capasPelo(craneo, 9, 0.045)
+const C = new THREE.Group(); C.position.y = 0.66; cabeza.add(C) // centro de la cara
+const craneo = new THREE.Mesh(bola(0.95, 0.76, 0.82, 0.72, 64), piel); C.add(craneo); capasPelo(craneo, 11, 0.035)
 
-const hocico = new THREE.Mesh(new THREE.SphereGeometry(0.2, 40, 24), rosaClaro)
-hocico.scale.set(1.3, 0.88, 0.6); hocico.position.set(0, 0.36, 0.6); cabeza.add(hocico); capasPelo(hocico, 4, 0.04)
+// Trompa abultada de orilla suave, con dos fosas grandes
+const trompa = new THREE.Mesh(bola(0.3, 0.205, 0.17, 0.62, 40), trompaMat)
+trompa.position.set(0, -0.13, 0.76); C.add(trompa); capasPelo(trompa, 4, 0.03)
 for (const s of [-1, 1]) {
-  const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 12), rosaFuerte)
-  nariz.scale.set(0.8, 1.2, 0.5); nariz.position.set(s * 0.085, 0.37, 0.72); cabeza.add(nariz)
+  const fosa = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), narizMat)
+  fosa.scale.set(0.045, 0.066, 0.03); fosa.position.set(s * 0.105, -0.12, 0.925); C.add(fosa)
 }
-const ojos = new THREE.Group(); cabeza.add(ojos)
-const parpados = []
+const ojos = new THREE.Group(); C.add(ojos)
+const parpados = [], cerrados = []
 for (const s of [-1, 1]) {
-  const ojo = new THREE.Group(); ojo.position.set(s * 0.27, 0.6, 0.55); ojos.add(ojo)
-  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.1, 32, 20), negroOjo); bola.scale.set(0.95, 1.05, 0.7); ojo.add(bola)
-  const brillo = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 10), blanco); brillo.position.set(s * 0.02 + 0.03, 0.045, 0.065); ojo.add(brillo)
-  const brillo2 = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), blanco); brillo2.position.set(-0.025, -0.035, 0.068); ojo.add(brillo2)
+  const ojo = new THREE.Group(); ojo.position.set(s * 0.43, 0.02, 0.79); ojos.add(ojo)
+  const g = new THREE.Mesh(new THREE.SphereGeometry(0.128, 36, 24), negroOjo); g.scale.set(1, 1.04, 0.62); ojo.add(g)
+  const brillo = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 10), blanco); brillo.position.set(0.04, 0.05, 0.07); ojo.add(brillo)
+  const brillo2 = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), blanco); brillo2.position.set(-0.035, -0.045, 0.074); ojo.add(brillo2)
   parpados.push(ojo)
-  const chapa = new THREE.Mesh(new THREE.CircleGeometry(0.16, 32), new THREE.MeshBasicMaterial({ map: degradado('rgba(236,110,130,0.55)'), transparent: true, depthWrite: false }))
-  chapa.position.set(s * 0.44, 0.38, 0.5); chapa.lookAt(new THREE.Vector3(s * 1.6, 0.5, 1.8)); cabeza.add(chapa)
+  // ojo cerrado contento: un arquito, no una raya
+  const arco = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.02, 10, 24, Math.PI), negroOjo)
+  arco.position.set(s * 0.43, 0.0, 0.86); arco.visible = false; C.add(arco); cerrados.push(arco)
+  const chapa = new THREE.Mesh(new THREE.CircleGeometry(0.26, 32), new THREE.MeshBasicMaterial({ map: degradado('rgba(240,90,110,0.6)'), transparent: true, depthWrite: false }))
+  chapa.material.userData.vista = [0xf07a8a, 0.42]
+  chapa.position.set(s * 0.66, -0.25, 0.71); chapa.lookAt(C.localToWorld(new THREE.Vector3(s * 2.2, -0.4, 2.4))); C.add(chapa)
 }
-// Cejas (para pensar y para lo que salió mal)
 const cejas = []
 for (const s of [-1, 1]) {
-  const ceja = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.08, 4, 8), rosaFuerte)
-  ceja.rotation.z = Math.PI / 2; ceja.position.set(s * 0.27, 0.76, 0.56); ceja.material = ceja.material.clone(); ceja.material.transparent = true; ceja.material.opacity = 0
-  cabeza.add(ceja); cejas.push(ceja)
+  const ceja = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xd8707f, roughness: 0.8, transparent: true, opacity: 0 }))
+  ceja.rotation.z = Math.PI / 2; ceja.position.set(s * 0.43, 0.2, 0.84); C.add(ceja); cejas.push(ceja)
 }
-// Boca chiquita que sonríe
-const boca = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8a3f4a, roughness: 0.6 }))
-boca.rotation.z = Math.PI; boca.position.set(0, 0.22, 0.66); cabeza.add(boca)
+// Sonrisa visible, con lengüita
+const bocaG = new THREE.Group(); bocaG.position.set(0, -0.4, 0.79); C.add(bocaG)
+const boca = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.017, 10, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0x6e2632, roughness: 0.5 }))
+boca.rotation.z = Math.PI; bocaG.add(boca)
+const lengua = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 10), new THREE.MeshStandardMaterial({ color: 0xe86b7c, roughness: 0.6 })); lengua.scale.set(1, 0.55, 0.4); lengua.position.set(0, -0.058, 0.004); bocaG.add(lengua)
 
+// Orejas grandes que caen al frente
 const orejas = []
 for (const s of [-1, 1]) {
-  const raiz = new THREE.Group(); raiz.position.set(s * 0.44, 0.98, 0.02); cabeza.add(raiz)
-  const geo = new THREE.ConeGeometry(0.24, 0.44, 32, 1); geo.translate(0, 0.22, 0)
-  const oreja = new THREE.Mesh(geo, piel); oreja.scale.set(1, 1, 0.42); raiz.add(oreja); capasPelo(oreja, 3, 0.05)
-  const dentro = new THREE.Mesh(geo, rosaFuerte); dentro.scale.set(0.66, 0.78, 0.2); dentro.position.z = 0.07; raiz.add(dentro)
+  const raiz = new THREE.Group(); raiz.position.set(s * 0.64, 0.5, 0.02); C.add(raiz)
+  const geo = new THREE.SphereGeometry(1, 36, 24)
+  { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); const f = 1 - Math.max(0, y) * 0.32; pa.setX(i, pa.getX(i) * f); pa.setZ(i, pa.getZ(i) * f) } }
+  geo.scale(0.3, 0.33, 0.12); geo.translate(0, 0.26, 0); geo.computeVertexNormals()
+  const oreja = new THREE.Mesh(geo, piel); raiz.add(oreja); capasPelo(oreja, 5, 0.06)
   raiz.userData.s = s; orejas.push(raiz)
 }
 
-function extremidad(radio, largo) {
-  const g = new THREE.CapsuleGeometry(radio, largo, 10, 24); g.translate(0, -largo / 2 - radio * 0.4, 0)
-  const m = new THREE.Mesh(g, piel); capasPelo(m, 5, 0.06); return m
+function extremidad(radio, largo, n = 7) {
+  const g = new THREE.CapsuleGeometry(radio, largo, 12, 28); g.translate(0, -largo / 2 - radio * 0.4, 0)
+  const m = new THREE.Mesh(g, piel); capasPelo(m, n, 0.05); return m
 }
 const brazos = []
 for (const s of [-1, 1]) {
-  const hombro = new THREE.Group(); hombro.position.set(s * 0.5, 0.72, 0.1); torso.add(hombro)
-  const brazo = extremidad(0.15, 0.28); hombro.add(brazo)
-  const mano = new THREE.Group(); mano.position.set(0, -0.44, 0); hombro.add(mano)
-  brazos.push({ hombro, mano, s, q: new THREE.Quaternion() })
+  const hombro = new THREE.Group(); hombro.position.set(s * 0.62, 0.46, 0.14); torso.add(hombro)
+  const brazo = extremidad(0.19, 0.3); hombro.add(brazo)
+  brazos.push({ hombro, s, q: new THREE.Quaternion(), largo: 1 })
 }
 for (const s of [-1, 1]) {
-  const pierna = new THREE.Group(); pierna.position.set(s * 0.27, 0.02, 0.06); cadera.add(pierna)
-  pierna.add(extremidad(0.2, 0.16))
-  const planta = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16), rosaFuerte)
-  planta.scale.set(1, 0.85, 0.35); planta.position.set(0, -0.42, 0.17); pierna.add(planta)
+  const pierna = new THREE.Group(); pierna.position.set(s * 0.38, -0.08, 0.06); cadera.add(pierna)
+  const p = extremidad(0.25, 0.08); p.scale.set(1, 1, 1.05); pierna.add(p)
+  // rayita de los dedos al frente
+  const raya = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 16, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0xde8892, roughness: 0.9 }))
+  raya.position.set(0, -0.38, 0.235); raya.rotation.set(0.2, 0, Math.PI * 0.25 + Math.PI); pierna.add(raya)
 }
-const colaCurva = new THREE.CatmullRomCurve3([...Array(14)].map((_, i) => { const a = i / 13 * Math.PI * 3.2; const r = 0.09 * (1 - i / 18); return new THREE.Vector3(Math.cos(a) * r + 0.0, 0.2 + Math.sin(a) * r, -i * 0.012) }))
-const cola = new THREE.Mesh(new THREE.TubeGeometry(colaCurva, 64, 0.035, 10), piel)
-cola.position.set(0.05, 0.12, -0.52); torso.add(cola)
+const colaCurva = new THREE.CatmullRomCurve3([...Array(16)].map((_, i) => { const a = i / 15 * Math.PI * 2.6; const r = 0.085 * (1 - i / 22); return new THREE.Vector3(i * 0.012, Math.sin(a) * r, Math.cos(a) * r - 0.0) }))
+const cola = new THREE.Mesh(new THREE.TubeGeometry(colaCurva, 64, 0.038, 12), piel)
+cola.position.set(0.7, 0.1, -0.28); torso.add(cola)
 
 /* ---------- Objetos de cada tarea ---------- */
 const objetos = {}
-function nuevo(nombre) { const g = new THREE.Group(); g.visible = false; g.userData.w = 0; torso.add(g); objetos[nombre] = g; return g }
+function nuevo(nombre, padre = torso) { const g = new THREE.Group(); g.visible = false; g.userData.w = 0; padre.add(g); objetos[nombre] = g; return g }
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...extra })
 function caja(w, h, d, m, r = 0.02) {
-  // caja con orillas suaves
   const shape = new THREE.Shape(); const x = -w / 2, y = -h / 2
   shape.moveTo(x + r, y); shape.lineTo(x + w - r, y); shape.quadraticCurveTo(x + w, y, x + w, y + r); shape.lineTo(x + w, y + h - r)
   shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h); shape.lineTo(x + r, y + h); shape.quadraticCurveTo(x, y + h, x, y + h - r)
   shape.lineTo(x, y + r); shape.quadraticCurveTo(x, y, x + r, y)
-  const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.01, d / 3), bevelSize: 0.006, bevelSegments: 2 }); g.translate(0, 0, -d / 2)
+  const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.01, d / 3), bevelSize: 0.006, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -d / 2)
   return new THREE.Mesh(g, m)
 }
 function plano(w, h, tex) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true })) }
+function raya(w, h, color, x, y, z) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color })); m.position.set(x, y, z); return m }
+function barra(a, b, r, m) { const d = b.clone().sub(a); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), m); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return c }
 
-// Libreta y lápiz
+// Libreta con espiral, renglones y margen; lápiz amarillo
 const libreta = nuevo('libreta')
-libreta.add(caja(0.36, 0.46, 0.04, mat(0x2f6df0)))
-const hojas = plano(0.32, 0.42, lienzoTex(256, 336, (g, w, h) => {
-  g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b9cdf3'; g.lineWidth = 3
-  for (let y = 60; y < h; y += 34) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke() }
-  g.strokeStyle = '#f2a3a9'; g.beginPath(); g.moveTo(44, 0); g.lineTo(44, h); g.stroke()
-}))
-hojas.position.z = 0.026; libreta.add(hojas)
-const tinta = plano(0.32, 0.42, null); tinta.position.z = 0.027; libreta.add(tinta)
-const tintaCanvas = document.createElement('canvas'); tintaCanvas.width = 256; tintaCanvas.height = 336
+libreta.add(caja(0.36, 0.46, 0.04, mat(0x2f6df0, { roughness: 0.6 })))
+libreta.add(raya(0.3, 0.41, 0xfffdf7, 0.015, -0.005, 0.0265))
+for (let i = 0; i < 9; i++) libreta.add(raya(0.27, 0.006, 0xb9cdf3, 0.02, 0.15 - i * 0.04, 0.0275))
+libreta.add(raya(0.006, 0.41, 0xf2a3a9, -0.08, -0.005, 0.028))
+const tinta = plano(0.3, 0.41, null); tinta.position.set(0.015, -0.005, 0.029); libreta.add(tinta)
+const tintaCanvas = document.createElement('canvas'); tintaCanvas.width = 256; tintaCanvas.height = 350
 const tintaTex = new THREE.CanvasTexture(tintaCanvas); tintaTex.colorSpace = THREE.SRGBColorSpace; tinta.material.map = tintaTex
-for (let i = 0; i < 4; i++) { const ar = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 16), mat(0xc9ccd3, { metalness: 0.8, roughness: 0.3 })); ar.rotation.y = Math.PI / 2; ar.position.set(-0.18, 0.15 - i * 0.1, 0.0); libreta.add(ar) }
+tinta.material.userData.vista = [0x2b3a67, 0]
+for (let i = 0; i < 6; i++) { const ar = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 8, 18), mat(0xc9ccd3, { metalness: 0.85, roughness: 0.25 })); ar.rotation.y = Math.PI / 2; ar.position.set(-0.165, 0.19 - i * 0.075, 0.012); libreta.add(ar) }
+const liga = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.47, 0.046), mat(0x1c3f9e)); liga.position.x = 0.15; libreta.add(liga)
 const lapiz = nuevo('lapiz')
 {
   const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 6), mat(0xffc72c)); lapiz.add(palo)
   const punta = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 6), mat(0xe8c39a)); punta.position.y = -0.18; punta.rotation.x = Math.PI; lapiz.add(punta)
   const grafito = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.022, 6), mat(0x333333)); grafito.position.y = -0.205; grafito.rotation.x = Math.PI; lapiz.add(grafito)
-  const goma = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.04, 12), mat(0xff8fa3)); goma.position.y = 0.17; lapiz.add(goma)
+  const aro = new THREE.Mesh(new THREE.CylinderGeometry(0.0235, 0.0235, 0.025, 12), mat(0xc9ccd3, { metalness: 0.8, roughness: 0.3 })); aro.position.y = 0.155; lapiz.add(aro)
+  const goma = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.035, 12), mat(0xff8fa3)); goma.position.y = 0.185; lapiz.add(goma)
 }
 
-// iPad con cuentas
+// iPad: marco oscuro, pantalla con total y barras que crecen
 const ipad = nuevo('ipad')
-ipad.add(caja(0.56, 0.4, 0.025, mat(0x2a2b30, { roughness: 0.3, metalness: 0.4 }), 0.04))
+ipad.add(caja(0.58, 0.42, 0.025, mat(0x2a2b30, { roughness: 0.3, metalness: 0.4 }), 0.045))
+ipad.add(raya(0.53, 0.37, 0xf6f8fc, 0, 0, 0.0195))
 const pantallaCanvas = document.createElement('canvas'); pantallaCanvas.width = 512; pantallaCanvas.height = 360
 const pantallaTex = new THREE.CanvasTexture(pantallaCanvas); pantallaTex.colorSpace = THREE.SRGBColorSpace
-const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(0.51, 0.355), new THREE.MeshBasicMaterial({ map: pantallaTex })); pantalla.position.z = 0.019; ipad.add(pantalla)
+const pantalla = plano(0.53, 0.37, pantallaTex); pantalla.position.z = 0.02; pantalla.material.userData.vista = [0xffffff, 0]; ipad.add(pantalla)
+ipad.add(raya(0.2, 0.045, 0x1f5fe6, -0.13, 0.11, 0.021)); ipad.add(raya(0.1, 0.02, 0x1c1c1e, -0.18, 0.155, 0.021))
+const barritas = []
+for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 1), new THREE.MeshBasicMaterial({ color: i === 4 ? 0x1f5fe6 : 0xb9cdf3 })); b.position.set(-0.2 + i * 0.08, -0.16, 0.022); ipad.add(b); barritas.push(b) }
 const pluma = nuevo('pluma')
 { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 12), mat(0xf4f4f6)); pluma.add(p); const t = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.03, 12), mat(0xdddddd)); t.position.y = -0.155; t.rotation.x = Math.PI; pluma.add(t) }
 
-// Lentes (van en la cabeza) y libro
-const lentes = new THREE.Group(); lentes.visible = false; lentes.userData.w = 0; cabeza.add(lentes); objetos.lentes = lentes
+// Lentes bien armados: dos aros unidos por el puente y patas hasta las orejas
+const lentes = nuevo('lentes', C)
 {
   const armazon = mat(0x2a1d1a, { roughness: 0.35 })
+  const R = 0.165, zL = 0.9
   for (const s of [-1, 1]) {
-    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.016, 10, 32), armazon); aro.position.set(s * 0.27, 0.6, 0.66); lentes.add(aro)
-    const vidrio = new THREE.Mesh(new THREE.CircleGeometry(0.11, 32), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0, clearcoat: 1 })); vidrio.position.set(s * 0.27, 0.6, 0.665); lentes.add(vidrio)
-    const pata = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), armazon); pata.rotation.x = Math.PI / 2; pata.position.set(s * 0.43, 0.62, 0.46); pata.rotation.z = s * 0.25; lentes.add(pata)
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(R, 0.022, 12, 40), armazon); aro.position.set(s * 0.43, 0.02, zL); lentes.add(aro)
+    const vidrio = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0, clearcoat: 1, depthWrite: false })); vidrio.position.set(s * 0.43, 0.02, zL + 0.002); lentes.add(vidrio)
+    lentes.add(barra(new THREE.Vector3(s * (0.43 + R), 0.04, zL), new THREE.Vector3(s * 0.9, 0.1, 0.12), 0.018, armazon))
   }
-  const puente = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16, Math.PI), armazon); puente.position.set(0, 0.62, 0.68); lentes.add(puente)
+  // puente en arco sobre la trompa, de aro a aro
+  const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.43 + R, 0.06, zL), new THREE.Vector3(0, 0.17, zL + 0.13), new THREE.Vector3(0.43 - R, 0.06, zL))
+  lentes.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 16, 0.02, 8), armazon))
 }
+// Libro abierto con páginas y renglones
 const libro = nuevo('libro')
 {
-  const tapa = mat(0xd9483b)
-  const paginas = lienzoTex(256, 320, (g, w, h) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c3b8'; for (let y = 30; y < h - 20; y += 22) g.fillRect(18, y, w - 36 - (y % 3) * 18, 7) })
+  const tapa = mat(0xd9483b, { roughness: 0.7 })
   for (const s of [-1, 1]) {
-    const mitad = new THREE.Group(); mitad.rotation.y = s * -0.32; libro.add(mitad)
-    const t = caja(0.24, 0.34, 0.015, tapa, 0.01); t.position.x = s * 0.12; mitad.add(t)
-    const p = plano(0.22, 0.32, paginas); p.position.set(s * 0.12, 0, 0.012); mitad.add(p)
+    const mitad = new THREE.Group(); mitad.rotation.y = s * -0.3; libro.add(mitad)
+    const t = caja(0.26, 0.36, 0.014, tapa, 0.012); t.position.set(s * 0.13, 0, -0.012); mitad.add(t)
+    for (let k = 0; k < 3; k++) { const hoja = raya(0.235, 0.33, k ? 0xf3eee4 : 0xfffbf2, s * 0.125, 0, -0.002 + k * 0.004); mitad.add(hoja) }
+    for (let i = 0; i < 8; i++) mitad.add(raya(0.17 - (i % 3) * 0.03, 0.01, 0xbcb6aa, s * 0.12 - (i % 3) * 0.012 * s, 0.12 - i * 0.032, 0.012))
   }
+  const lomo = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8), tapa); lomo.position.z = -0.02; libro.add(lomo)
 }
 
-// Sobre y billete
+// Sobre con solapa y billete
 const sobre = nuevo('sobre')
 {
-  sobre.add(caja(0.42, 0.28, 0.02, mat(0xfff4dc, { roughness: 0.9 }), 0.015))
-  const solapa = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.21, 0.14), new THREE.Vector2(0.21, 0.14), new THREE.Vector2(0, -0.02)])), mat(0xf6e6c4, { side: THREE.DoubleSide, roughness: 0.9 }))
+  sobre.add(caja(0.44, 0.3, 0.02, mat(0xfff1d6, { roughness: 0.9 }), 0.015))
+  const solapa = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.22, 0.15), new THREE.Vector2(0.22, 0.15), new THREE.Vector2(0, -0.03)])), mat(0xf3dfb7, { side: THREE.DoubleSide, roughness: 0.9 }))
   solapa.position.z = 0.013; sobre.add(solapa)
+  const sello = new THREE.Mesh(new THREE.CircleGeometry(0.03, 20), mat(0xd9483b)); sello.position.set(0, -0.01, 0.015); sobre.add(sello)
 }
 const billete = nuevo('billete')
-billete.add(plano(0.34, 0.16, lienzoTex(340, 160, (g, w, h) => { g.fillStyle = '#8fd19e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3f9a5a'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#2e7d46'; g.font = 'bold 84px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', w / 2, h / 2 + 4) })))
-billete.children[0].material.side = THREE.DoubleSide
+{
+  billete.add(raya(0.34, 0.16, 0x8fd19e, 0, 0, 0)); billete.add(raya(0.3, 0.12, 0xa8ddb4, 0, 0, 0.001))
+  const circ = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), new THREE.MeshBasicMaterial({ color: 0x2e7d46 })); circ.position.z = 0.002; billete.add(circ)
+  billete.children.forEach((c) => (c.material.side = THREE.DoubleSide))
+}
 
-// Frasco de ahorro y moneda
+// Frasco de vidrio con monedas
 const frasco = nuevo('frasco')
 {
-  const vidrio = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.36, 32, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, transparent: true, opacity: 0.32, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false })); frasco.add(vidrio)
+  const vidrio = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.36, 36, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, transparent: true, opacity: 0.3, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false })); frasco.add(vidrio)
   const fondo = new THREE.Mesh(new THREE.CircleGeometry(0.16, 32), mat(0xcfe3f5)); fondo.rotation.x = -Math.PI / 2; fondo.position.y = -0.18; frasco.add(fondo)
-  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 32), mat(0xf2b134, { metalness: 0.5, roughness: 0.35 })); tapa.position.y = 0.2; frasco.add(tapa)
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.045, 32), mat(0xf2b134, { metalness: 0.5, roughness: 0.35 })); tapa.position.y = 0.2; frasco.add(tapa)
+  const ranura = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.01, 0.02), mat(0x5a3a10)); ranura.position.y = 0.224; frasco.add(ranura)
   const oro = mat(0xf5b82e, { metalness: 0.75, roughness: 0.3 })
-  for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.016, 24), oro); m.position.set(Math.cos(i * 2.3) * 0.06, -0.165 + Math.floor(i / 3) * 0.02, Math.sin(i * 2.3) * 0.06); m.rotation.x = 0.2 * Math.sin(i); frasco.add(m) }
+  for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.016, 24), oro); m.position.set(Math.cos(i * 2.3) * 0.06, -0.165 + Math.floor(i / 3) * 0.02, Math.sin(i * 2.3) * 0.06); m.rotation.x = 0.2 * Math.sin(i); frasco.add(m) }
 }
 const moneda = nuevo('moneda')
 { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 28), mat(0xf5b82e, { metalness: 0.8, roughness: 0.28 })); m.rotation.x = Math.PI / 2; moneda.add(m) }
 
-// Calendario
+// Calendario con anillas y el día marcado
 const calendario = nuevo('calendario')
 {
   calendario.add(caja(0.34, 0.36, 0.03, mat(0xffffff, { roughness: 0.8 }), 0.03))
+  calendario.add(raya(0.32, 0.08, 0xef5350, 0, 0.13, 0.0225))
+  for (let f = 0; f < 3; f++) for (let c = 0; c < 5; c++) calendario.add(raya(0.04, 0.035, (f === 2 && c === 3) ? 0x1f5fe6 : 0xe4e6ec, -0.11 + c * 0.055, 0.03 - f * 0.06, 0.0225))
+  for (const s of [-1, 1]) { const an = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.006, 6, 14), mat(0xc9ccd3, { metalness: 0.8 })); an.position.set(s * 0.09, 0.185, 0); calendario.add(an) }
   const hoja = plano(0.32, 0.34, lienzoTex(256, 272, (g, w, h) => {
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#ef5350'; g.fillRect(0, 0, w, 70)
-    g.fillStyle = '#fff'; g.font = 'bold 34px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('DIC', w / 2, 48)
-    g.fillStyle = '#1c1c1e'; g.font = 'bold 132px Inter, sans-serif'; g.fillText('28', w / 2, 220)
-  }))
-  hoja.position.z = 0.022; calendario.add(hoja)
+    g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('DICIEMBRE', w / 2, 44)
+  })); hoja.position.z = 0.023; hoja.material.userData.vista = [0xffffff, 0]; calendario.add(hoja)
 }
 
 // Cámara de fotos
@@ -320,165 +355,162 @@ const camara = nuevo('camara')
   camara.add(caja(0.42, 0.28, 0.14, mat(0x2b2c31, { roughness: 0.45 }), 0.05))
   const lente = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.1, 32), mat(0x9aa0a8, { metalness: 0.8, roughness: 0.25 })); lente.rotation.x = Math.PI / 2; lente.position.z = 0.1; camara.add(lente)
   const vidrioL = new THREE.Mesh(new THREE.CircleGeometry(0.068, 32), new THREE.MeshPhysicalMaterial({ color: 0x223355, roughness: 0.05, clearcoat: 1 })); vidrioL.position.z = 0.152; camara.add(vidrioL)
+  const brilloL = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), blanco); brilloL.position.set(0.025, 0.025, 0.153); camara.add(brilloL)
   const boton = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 16), mat(0xef5350)); boton.position.set(0.13, 0.15, 0); camara.add(boton)
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.05), mat(0x3a3b40)); visor.position.set(-0.12, 0.16, 0); camara.add(visor)
 }
 const flash = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), new THREE.MeshBasicMaterial({ map: degradado('rgba(255,255,255,0.95)'), transparent: true, depthWrite: false, opacity: 0 }))
-flash.position.set(0, 0.55, 1.0); torso.add(flash)
+flash.position.set(0, 0.55, 1.1); torso.add(flash)
 
-// Ondas de sonido, puntos de pensar y confeti (en la escena)
+// Ondas de sonido, burbujas de pensar y confeti
 const ondas = []
-for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 6, 32, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0x1f5fe6, transparent: true, opacity: 0 })); o.rotation.z = -Math.PI * 0.45; o.rotation.y = -0.6; cabeza.add(o); ondas.push(o) }
+for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.014, 6, 32, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0x1f5fe6, transparent: true, opacity: 0 })); o.rotation.z = Math.PI * 0.55; o.rotation.y = 0.5; C.add(o); ondas.push(o) }
 const burbujas = []
-for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04 + i * 0.022, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0 })); cabeza.add(b); burbujas.push(b) }
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05 + i * 0.025, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0 })); C.add(b); burbujas.push(b) }
 const confeti = []
 {
   const colores = [0x1f5fe6, 0xffc72c, 0xff6b81, 0x34c37a, 0xa77bff]
-  for (let i = 0; i < 46; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.09), new THREE.MeshBasicMaterial({ color: colores[i % 5], side: THREE.DoubleSide, transparent: true, opacity: 0 })); c.userData = { a: Math.random() * Math.PI * 2, v: 0.8 + Math.random() * 1.2, s: Math.random() * 6, x: (Math.random() - 0.5) * 2.4, z: (Math.random() - 0.5) * 1.2 }; scene.add(c); confeti.push(c) }
+  for (let i = 0; i < 46; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.09), new THREE.MeshBasicMaterial({ color: colores[i % 5], side: THREE.DoubleSide, transparent: true, opacity: 0 })); c.userData = { a: Math.random() * Math.PI * 2, v: 0.8 + Math.random() * 1.2, s: Math.random() * 6, x: (Math.random() - 0.5) * 2.8, z: (Math.random() - 0.5) * 1.2 }; scene.add(c); confeti.push(c) }
 }
 
 /* ---------- Dibujos que cambian (tinta y pantalla) ---------- */
 function dibujaTinta(p) {
-  const g = tintaCanvas.getContext('2d'); g.clearRect(0, 0, 256, 336)
+  const g = tintaCanvas.getContext('2d'); g.clearRect(0, 0, 256, 350)
   g.strokeStyle = '#2b3a67'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'
-  const renglones = [[60, 'Walmart'], [94, '$350'], [128, 'mitad y mitad']]
-  const total = p * renglones.length
-  renglones.forEach(([y], i) => {
+  const total = p * 3
+  ;[62, 96, 130].forEach((y, i) => {
     const f = Math.max(0, Math.min(1, total - i)); if (f <= 0) return
-    g.beginPath(); const x0 = 56, ancho = (i === 1 ? 70 : 150) * f
+    g.beginPath(); const x0 = 90, ancho = (i === 1 ? 60 : 130) * f
     for (let x = 0; x <= ancho; x += 4) g.lineTo(x0 + x, y - 6 + Math.sin(x * 0.35 + i) * 5 + Math.sin(x * 0.11) * 2)
     g.stroke()
   })
-  if (p > 0.98) { g.strokeStyle = '#34c37a'; g.lineWidth = 7; g.beginPath(); g.moveTo(190, 170); g.lineTo(204, 186); g.lineTo(232, 150); g.stroke() }
+  if (p > 0.98) { g.strokeStyle = '#34c37a'; g.lineWidth = 7; g.beginPath(); g.moveTo(190, 176); g.lineTo(204, 192); g.lineTo(232, 156); g.stroke() }
   tintaTex.needsUpdate = true
 }
 function dibujaPantalla(p) {
   const g = pantallaCanvas.getContext('2d'), w = 512, h = 360
-  g.fillStyle = '#f6f8fc'; g.fillRect(0, 0, w, h)
-  g.fillStyle = '#1c1c1e'; g.font = 'bold 28px Inter, sans-serif'; g.fillText('Este mes', 28, 50)
-  g.fillStyle = '#1f5fe6'; g.font = 'bold 52px Inter, sans-serif'
-  const n = Math.round(35483 * Math.min(1, p * 1.3)); g.fillText('$' + n.toLocaleString('es-MX'), 28, 112)
-  const barras = [0.5, 0.8, 0.35, 0.65, 0.9, 0.55]
-  barras.forEach((b, i) => { const alto = 150 * b * Math.min(1, Math.max(0, p * 1.6 - i * 0.12)); g.fillStyle = i === 4 ? '#1f5fe6' : '#b9cdf3'; g.beginPath(); g.roundRect(34 + i * 74, 320 - alto, 48, alto, 10); g.fill() })
+  g.clearRect(0, 0, w, h)
+  g.fillStyle = '#1c1c1e'; g.font = 'bold 26px Inter, sans-serif'; g.fillText('Les queda', 28, 44)
+  g.fillStyle = '#1f5fe6'; g.font = 'bold 50px Inter, sans-serif'
+  const n = Math.round(35483 * Math.min(1, p * 1.3)); g.fillText('$' + n.toLocaleString('es-MX'), 28, 104)
   pantallaTex.needsUpdate = true
+  ;[0.5, 0.8, 0.35, 0.65, 0.9, 0.55].forEach((b, i) => { const alto = Math.max(0.002, 0.15 * b * Math.min(1, Math.max(0, p * 1.6 - i * 0.12))); barritas[i].scale.y = alto; barritas[i].position.y = -0.17 + alto / 2 })
 }
 dibujaTinta(0); dibujaPantalla(0)
 
-/* ---------- Posturas ---------- */
+/* ---------- Posturas (en medidas del torso) ---------- */
 const v = (x, y, z) => new THREE.Vector3(x, y, z)
-const REPOSO_A = v(-0.64, 0.28, 0.16), REPOSO_B = v(0.64, 0.28, 0.16)
-const base = () => ({ y: 0, inclina: 0, gira: 0, ladea: 0, cabX: 0, cabY: 0, cabZ: 0, manoA: REPOSO_A.clone(), manoB: REPOSO_B.clone(), mira: v(0, 0, 0), entrecierra: 1, orejas: 0, cejas: 0, cejaAng: 0, objetos: {} })
+const REPOSO_A = v(-0.76, -0.04, 0.32), REPOSO_B = v(0.76, -0.04, 0.32)
+const base = () => ({ y: 0, inclina: 0, gira: 0, ladea: 0, cabX: 0, cabY: 0, cabZ: 0, manoA: REPOSO_A.clone(), manoB: REPOSO_B.clone(), mira: v(0, 0, 0), entrecierra: 1, feliz: 0, orejas: 0, cejas: 0, cejaAng: 0, boca: 0, objetos: {} })
 const suave = (t) => t * t * (3 - 2 * t)
-const ondaT = (t, f) => Math.sin(t * Math.PI * 2 * f)
 
 const ACCIONES = {
   reposo: { titulo: 'Esperando', detalle: 'Respira, parpadea y mira', estado: '', chat: [],
-    pose(t, p) { p.cabY = Math.sin(t * 0.45) * 0.22 * (Math.sin(t * 0.13) > 0 ? 1 : 0.3); p.cabZ = Math.sin(t * 0.7) * 0.04; p.mira.set(Math.sin(t * 0.45) * 0.5, Math.sin(t * 0.31) * 0.15, 0); p.manoA.y += Math.sin(t * 1.3) * 0.02; p.manoB.y += Math.sin(t * 1.3 + 1) * 0.02 } },
+    pose(t, p) { p.cabY = Math.sin(t * 0.45) * 0.2 * (Math.sin(t * 0.13) > 0 ? 1 : 0.3); p.cabZ = Math.sin(t * 0.7) * 0.035; p.mira.set(Math.sin(t * 0.45) * 0.5, Math.sin(t * 0.31) * 0.15, 0); p.manoA.y += Math.sin(t * 1.3) * 0.02; p.manoB.y += Math.sin(t * 1.3 + 1) * 0.02 } },
   anotar: { titulo: 'Anotar un gasto', detalle: 'Saca su libreta y apunta', estado: 'Anotando…', chat: [['yo', 'Gasté 350 en Walmart mitad y mitad'], ['el', 'Listo, lo apunto en la libreta.']],
     pose(t, p) {
       const ciclo = (t % 4.5) / 4.5
-      p.inclina = 0.12; p.cabX = 0.42; p.cabY = -0.08 + Math.sin(t * 3) * 0.04; p.mira.set(-0.2, -0.6, 0)
-      const libPos = v(-0.14, 0.42, 0.8)
-      p.objetos.libreta = { pos: libPos, rot: new THREE.Euler(-0.55, 0.12, 0.08) }
-      p.manoA = v(-0.36, 0.36, 0.78)
+      p.inclina = 0.08; p.cabX = 0.3; p.cabY = -0.08 + Math.sin(t * 3) * 0.04; p.mira.set(-0.2, -0.7, 0)
+      p.objetos.libreta = { pos: v(-0.12, 0.28, 0.92), rot: new THREE.Euler(-0.5, 0.15, 0.05) }
+      p.manoA = v(-0.42, 0.2, 0.86)
       const escribiendo = ciclo < 0.82
-      const lx = escribiendo ? -0.2 + ((ciclo / 0.82 * 3) % 1) * 0.22 : 0.18
-      const ly = escribiendo ? 0.56 - Math.floor(ciclo / 0.82 * 3) * 0.06 : 0.62
+      const lx = escribiendo ? -0.22 + ((ciclo / 0.82 * 3) % 1) * 0.24 : 0.22
+      const ly = escribiendo ? 0.42 - Math.floor(ciclo / 0.82 * 3) * 0.07 : 0.46
       const tiembla = escribiendo ? Math.sin(t * 28) * 0.012 : 0
-      p.objetos.lapiz = { pos: v(lx + 0.05, ly + 0.1 + tiembla, 0.9), rot: new THREE.Euler(-0.5, 0, -0.5) }
-      p.manoB = v(lx + 0.12, ly + 0.02 + tiembla, 0.86)
+      p.objetos.lapiz = { pos: v(lx + 0.05, ly + 0.12 + tiembla, 1.02), rot: new THREE.Euler(-0.5, 0, -0.5) }
+      p.manoB = v(lx + 0.15, ly + 0.03 + tiembla, 0.96)
       p.tinta = Math.min(1, ciclo / 0.82)
-      if (!escribiendo) { p.cabX = 0.2; p.cabZ = 0.12; p.mira.set(0, 0, 0) }
+      if (!escribiendo) { p.cabX = 0.12; p.cabZ = 0.12; p.mira.set(0, 0, 0); p.boca = 1 }
     } },
   cuentas: { titulo: 'Hacer cuentas', detalle: 'Usa su iPad y la plumita', estado: 'Haciendo cuentas…', chat: [['yo', '¿Cuánto nos queda este mes?'], ['el', 'Déjame sacar cuentas…']],
     pose(t, p) {
       const ciclo = (t % 5) / 5
-      p.inclina = 0.08; p.cabX = 0.36; p.mira.set(0, -0.6, 0)
-      p.objetos.ipad = { pos: v(0, 0.44, 0.84), rot: new THREE.Euler(-0.62, 0, 0) }
-      p.manoA = v(-0.3, 0.33, 0.84)
+      p.inclina = 0.06; p.cabX = 0.28; p.mira.set(0, -0.7, 0)
+      p.objetos.ipad = { pos: v(0, 0.3, 0.94), rot: new THREE.Euler(-0.5, 0, 0) }
+      p.manoA = v(-0.48, 0.22, 0.88)
       const tap = Math.abs(Math.sin(t * 5)) ** 3
-      const px = -0.12 + Math.sin(t * 1.7) * 0.12, py = 0.48 + Math.cos(t * 1.1) * 0.05
-      p.objetos.pluma = { pos: v(px + 0.05, py + 0.12 + tap * 0.03, 0.96 + tap * 0.03), rot: new THREE.Euler(-0.7, 0, -0.45) }
-      p.manoB = v(px + 0.12, py + 0.04 + tap * 0.03, 0.92 + tap * 0.03)
+      const px = -0.04 + Math.sin(t * 1.7) * 0.15, py = 0.36 + Math.cos(t * 1.1) * 0.05
+      p.objetos.pluma = { pos: v(px + 0.05, py + 0.14 + tap * 0.03, 1.06 + tap * 0.03), rot: new THREE.Euler(-0.7, 0, -0.45) }
+      p.manoB = v(px + 0.16, py + 0.05 + tap * 0.03, 1.0 + tap * 0.03)
       p.pantalla = ciclo
-      if (ciclo > 0.8) { p.cabX = 0.05; p.cabZ = -0.1; p.mira.set(0, 0, 0); p.entrecierra = 0.75; p.y = Math.sin((ciclo - 0.8) * Math.PI * 5) * 0.03 }
+      if (ciclo > 0.8) { p.cabX = 0.05; p.cabZ = -0.1; p.mira.set(0, 0, 0); p.feliz = 1; p.boca = 1; p.y = Math.sin((ciclo - 0.8) * Math.PI * 5) * 0.03 }
     } },
   leer: { titulo: 'Leer movimientos', detalle: 'Se pone lentes y lee', estado: 'Leyendo sus movimientos', chat: [['el', 'A ver, déjame leer qué gastaron esta semana.']],
     pose(t, p) {
-      p.inclina = 0.05; p.cabX = 0.28; p.cabY = Math.sin(t * 0.9) * 0.14; p.mira.set(Math.sin(t * 0.9) * 0.6, -0.5, 0)
-      p.objetos.lentes = { pos: v(0, 0, 0), rot: new THREE.Euler(0, 0, 0) }
+      p.inclina = 0.04; p.cabX = 0.22; p.cabY = Math.sin(t * 0.9) * 0.12; p.mira.set(Math.sin(t * 0.9) * 0.6, -0.6, 0)
+      p.objetos.lentes = { pos: v(0, 0, 0), rot: new THREE.Euler() }
       const pasa = (t % 4) > 3.4
-      p.objetos.libro = { pos: v(0, 0.46, 0.86), rot: new THREE.Euler(-0.55, 0, 0) }
-      p.manoA = v(-0.32, 0.4, 0.84); p.manoB = pasa ? v(0.05, 0.56, 0.95) : v(0.32, 0.4, 0.84)
-      p.entrecierra = 0.85
+      p.objetos.libro = { pos: v(0, 0.32, 0.96), rot: new THREE.Euler(-0.45, 0, 0) }
+      p.manoA = v(-0.44, 0.26, 0.9); p.manoB = pasa ? v(0.08, 0.42, 1.04) : v(0.44, 0.26, 0.9)
+      p.entrecierra = 0.88
     } },
   sobres: { titulo: 'Acomodar sobres', detalle: 'Mete billetes al sobre', estado: 'Acomodando sobres', chat: [['el', 'Pongo lo del súper en su sobre.']],
     pose(t, p) {
       const c = (t % 2.2) / 2.2
-      p.inclina = 0.08; p.cabX = 0.34; p.mira.set(0.1, -0.6, 0)
-      p.objetos.sobre = { pos: v(-0.12, 0.4, 0.82), rot: new THREE.Euler(-0.5, 0.1, 0.05) }
-      p.manoA = v(-0.36, 0.34, 0.8)
+      p.inclina = 0.06; p.cabX = 0.28; p.mira.set(0.1, -0.7, 0)
+      p.objetos.sobre = { pos: v(-0.12, 0.26, 0.92), rot: new THREE.Euler(-0.45, 0.1, 0.05) }
+      p.manoA = v(-0.46, 0.2, 0.86)
       const entra = c < 0.55 ? suave(c / 0.55) : 1
-      const bx = 0.25 - entra * 0.33, by = 0.62 - entra * 0.14
-      p.objetos.billete = { pos: v(bx, by, 0.86), rot: new THREE.Euler(-0.5, 0, -0.25 + entra * 0.25), esconde: c > 0.6 }
-      p.manoB = c > 0.6 ? v(0.42, 0.42, 0.7) : v(bx + 0.14, by - 0.02, 0.84)
-      if (c > 0.65) { p.cabZ = 0.08; p.y = Math.sin((c - 0.65) * Math.PI * 2.8) * 0.025 }
+      const bx = 0.32 - entra * 0.42, by = 0.5 - entra * 0.2
+      p.objetos.billete = { pos: v(bx, by, 0.98), rot: new THREE.Euler(-0.45, 0, -0.25 + entra * 0.25), esconde: c > 0.6 }
+      p.manoB = c > 0.6 ? v(0.62, 0.2, 0.62) : v(bx + 0.17, by - 0.02, 0.94)
+      if (c > 0.65) { p.cabZ = 0.08; p.boca = 1; p.y = Math.sin((c - 0.65) * Math.PI * 2.8) * 0.025 }
     } },
   metas: { titulo: 'Ahorrar para una meta', detalle: 'Echa monedas al frasco', estado: 'Ahorrando para Cancún', chat: [['yo', 'Abona 500 al viaje'], ['el', '¡Una monedita más para Cancún!']],
     pose(t, p) {
       const c = (t % 2.4) / 2.4
-      p.inclina = 0.06; p.cabX = 0.3; p.cabY = 0.12; p.mira.set(0.3, -0.5, 0)
-      p.objetos.frasco = { pos: v(0.34, 0.25, 0.78), rot: new THREE.Euler(0, 0, 0) }
-      p.manoA = v(-0.62, 0.3, 0.3)
+      p.inclina = 0.05; p.cabX = 0.24; p.cabY = -0.1; p.mira.set(-0.2, -0.6, 0)
+      p.objetos.frasco = { pos: v(-0.14, 0.2, 0.92), rot: new THREE.Euler() }
+      p.manoA = v(-0.46, 0.14, 0.86)
       const sube = c < 0.45 ? suave(c / 0.45) : 1
       const cae = c > 0.5 ? Math.min(1, (c - 0.5) / 0.22) : 0
-      const mx = 0.05 + sube * 0.27, my = 0.4 + sube * 0.26
-      p.objetos.moneda = { pos: v(mx, my - cae * cae * 0.4, 0.8), rot: new THREE.Euler(0, cae * 3, 0), esconde: c > 0.72 }
-      p.manoB = c > 0.5 ? v(0.5, 0.62, 0.62) : v(mx + 0.02, my - 0.06, 0.78)
-      if (c > 0.74) { p.y = Math.abs(Math.sin((c - 0.74) * Math.PI * 3.8)) * 0.05; p.entrecierra = 0.55; p.cabX = 0.1 }
+      const mx = 0.36 - sube * 0.5, my = 0.28 + sube * 0.36
+      p.objetos.moneda = { pos: v(mx, my - cae * cae * 0.36, 0.92), rot: new THREE.Euler(0, cae * 3, 0), esconde: c > 0.72 }
+      p.manoB = c > 0.5 ? v(0.34, 0.5, 0.9) : v(mx + 0.09, my - 0.07, 0.92)
+      if (c > 0.74) { p.y = Math.abs(Math.sin((c - 0.74) * Math.PI * 3.8)) * 0.05; p.feliz = 1; p.boca = 1; p.cabX = 0.08 }
     } },
   avisos: { titulo: 'Revisar pagos', detalle: 'Mira su calendario', estado: 'Revisando pagos', chat: [['el', 'Ojo: la tarjeta toca el lunes 28.']],
     pose(t, p) {
       const c = (t % 3.2) / 3.2
-      p.objetos.calendario = { pos: v(0.08, 0.66, 0.84), rot: new THREE.Euler(-0.2, -0.15, -0.06) }
-      p.manoB = v(0.24, 0.54, 0.8); p.manoA = c > 0.5 ? v(-0.05, 0.72, 0.95) : REPOSO_A.clone()
-      p.cabX = 0.18; p.cabY = 0.22; p.mira.set(0.5, -0.3, 0)
-      if (c > 0.5) { p.cabX = 0.18 + Math.max(0, Math.sin((c - 0.5) * Math.PI * 6)) * 0.12; p.cejas = 1; p.cejaAng = 0.15 }
+      p.objetos.calendario = { pos: v(0.12, 0.36, 0.94), rot: new THREE.Euler(-0.25, -0.15, -0.06) }
+      p.manoB = v(0.42, 0.26, 0.88); p.manoA = c > 0.5 ? v(0.02, 0.36, 1.06) : REPOSO_A.clone()
+      p.cabX = 0.18; p.cabY = 0.18; p.mira.set(0.4, -0.5, 0)
+      if (c > 0.5) { p.cabX = 0.18 + Math.max(0, Math.sin((c - 0.5) * Math.PI * 6)) * 0.1; p.cejas = 1; p.cejaAng = 0.15 }
     } },
   escuchar: { titulo: 'Escucharte', detalle: 'Para la oreja', estado: 'Te escucho…', chat: [['el', 'Dime, te escucho.']],
     pose(t, p) {
-      p.ladea = -0.06; p.cabZ = 0.22; p.cabY = -0.25; p.cabX = -0.04; p.mira.set(-0.4, 0.1, 0)
-      p.manoA = v(-0.62, 1.38, 0.2); p.orejas = 1
-      p.ondas = true
-      p.entrecierra = 0.9 + Math.sin(t * 2) * 0.05
+      p.ladea = -0.05; p.cabZ = 0.2; p.cabY = -0.22; p.cabX = -0.03; p.mira.set(-0.4, 0.15, 0)
+      p.manoA = v(-0.82, 1.0, 0.42); p.orejas = 1
+      p.entrecierra = 0.92 + Math.sin(t * 2) * 0.05; p.boca = 0.6
     } },
-  foto: { titulo: 'Tomar foto', detalle: 'Saca su cámara', estado: 'Tomando la foto', chat: [['el', 'Sonríe, ticket… ¡listo!']],
+  foto: { titulo: 'Tomar foto', detalle: 'Saca su cámara', estado: 'Tomando la foto', chat: [['el', 'Quieto, ticket… ¡listo!']],
     pose(t, p) {
       const c = (t % 2.6) / 2.6
-      p.cabX = 0.06; p.cabY = -0.05; p.mira.set(0, -0.1, 0)
-      p.objetos.camara = { pos: v(0.02, 0.86, 0.88), rot: new THREE.Euler(0, 0, 0) }
-      p.manoA = v(-0.28, 0.78, 0.86); p.manoB = v(0.32, 0.8, 0.86)
+      p.cabX = 0.05; p.cabY = -0.05; p.mira.set(0, -0.1, 0)
+      p.objetos.camara = { pos: v(0.02, 0.5, 1.02), rot: new THREE.Euler(0.05, 0, 0) }
+      p.manoA = v(-0.36, 0.46, 0.98); p.manoB = v(0.4, 0.48, 0.98)
       p.flash = c > 0.55 && c < 0.7 ? 1 - (c - 0.55) / 0.15 : 0
       if (c > 0.55 && c < 0.62) p.entrecierra = 0.1
     } },
   pensar: { titulo: 'Pensar', detalle: 'Mano en la barbilla', estado: 'Pensando…', chat: [['yo', 'Pagué la luz pero no sé cuánto'], ['el', 'Mmm… déjame pensar.']],
     pose(t, p) {
-      p.cabX = -0.12; p.cabZ = 0.14 + Math.sin(t * 0.8) * 0.04; p.cabY = 0.1; p.mira.set(0.4, 0.7, 0)
-      p.manoB = v(0.18, 0.96, 0.64); p.manoA = v(-0.34, 0.5, 0.62)
+      p.cabX = 0.02; p.cabZ = 0.12 + Math.sin(t * 0.8) * 0.04; p.cabY = 0.1; p.mira.set(0.4, 0.8, 0)
+      p.manoB = v(0.26, 0.6, 0.78); p.manoA = v(-0.2, 0.18, 0.78); p.gira = -0.1
       p.cejas = 1; p.cejaAng = -0.18; p.burbujas = true
     } },
   error: { titulo: 'Algo salió mal', detalle: 'Se encoge de hombros', estado: 'Algo no salió', chat: [['el', 'Uy, no se pudo guardar. ¿Lo intento otra vez?']],
     pose(t, p) {
       const c = (t % 3) / 3
       const hombros = c < 0.5 ? suave(Math.min(1, c / 0.18)) : 1 - suave(Math.min(1, (c - 0.5) / 0.3))
-      p.y = hombros * 0.04; p.cabZ = 0.18 * hombros; p.cabX = -0.05
-      p.manoA = REPOSO_A.clone().lerp(v(-0.95, 0.62, 0.42), hombros); p.manoB = REPOSO_B.clone().lerp(v(0.95, 0.62, 0.42), hombros)
-      p.mira.set(0.2, 0.3, 0); p.cejas = hombros; p.cejaAng = 0.3; p.orejas = -0.6 * hombros
+      p.y = hombros * 0.04; p.cabZ = 0.16 * hombros; p.cabX = -0.04
+      p.manoA = REPOSO_A.clone().lerp(v(-1.08, 0.42, 0.5), hombros); p.manoB = REPOSO_B.clone().lerp(v(1.08, 0.42, 0.5), hombros)
+      p.mira.set(0.2, 0.35, 0); p.cejas = hombros; p.cejaAng = 0.3; p.orejas = -0.6 * hombros
     } },
-  festejo: { titulo: 'Festejar', detalle: 'Brinca con confeti', estado: '¡Lo lograron!', chat: [['el', '¡Juntaron todo para Cancún! 🎉'.replace(' 🎉', '')]],
+  festejo: { titulo: 'Festejar', detalle: 'Brinca con confeti', estado: '¡Lo lograron!', chat: [['el', '¡Juntaron todo para Cancún!']],
     pose(t, p) {
       const c = (t % 1.1) / 1.1
-      p.y = Math.sin(c * Math.PI) * 0.3; p.manoA = v(-0.62, 1.4 + Math.sin(t * 9) * 0.05, 0.3); p.manoB = v(0.62, 1.4 + Math.sin(t * 9 + 1) * 0.05, 0.3)
-      p.cabX = -0.15; p.cabZ = Math.sin(t * 5.7) * 0.12; p.entrecierra = 0.15; p.orejas = 0.8 * Math.sin(c * Math.PI); p.confeti = true
+      p.y = Math.sin(c * Math.PI) * 0.26; p.manoA = v(-0.82, 0.98 + Math.sin(t * 9) * 0.04, 0.36); p.manoB = v(0.82, 0.98 + Math.sin(t * 9 + 1) * 0.04, 0.36)
+      p.cabX = -0.06; p.cabZ = Math.sin(t * 5.7) * 0.1; p.feliz = 1; p.boca = 1; p.orejas = 0.7 * Math.sin(c * Math.PI); p.confeti = true
     } },
 }
 const ORDEN = ['anotar', 'cuentas', 'leer', 'sobres', 'metas', 'avisos', 'escuchar', 'foto', 'pensar', 'error', 'festejo', 'reposo']
@@ -488,7 +520,7 @@ let actual = 'reposo', anterior = 'reposo', tCambio = 0, tAccion = 0
 const MEZCLA = reducir ? 0.25 : 0.55
 function lerpPose(a, b, k) {
   const r = base()
-  for (const n of ['y', 'inclina', 'gira', 'ladea', 'cabX', 'cabY', 'cabZ', 'entrecierra', 'orejas', 'cejas', 'cejaAng']) r[n] = a[n] + (b[n] - a[n]) * k
+  for (const n of ['y', 'inclina', 'gira', 'ladea', 'cabX', 'cabY', 'cabZ', 'entrecierra', 'feliz', 'orejas', 'cejas', 'cejaAng', 'boca']) r[n] = a[n] + (b[n] - a[n]) * k
   r.manoA = a.manoA.clone().lerp(b.manoA, k); r.manoB = a.manoB.clone().lerp(b.manoB, k); r.mira = a.mira.clone().lerp(b.mira, k)
   return r
 }
@@ -501,9 +533,9 @@ function tamano() {
   renderer.setSize(ancho, alto, false)
   camera.aspect = ancho / alto
   const altoPibbi = grande ? alto * 0.72 : 92 // px que mide PIBBI (en la app mide 92)
-  const visible = 2.75 * alto / altoPibbi
+  const visible = 2.8 * alto / altoPibbi
   const d = visible / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
-  camera.position.set(0, 1.35, d); camera.lookAt(0, grande ? 1.25 : 1.12, 0)
+  camera.position.set(0, 1.45, d); camera.lookAt(0, grande ? 1.3 : 1.2, 0)
   camera.updateProjectionMatrix()
 }
 new ResizeObserver(tamano).observe(escenario)
@@ -516,6 +548,10 @@ function apunta(brazo, destino, k) {
   tmpS.copy(brazo.hombro.position); tmpD.copy(destino).sub(tmpS).normalize()
   const q = new THREE.Quaternion().setFromUnitVectors(ABAJO, tmpD)
   brazo.q.slerp(q, k); brazo.hombro.quaternion.copy(brazo.q)
+  // el brazo se estira un poquito para llegar, como en las caricaturas
+  const largo = Math.min(1.3, Math.max(0.9, destino.distanceTo(tmpS) / 0.5))
+  brazo.largo += (largo - brazo.largo) * k
+  brazo.hombro.scale.set(1, brazo.largo, 1)
 }
 function cuadro() {
   const dt = Math.min(0.05, reloj.getDelta()); const t = reloj.elapsedTime
@@ -526,26 +562,23 @@ function cuadro() {
   const p = k < 1 ? lerpPose(pa, pb, ks) : pb
   const mov = reducir ? 0 : 1
 
-  // respiración y vaivén siempre
   const resp = Math.sin(t * 2.1) * 0.012 * mov
   cadera.position.y = 0.55 + p.y * mov + resp
-  torso.scale.set(1 + resp * 0.6, 1 - resp * 0.4, 1 + resp * 0.6)
+  torso.scale.set(1 + resp * 0.5, 1 - resp * 0.35, 1 + resp * 0.5)
   torso.rotation.set(p.inclina, p.gira + Math.sin(t * 0.5) * 0.03 * mov, p.ladea + Math.sin(t * 0.8) * 0.015 * mov)
   cabeza.rotation.set(p.cabX, p.cabY, p.cabZ)
   ojos.position.set(p.mira.x * 0.035, p.mira.y * 0.03, 0)
-  // parpadeo natural
   if (!reducir) { proxParpadeo -= dt; if (proxParpadeo <= 0) { parpadeo = 0.16; proxParpadeo = 2.2 + Math.random() * 3 } }
   if (parpadeo > 0) parpadeo -= dt
   const cierre = parpadeo > 0 ? Math.sin((0.16 - parpadeo) / 0.16 * Math.PI) : 0
-  for (const o of parpados) o.scale.y = Math.max(0.08, p.entrecierra * (1 - cierre * 0.92))
-  for (const c of cejas) { c.material.opacity = p.cejas; c.rotation.z = Math.PI / 2 + Math.sign(c.position.x) * p.cejaAng; c.position.y = 0.76 + p.cejas * 0.02 }
-  // orejas con rebote (movimiento secundario)
-  for (const o of orejas) { const s = o.userData.s; o.rotation.set(0.42 - p.orejas * 0.3 + Math.sin(t * 3 + s) * 0.03 * mov, 0, -s * (0.55 + p.orejas * 0.25) + Math.sin(t * 1.7) * 0.02 * mov) }
-  cola.rotation.z = Math.sin(t * 4) * 0.25 * mov
-  // brazos que llegan a su objetivo
+  const contento = p.feliz > 0.5 || p.entrecierra < 0.3
+  parpados.forEach((o, i) => { o.visible = !contento; o.scale.y = Math.max(0.1, p.entrecierra * (1 - cierre * 0.9)); cerrados[i].visible = contento })
+  for (const c of cejas) { c.material.opacity = p.cejas; c.rotation.z = Math.PI / 2 + Math.sign(c.position.x) * p.cejaAng; c.position.y = 0.2 + p.cejas * 0.02 }
+  bocaG.scale.set(1 + p.boca * 0.25, 1 + p.boca * 0.35, 1)
+  for (const o of orejas) { const s = o.userData.s; o.rotation.set(0.85 - p.orejas * 0.35 + Math.sin(t * 3 + s) * 0.03 * mov, 0, -s * (1.0 + p.orejas * 0.2) + Math.sin(t * 1.7) * 0.02 * mov) }
+  cola.rotation.x = Math.sin(t * 4) * 0.25 * mov
   apunta(brazos[0], p.manoA, k < 1 ? 0.25 : 0.35); apunta(brazos[1], p.manoB, k < 1 ? 0.25 : 0.35)
 
-  // objetos: aparecen con un pequeño rebote y se van encogiendo
   for (const [n, g] of Object.entries(objetos)) {
     const o = pb.objetos[n], viejo = pa.objetos[n]
     const meta = (o && !o.esconde) ? 1 : 0
@@ -553,18 +586,18 @@ function cuadro() {
     const w = g.userData.w
     g.visible = w > 0.02
     const fuente = o || viejo
-    if (g.visible && fuente && n !== 'lentes') { g.position.copy(fuente.pos); g.rotation.copy(fuente.rot) }
+    if (n === 'lentes') { g.position.set(0, (1 - w) * 0.3, (1 - w) * 0.25); g.scale.setScalar(1); continue }
+    if (g.visible && fuente) { g.position.copy(fuente.pos); g.rotation.copy(fuente.rot) }
     const rebote = w < 1 ? w + Math.sin(w * Math.PI) * 0.18 : 1
-    g.scale.setScalar(Math.max(0.001, rebote))
-    if (n === 'lentes') { g.position.set(0, (1 - w) * 0.25, (1 - w) * 0.3) ; g.scale.setScalar(1) }
+    g.scale.setScalar(Math.max(0.001, rebote) * 1.35)
   }
   if (pb.tinta !== undefined && objetos.libreta.visible) dibujaTinta(pb.tinta)
   if (pb.pantalla !== undefined && objetos.ipad.visible) dibujaPantalla(pb.pantalla)
   flash.material.opacity = (pb.flash || 0) * 0.9 * (actual === 'foto' ? 1 : 0)
 
-  ondas.forEach((o, i) => { const f = ((t * 0.9 + i / 3) % 1); o.position.set(-0.95 - f * 0.3, 0.62, 0.12); o.scale.setScalar(0.6 + f * 0.9); o.material.opacity = actual === 'escuchar' && !reducir ? (1 - f) * 0.7 * ks : 0 })
-  burbujas.forEach((b, i) => { const f = ((t * 0.5 + i * 0.22) % 1); b.position.set(0.55 + i * 0.13, 1.12 + i * 0.16 + f * 0.05, 0.25); b.material.opacity = actual === 'pensar' ? Math.min(1, ks * (0.5 + 0.5 * Math.sin(t * 2 + i))) : 0 })
-  confeti.forEach((c) => { const u = c.userData; const f = ((t * 0.45 * u.v + u.s) % 1); c.position.set(u.x + Math.sin(t * 2 + u.a) * 0.1, 3.2 - f * 3.2, u.z); c.rotation.set(t * 3 * u.v, t * 2 + u.a, u.a); c.material.opacity = actual === 'festejo' && !reducir ? Math.min(1, ks) * (f < 0.85 ? 1 : (1 - f) / 0.15) : 0 })
+  ondas.forEach((o, i) => { const f = ((t * 0.9 + i / 3) % 1); o.position.set(-1.12 - f * 0.3, 0.25, 0.2); o.scale.setScalar(0.6 + f * 0.9); o.material.opacity = actual === 'escuchar' && !reducir ? (1 - f) * 0.7 * ks : 0 })
+  burbujas.forEach((b, i) => { const f = ((t * 0.5 + i * 0.22) % 1); b.position.set(0.98 + i * 0.16, 0.55 + i * 0.22 + f * 0.05, 0.3); b.material.opacity = actual === 'pensar' ? Math.min(1, ks * (0.5 + 0.5 * Math.sin(t * 2 + i))) : 0 })
+  confeti.forEach((c) => { const u = c.userData; const f = ((t * 0.45 * u.v + u.s) % 1); c.position.set(u.x + Math.sin(t * 2 + u.a) * 0.1, 3.3 - f * 3.3, u.z); c.rotation.set(t * 3 * u.v, t * 2 + u.a, u.a); c.material.opacity = actual === 'festejo' && !reducir ? Math.min(1, ks) * (f < 0.85 ? 1 : (1 - f) / 0.15) : 0 })
 
   sombra.scale.setScalar(1 - Math.min(0.35, (cadera.position.y - 0.55) * 1.1))
   renderer.render(scene, camera)
@@ -597,6 +630,7 @@ tReal.addEventListener('click', () => modo(false)); tGrande.addEventListener('cl
 const desdeHash = () => { const h = location.hash.slice(1); if (ACCIONES[h]) cambia(h) }
 addEventListener('hashchange', desdeHash); desdeHash()
 if (/grande/.test(location.search)) modo(true)
+globalThis.__pibbi = { cambia, cuadro, scene, camera, modo, ACCIONES, ORDEN }
 }
 </script>
 </body>
