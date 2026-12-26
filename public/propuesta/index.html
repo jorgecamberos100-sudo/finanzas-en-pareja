@@ -30,9 +30,11 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
 .sec h2{font-size:18px;font-weight:700}
 .sec a{font-size:14px;font-weight:600;color:var(--denim);text-decoration:none}
 /* PIBBI */
-.pibbi-hero{display:flex;align-items:flex-end;gap:12px;margin:12px 0 4px}
-.pibbi-hero img{width:118px;height:auto;filter:drop-shadow(0 14px 18px rgba(240,112,95,.28))}
-.globo{background:var(--tarjeta);border-radius:22px 22px 22px 6px;padding:14px 16px;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,23,.07);margin-bottom:26px}
+.pibbi-hero{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.pibbi-hero img{width:150px;flex:none;animation:flota 4.8s cubic-bezier(.45,0,.55,1) infinite;height:auto;filter:drop-shadow(0 14px 18px rgba(240,112,95,.28))}
+.globo{background:var(--tarjeta);border-radius:22px 22px 22px 6px;padding:14px 16px;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,23,.07)}
+@keyframes flota{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1.5deg)}}
+vercel-live-feedback{display:none!important}
 .globo b{font-weight:700}
 .queda{margin-top:6px;padding:22px}
 .queda .grande{font-size:46px;font-weight:800;line-height:1;margin:8px 0 6px}
@@ -104,7 +106,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
 .entrada span{flex:1;color:#A59B91;font-size:15px}
 .r{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .r svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.muestra{position:fixed;top:8px;right:10px;font-size:11px;color:var(--suave);background:var(--marfil2);padding:3px 8px;border-radius:99px}
+.muestra{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--suave);background:var(--marfil2);padding:3px 8px;border-radius:99px}
 </style>
 </head>
 <body>
