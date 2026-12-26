@@ -34,8 +34,8 @@ export default defineConfig({
         name: 'Finanzas en Pareja',
         short_name: 'Finanzas',
         description: 'Control de finanzas en pareja: gastos, presupuesto por sobres, metas y deuda mutua. Gratis para los dos.',
-        theme_color: '#0A0A0C',
-        background_color: '#0A0A0C',
+        theme_color: '#FFFFFF',
+        background_color: '#FFFFFF',
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'portrait',
@@ -51,7 +51,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest}'],
+      },
+      // PIBBI y los iconos 3D también quedan guardados para usar la app sin red.
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest}'],
       },
     }),
   ],

@@ -18,12 +18,10 @@ import {
   subscribePush,
   unsubscribePush,
 } from '../lib/reminders'
-import Mascota from '../components/Mascota'
-import PibbiHeader from '../components/PibbiHeader'
-import { PAGE_PIBBI_POSES } from '../lib/pibbi-poses'
 import PibbiReaction, { type ReactionContext } from '../components/PibbiReaction'
-import { usePibbi } from '../lib/pibbi'
-import { Icono, IconoAlerta, IconoCheck } from '../components/ui'
+import PibbiVivo from '../components/muse/PibbiVivo'
+import { Icono3D, icono3DCategoria } from '../components/muse/Icono3D'
+import { Confirmar, IconoAlerta, IconoCheck } from '../components/ui'
 
 interface Props { data: AppData; onRefresh: () => void }
 
@@ -38,7 +36,9 @@ function nextRecurringDate(dueDay: number, today: string): string {
 }
 
 export default function Reminders({ data, onRefresh }: Props) {
-  const { name: mascotName } = usePibbi()
+  const [abierto, setAbierto] = useState<string | null>(null)
+  const [verForm, setVerForm] = useState(false)
+  const [porBorrar, setPorBorrar] = useState<Reminder | null>(null)
   const currency = data.household?.currency ?? 'MXN'
   const reminders = data.reminders ?? []
   const [title, setTitle] = useState('')
@@ -85,6 +85,8 @@ export default function Reminders({ data, onRefresh }: Props) {
   }
 
   function startEdit(r: Reminder) {
+    setVerForm(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
     setTitle(r.title)
     setAmount(r.amount != null ? String(r.amount) : '')
     setDueDate(r.due_date)
@@ -124,9 +126,10 @@ export default function Reminders({ data, onRefresh }: Props) {
       : await supabase.from('reminders').insert(payload)
     setBusy(false)
     if (err) { setError(`No se pudo guardar el recordatorio: ${err.message}`); return }
-    setMessage(editingId ? 'Recordatorio actualizado' : 'Recordatorio creado. Te avisaré ese día.')
+    setMessage(editingId ? 'Aviso cambiado' : 'Listo, les aviso ese día.')
     if (!editingId) setReaction('apuntando')
     resetForm()
+    setVerForm(false)
     onRefresh()
   }
 
@@ -161,7 +164,7 @@ export default function Reminders({ data, onRefresh }: Props) {
 
   async function deleteReminder(r: Reminder) {
     if (busy) return
-    if (!confirm(`¿Eliminar el recordatorio “${r.title}”?`)) return
+    setPorBorrar(null)
     setBusy(true)
     setError(null)
     setMessage(null)
@@ -225,261 +228,167 @@ export default function Reminders({ data, onRefresh }: Props) {
   function card(r: Reminder) {
     const d = daysUntil(r.due_date)
     const status = reminderStatus(r)
-    const badge =
-      status === 'overdue' ? `Vencido hace ${-d} día${-d === 1 ? '' : 's'}` :
-      status === 'today' ? 'Vence hoy' :
-      status === 'tomorrow' ? 'Vence mañana' :
-      `En ${d} días`
+    const cuando =
+      status === 'overdue' ? `Se pasó hace ${-d} día${-d === 1 ? '' : 's'}` :
+      status === 'today' ? 'Hoy' :
+      status === 'tomorrow' ? 'Mañana' :
+      `${formatDateEs(r.due_date)} · en ${d} días`
+    const cat = data.categories.find((c) => c.id === r.category_id)
+    const icono = icono3DCategoria(cat?.name ?? r.title, cat?.group)
+    const abiertoEste = abierto === r.id
     return (
-      <div key={r.id} className="tarjeta mb-2 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="flex items-center gap-2 font-bold">
-              <Icono nombre="avisos" className="h-4 w-4 text-doradotexto" />
-              {r.title}
+      <div key={r.id} className="renglon flex-col items-stretch gap-0 p-0">
+        <button onClick={() => setAbierto((v) => (v === r.id ? null : r.id))} aria-expanded={abiertoEste} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+          <Icono3D nombre={icono === 'receipt' ? 'bell' : icono} className="h-9 w-9" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-crema">{r.title}</p>
+            <p className={`text-[13px] ${status === 'overdue' ? 'text-rojosuave' : 'text-humo'}`}>
+              {cuando}{r.due_time ? ` · ${r.due_time} h` : ''}{r.recurrence !== 'once' ? ` · ${RECURRENCE_LABELS[r.recurrence].toLowerCase()}` : ''}
             </p>
-            <p className="text-sm text-humo">
-              {formatDateEs(r.due_date)}{r.due_time ? ` · ${r.due_time} h` : ''} · {badge}
-            </p>
-            {r.amount != null && <p className="text-sm font-semibold">{formatMoney(r.amount, currency)}</p>}
-            {r.note && <p className="text-sm text-humo">{r.note}</p>}
           </div>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${status === 'overdue' ? 'bg-rojosuave/15 text-rojosuave' : status === 'today' ? 'bg-dorado/15 text-doradotexto' : 'bg-elevado text-humo'}`}>
-            {badge}
-          </span>
-        </div>
-        {!r.is_done && (
-          <div className="mt-2 flex gap-2">
-            <button
-              onClick={() => void markDone(r)}
-              className="btn-primario-chico flex-1"
-            >
-              Ya lo pagué
-            </button>
-            <button
-              onClick={() => startEdit(r)}
-              className="btn-secundario-chico"
-            >
-              Editar
-            </button>
-            <button
-              onClick={() => void deleteReminder(r)}
-              aria-label={`Eliminar ${r.title}`}
-              title={`Eliminar ${r.title}`}
-              className="btn-icono"
-            >
-              <Icono nombre="basura" className="h-4 w-4" />
-            </button>
+          {r.amount != null && <p className="nums shrink-0 text-[15px] font-semibold text-crema">{formatMoney(r.amount, currency)}</p>}
+        </button>
+        {abiertoEste && !r.is_done && (
+          <div className="px-4 pb-3">
+            {r.note && <p className="mb-2 text-[13px] text-humo">{r.note}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => startEdit(r)} className="btn-secundario h-10 text-[14px]">Cambiar</button>
+              <button onClick={() => void markDone(r)} disabled={busy} className="btn-primario h-10 text-[14px]">Ya lo pagué</button>
+            </div>
+            <button onClick={() => setPorBorrar(r)} className="mt-2 text-[13px] font-medium text-humo hover:text-rojosuave">Borrar aviso</button>
           </div>
         )}
       </div>
     )
   }
 
+  const estadoAvisos = perm === 'granted' ? (pushOn || !pushSupported() ? 'Te aviso aunque la app esté cerrada' : 'Te aviso con la app abierta') : perm === 'denied' ? 'Están bloqueados en el navegador' : perm === 'unsupported' ? 'Este navegador no los permite' : 'Todavía no están activados'
+
   return (
-    <main className="space-y-4 p-4">
-      <PibbiHeader
-        pose={PAGE_PIBBI_POSES.recordatorios}
-        title="Recordatorios"
-        subtitle="Pagos que vienen, para los dos. También puedes decirle al Chat “recuérdame pagar la renta el 1ro”."
-      />
-      <section>
-        <h2 className="mb-2 font-bold">Próximos y vencidos</h2>
-        {urgent.length === 0 && upcoming.length === 0 && <p className="text-sm text-humo">Sin recordatorios pendientes. Crea el primero aquí abajo o pídeselo al Chat.</p>}
-        {urgent.map(card)}
-        {upcoming.map(card)}
-      </section>
+    <main className="px-4">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titulo-pantalla">Avisos de pago</h1>
+        {!verForm && <button onClick={() => { resetForm(); setVerForm(true) }} className="btn-primario-chico">Agregar</button>}
+      </div>
+      <p className="mt-1 px-1 text-[15px] text-humo">Lo que toca pagar, para los dos. También puedes decirle a PIBBI “recuérdame pagar la renta el 1ro”.</p>
 
-      <section className="tarjeta p-4">
-        <h2 className="flex items-center gap-2 font-bold">
-          <Icono nombre="avisos" className="h-5 w-5 text-doradotexto" />
-          Notificaciones en este celular
-        </h2>
-        <p className="mb-2 text-sm text-humo">
-          Con la app abierta o instalada te aviso a la hora del recordatorio.
-        </p>
-        <p className="mb-2 text-sm">
-          Notificaciones: <strong>{perm === 'granted' ? 'activadas' : perm === 'denied' ? 'bloqueadas en el navegador' : perm === 'unsupported' ? 'no soportadas aquí' : 'sin activar'}</strong>
-          {pushSupported() && <> · Con la app cerrada: <strong>{pushOn ? 'sí' : 'no'}</strong></>}
-        </p>
-        {notificationsSupported() && perm !== 'granted' && (
-          <button
-            onClick={() => void enableNotifications()}
-            disabled={pushBusy}
-            className="btn-primario w-full"
-          >
-            Activar notificaciones en este celular
-          </button>
-        )}
-        {perm === 'granted' && pushSupported() && !pushOn && (
-          <button
-            onClick={() => void enableNotifications()}
-            disabled={pushBusy}
-            className="btn-primario w-full"
-          >
-            {pushBusy ? 'Activando…' : 'Activar también cuando la app esté cerrada (push)'}
-          </button>
-        )}
-        {pushOn && (
-          <button
-            onClick={() => void disablePush()}
-            disabled={pushBusy}
-            className="btn-secundario w-full"
-          >
-            Desactivar push en este celular
-          </button>
-        )}
-      </section>
+      {error && (
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave"><IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>
+      )}
+      {message && (
+        <div role="status" className="mt-3 flex items-start gap-2 rounded-[16px] bg-verde/10 p-3 text-sm text-verde"><IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />{message}</div>
+      )}
+      {reaction && <PibbiReaction contexto={reaction} />}
 
-      <section className="tarjeta p-4">
-        <h2 className="mb-2 font-bold">{editingId ? 'Editar recordatorio' : 'Nuevo recordatorio'}</h2>
-        <input
-          value={title}
-          onChange={(e) => { setTitle(e.target.value); setError(null) }}
-          placeholder="Título (ej. Renta, Luz, Netflix)"
-          aria-label="Título del recordatorio"
-          className="campo-chico mb-2"
-        />
-        <div className="mb-2 grid grid-cols-2 gap-2">
-          <input
-            value={amount}
-            onChange={(e) => { setAmount(e.target.value); setError(null) }}
-            inputMode="decimal"
-            placeholder="Monto (opcional)"
-            aria-label="Monto del recordatorio"
-            className="campo-chico"
-          />
-          <select
-            value={categoryId}
-            onChange={(e) => { setCategoryId(e.target.value); setError(null) }}
-            aria-label="Categoría del recordatorio"
-            className="campo-chico"
-          >
-            <option value="">Sin categoría</option>
-            {data.categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="mb-2 grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="reminder-due-date" className="mb-1 block text-xs text-humo">Fecha de vencimiento</label>
-            <input
-              id="reminder-due-date"
-              type="date"
-              value={dueDate}
-              onChange={(e) => { setDueDate(e.target.value); setError(null) }}
-              className="campo-chico"
-            />
+      {verForm && (
+        <section className="tarjeta mt-4 p-4">
+          <p className="text-[15px] font-semibold text-crema">{editingId ? 'Cambiar aviso' : 'Nuevo aviso'}</p>
+          <input value={title} onChange={(e) => { setTitle(e.target.value); setError(null) }} placeholder="¿Qué hay que pagar? Ej. Renta" aria-label="Qué hay que pagar" className="campo mt-3" />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <input value={amount} onChange={(e) => { setAmount(e.target.value); setError(null) }} inputMode="decimal" placeholder="¿Cuánto? (opcional)" aria-label="Monto" className="campo min-w-0" />
+            <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setError(null) }} aria-label="Categoría" className="campo min-w-0">
+              <option value="">Sin categoría</option>
+              {data.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
           </div>
-          <div>
-            <label htmlFor="reminder-due-time" className="mb-1 block text-xs text-humo">Hora del aviso</label>
-            <input
-              id="reminder-due-time"
-              type="time"
-              value={dueTime}
-              onChange={(e) => { setDueTime(e.target.value); setError(null) }}
-              className="campo-chico"
-            />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <label className="block min-w-0"><span className="mb-1 block px-1 text-[12px] text-humo">¿Qué día?</span>
+              <input id="reminder-due-date" type="date" value={dueDate} onChange={(e) => { setDueDate(e.target.value); setError(null) }} className="campo" /></label>
+            <label className="block min-w-0"><span className="mb-1 block px-1 text-[12px] text-humo">¿A qué hora aviso?</span>
+              <input id="reminder-due-time" type="time" value={dueTime} onChange={(e) => { setDueTime(e.target.value); setError(null) }} className="campo" /></label>
           </div>
+          <label className="mt-2 block"><span className="mb-1 block px-1 text-[12px] text-humo">¿Se repite?</span>
+            <select id="reminder-recurrence" value={recurrence} onChange={(e) => { setRecurrence(e.target.value as ReminderRecurrence) }} className="campo">
+              {(Object.keys(RECURRENCE_LABELS) as ReminderRecurrence[]).map((k) => <option key={k} value={k}>{RECURRENCE_LABELS[k]}</option>)}
+            </select></label>
+          <input value={note} onChange={(e) => { setNote(e.target.value); setError(null) }} placeholder="Nota (opcional)" aria-label="Nota" className="campo mt-2" />
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={() => { resetForm(); setVerForm(false) }} className="btn-secundario h-11 text-[14px]">Cancelar</button>
+            <button onClick={() => void saveReminder()} disabled={busy} className="btn-primario h-11 text-[14px]">{busy ? 'Guardando…' : editingId ? 'Guardar' : 'Crear aviso'}</button>
+          </div>
+        </section>
+      )}
+
+      {urgent.length > 0 && (<><p className="etiqueta-grupo">Ya toca</p><div className="grupo">{urgent.map(card)}</div></>)}
+      {upcoming.length > 0 && (<><p className="etiqueta-grupo">Lo que viene</p><div className="grupo">{upcoming.map(card)}</div></>)}
+      {urgent.length === 0 && upcoming.length === 0 && !verForm && (
+        <div className="mt-8 flex flex-col items-center text-center">
+          <PibbiVivo className="h-24" />
+          <p className="mt-3 text-[17px] font-semibold text-crema">Nada por pagar</p>
+          <p className="mt-1 max-w-[30ch] text-[14px] text-humo">Agrega la renta, la luz o el internet y PIBBI les avisa a los dos.</p>
         </div>
-        <label htmlFor="reminder-recurrence" className="mb-1 block text-xs text-humo">Se repite</label>
-        <select
-          id="reminder-recurrence"
-          value={recurrence}
-          onChange={(e) => { setRecurrence(e.target.value as ReminderRecurrence) }}
-          className="campo-chico mb-2"
-        >
-          {(Object.keys(RECURRENCE_LABELS) as ReminderRecurrence[]).map((k) => (
-            <option key={k} value={k}>{RECURRENCE_LABELS[k]}</option>
-          ))}
-        </select>
-        <input
-          value={note}
-          onChange={(e) => { setNote(e.target.value); setError(null) }}
-          placeholder="Nota (opcional)"
-          aria-label="Nota adicional"
-          className="campo-chico mb-2"
-        />
-        <div className="flex gap-2">
-          <button
-            onClick={() => void saveReminder()}
-            disabled={busy}
-            className="btn-primario flex-1"
-          >
-            {busy ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear recordatorio'}
-          </button>
-          {editingId && (
-            <button
-              onClick={resetForm}
-              className="btn-secundario-chico"
-            >
-              Cancelar
-            </button>
+      )}
+
+      <p className="etiqueta-grupo">Avisos en este celular</p>
+      <div className="grupo">
+        <div className="renglon">
+          <Icono3D nombre="bell" className="h-9 w-9" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold text-crema">Notificaciones</p>
+            <p className="text-[13px] text-humo">{estadoAvisos}</p>
+          </div>
+          {notificationsSupported() && perm !== 'granted' && perm !== 'denied' && (
+            <button onClick={() => void enableNotifications()} disabled={pushBusy} className="btn-primario-chico">Activar</button>
+          )}
+          {perm === 'granted' && pushSupported() && !pushOn && (
+            <button onClick={() => void enableNotifications()} disabled={pushBusy} className="btn-primario-chico">{pushBusy ? 'Activando…' : 'También cerrada'}</button>
+          )}
+          {pushOn && (
+            <button onClick={() => void disablePush()} disabled={pushBusy} className="text-[14px] font-semibold text-humo">Apagar</button>
           )}
         </div>
-        {error && (
-          <div role="alert" className="mt-2 flex items-start gap-2 text-sm text-rojosuave">
-            <IconoAlerta className="mt-0.5 h-4 w-4 shrink-0" />
-            {error}
-          </div>
-        )}
-        {message && (
-          <div role="status" className="mt-2 flex items-start gap-2 text-sm text-verde">
-            <IconoCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            {message}
-          </div>
-        )}
-        {reaction && <div className="mt-2"><PibbiReaction contexto={reaction} /></div>}
-      </section>
+      </div>
 
       {data.recurring.length > 0 && (
-        <section>
-          <h2 className="mb-2 font-bold">Desde tus gastos fijos</h2>
-          <p className="mb-2 text-sm text-humo">Tus recurrentes (renta, luz, suscripciones) también pueden tener su aviso mensual:</p>
-          {data.recurring.map((rec) => {
-            const has = reminders.some((r) => r.recurring_id === rec.id && !r.is_done)
-            return (
-              <div key={rec.id} className="tarjeta mb-2 flex items-center justify-between gap-3 p-3">
-                <span>Día {rec.due_day} · {rec.title} · <strong>{formatMoney(rec.amount, currency)}</strong></span>
-                {has ? (
-                  <span className="flex items-center gap-1 text-xs font-semibold text-verde">
-                    <Icono nombre="avisos" className="h-4 w-4" />
-                    Ya tiene aviso
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => void createFromRecurring(rec.id)}
-                    className="btn-primario-chico"
-                  >
-                    Aviso mensual
-                  </button>
-                )}
-              </div>
-            )
-          })}
-        </section>
+        <>
+          <p className="etiqueta-grupo">Sus pagos fijos</p>
+          <div className="grupo">
+            {data.recurring.map((rec) => {
+              const has = reminders.some((r) => r.recurring_id === rec.id && !r.is_done)
+              return (
+                <div key={rec.id} className="renglon">
+                  <Icono3D nombre="spiral-calendar" className="h-9 w-9" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-semibold text-crema">{rec.title}</p>
+                    <p className="text-[13px] text-humo">Día {rec.due_day} · {formatMoney(rec.amount, currency)}</p>
+                  </div>
+                  {has
+                    ? <span className="text-[13px] font-semibold text-verde">Ya tiene aviso</span>
+                    : <button onClick={() => void createFromRecurring(rec.id)} className="text-[14px] font-semibold text-doradotexto">Avisar cada mes</button>}
+                </div>
+              )
+            })}
+          </div>
+        </>
       )}
 
       {done.length > 0 && (
-        <section>
-          <div className="mb-2 flex items-center gap-3">
-            <Mascota pose="celebrando" dancing alt={`${mascotName} celebrando un pago hecho`} className="h-[120px] w-[120px] shrink-0" />
-            <h2 className="font-bold">Ya pagados</h2>
+        <>
+          <p className="etiqueta-grupo">Ya pagados</p>
+          <div className="grupo">
+            {done.map((r) => (
+              <div key={r.id} className="renglon">
+                <Icono3D nombre="party-popper" className="h-9 w-9" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold text-crema">{r.title}</p>
+                  <p className="text-[13px] text-humo">{formatDateEs(r.due_date)}{r.amount !== null ? ` · ${formatMoney(r.amount, currency)}` : ''}</p>
+                </div>
+                <button onClick={() => void reactivate(r)} className="text-[14px] font-semibold text-doradotexto">Volver a activar</button>
+              </div>
+            ))}
           </div>
-          {done.map((r) => (
-            <div key={r.id} className="tarjeta mb-2 flex items-center justify-between gap-2 p-3">
-              <span>{r.title} · {formatDateEs(r.due_date)}{r.amount !== null ? ` · ${formatMoney(r.amount, currency)}` : ''}</span>
-              <button
-                onClick={() => void reactivate(r)}
-                className="btn-secundario-chico"
-              >
-                Reactivar
-              </button>
-            </div>
-          ))}
-        </section>
+        </>
       )}
+
+      <Confirmar
+        abierto={porBorrar !== null}
+        titulo="¿Borrar este aviso?"
+        mensaje={porBorrar ? `“${porBorrar.title}” deja de avisarles a los dos.` : ''}
+        textoConfirmar="Borrar"
+        peligro
+        onConfirmar={() => porBorrar && void deleteReminder(porBorrar)}
+        onCancelar={() => setPorBorrar(null)}
+      />
     </main>
   )
 }

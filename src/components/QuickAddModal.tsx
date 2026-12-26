@@ -98,7 +98,7 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
   const segmentos: Array<{ t: TxType; etiqueta: string; icono: React.ReactNode }> = [
     { t: 'gasto', etiqueta: 'Gasto', icono: <IconoGasto className="h-4 w-4" /> },
     { t: 'ingreso', etiqueta: 'Ingreso', icono: <IconoIngreso className="h-4 w-4" /> },
-    { t: 'transferencia', etiqueta: 'Transferencia', icono: <IconoTransferencia className="h-4 w-4" /> },
+    { t: 'transferencia', etiqueta: 'Entre cuentas', icono: <IconoTransferencia className="h-4 w-4" /> },
   ]
 
   return (
@@ -106,7 +106,7 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-add-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 animate-aparecer sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 animate-aparecer sm:items-center"
       onClick={onClose}
     >
       <div
@@ -115,24 +115,24 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-borde sm:hidden" aria-hidden="true" />
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="quick-add-title" className="font-display text-lg font-bold">Nuevo movimiento</h2>
-          <button onClick={onClose} aria-label="Cerrar modal" className="btn-icono">
+          <h2 id="quick-add-title" className="text-[17px] font-semibold">Anotar a mano</h2>
+          <button onClick={onClose} aria-label="Cerrar" className="btn-icono bg-elevado">
             <IconoX className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mb-4 grid grid-cols-3 gap-2">
-          {segmentos.map(({ t, etiqueta, icono }) => (
+        <div className="segmentado mb-5">
+          {segmentos.map(({ t, etiqueta }) => (
             <button key={t} type="button" onClick={() => { setType(t); setError(null); setErrores({}) }}
-              className={`chip ${type === t ? 'chip-activo' : ''}`}>
-              {icono}{etiqueta}
+              className={type === t ? 'segmento-activo' : 'segmento'}>
+              {etiqueta}
             </button>
           ))}
         </div>
 
-        <label className="mb-1.5 block text-sm font-semibold text-crema" htmlFor="qa-monto">Monto ({currency})</label>
-        <div className="relative mb-4">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[28px] font-extrabold text-humo">$</span>
+        <label className="sr-only" htmlFor="qa-monto">Monto ({currency})</label>
+        <div className="relative mb-5 flex items-center justify-center">
+          <span className="pointer-events-none text-[40px] font-bold text-humo">$</span>
           <input
             id="qa-monto"
             autoFocus
@@ -141,7 +141,7 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
             onChange={(e) => { setAmountRaw(e.target.value); setErrores((x) => ({ ...x, monto: undefined })); setError(null) }}
             placeholder="0.00"
             aria-invalid={Boolean(errores.monto)}
-            className={`campo nums w-full py-3.5 pl-9 pr-3.5 text-[28px] font-extrabold tracking-tight text-crema placeholder:text-humo/50 transition-colors focus:border-foco ${errores.monto ? 'border-rojosuave ring-1 ring-rojosuave/40' : ''}`}
+            className={`nums w-[70%] border-0 bg-transparent px-1 py-1 text-center text-[44px] font-bold tracking-tight text-crema outline-none placeholder:text-humo/40 focus-visible:ring-0 ${errores.monto ? 'text-rojosuave' : ''}`}
           />
         </div>
         {errores.monto && <p role="alert" className="-mt-3 mb-3 text-xs font-medium text-rojosuave">{errores.monto}</p>}
@@ -182,12 +182,12 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
 
         {type === 'gasto' && data.partner && (
           <div className="mb-3">
-            <label className="mb-1.5 block text-sm font-semibold text-crema">¿Cómo se divide?</label>
-            <div className="grid grid-cols-3 gap-2">
+            <label className="mb-1.5 block text-sm font-semibold text-crema">¿Cómo se reparte?</label>
+            <div className="segmentado">
               {(['50/50', 'personalizado', 'absorbe_todo'] as SplitMode[]).map((m) => (
                 <button key={m} type="button" onClick={() => setSplitMode(m)}
-                  className={`chip ${splitMode === m ? 'chip-activo' : ''}`}>
-                  {m === '50/50' ? '50 / 50' : m === 'personalizado' ? 'Personalizado' : 'Lo absorbe todo'}
+                  className={splitMode === m ? 'segmento-activo' : 'segmento'}>
+                  {m === '50/50' ? 'Mitad y mitad' : m === 'personalizado' ? 'Otro' : 'Solo quien pagó'}
                 </button>
               ))}
             </div>
@@ -211,18 +211,18 @@ export default function QuickAddModal({ data, onClose, onSave }: Props) {
           <Campo etiqueta="Comercio" value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Ej. OXXO, Walmart…" />
           <Campo etiqueta="Nota (opcional)" value={note} onChange={(e) => setNote(e.target.value)} placeholder="¿Para qué fue?" />
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-crema" htmlFor="qa-visibilidad">Visibilidad</label>
+            <label className="mb-1.5 block text-sm font-semibold text-crema" htmlFor="qa-visibilidad">¿Quién lo ve?</label>
             <select id="qa-visibilidad" value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}
               className="campo w-full">
-              <option value="compartida">Compartida (todo visible)</option>
-              <option value="solo_saldo">Solo saldo (sin detalle)</option>
-              <option value="privada">Privada (solo yo la veo)</option>
+              <option value="compartida">Los dos, con detalle</option>
+              <option value="solo_saldo">Los dos, solo el monto</option>
+              <option value="privada">Solo yo</option>
             </select>
           </div>
         </div>
 
         {error && <div className="mt-3"><Alerta>{error}</Alerta></div>}
-        <Boton onClick={handleSave} cargando={saving} className="mt-4 w-full">Guardar movimiento</Boton>
+        <Boton onClick={handleSave} cargando={saving} className="mt-5 h-12 w-full">Guardar</Boton>
         {type === 'transferencia' && <p className="mt-2 text-center text-xs text-humo">Las transferencias entre cuentas propias no cuentan como gasto en los reportes.</p>}
       </div>
     </div>

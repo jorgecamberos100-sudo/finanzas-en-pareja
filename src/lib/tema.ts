@@ -30,7 +30,7 @@ export const TEMA_KEY = 'finanzas-tema'
 /** Color del <meta name="theme-color"> (chrome del navegador/PWA) por tema. */
 export const META_THEME_COLOR: Record<Tema, string> = {
   noche: '#0A0A0C',
-  dia: '#F7F7F8',
+  dia: '#FFFFFF',
 }
 
 /** Valor guardado -> tema. 'esmeralda' (tema viejo) migra a día;
@@ -47,12 +47,15 @@ export function siguienteTema(tema: Tema): Tema {
 /**
  * Preferencia (dic 2026, estándar base): 'auto' sigue el modo claro u
  * oscuro del celular; 'noche' y 'dia' son la elección manual en Ajustes.
- * Sin nada guardado es 'auto'. Un valor viejo guardado se respeta.
+ * Sin nada guardado es 'dia' (estilo claro aprobado, dic 2026). Un valor viejo guardado se respeta.
  */
 export type PreferenciaTema = Tema | 'auto'
 
 export function preferenciaDesdeStorage(valor: string | null): PreferenciaTema {
-  if (valor === null || valor === '' || valor === 'auto') return 'auto'
+  // Sin nada guardado: día (el estilo claro tipo Muse que se aprobó,
+  // dic 2026). 'auto' sigue al celular solo si la persona lo elige.
+  if (valor === null || valor === '') return 'dia'
+  if (valor === 'auto') return 'auto'
   return temaDesdeStorage(valor)
 }
 
@@ -60,7 +63,7 @@ export function leerPreferenciaTema(): PreferenciaTema {
   try {
     return preferenciaDesdeStorage(window.localStorage.getItem(TEMA_KEY))
   } catch {
-    return 'auto'
+    return 'dia'
   }
 }
 

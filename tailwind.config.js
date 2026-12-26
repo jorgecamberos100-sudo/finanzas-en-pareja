@@ -32,6 +32,10 @@ export default {
         // Dorado al 10%: avisos y selección.
         doradotenue: 'rgb(var(--dorado-rgb) / 0.1)',
         rojosuave: 'rgb(var(--rojosuave-rgb) / <alpha-value>)',
+        // Burbuja de lo que escribe la persona (azul cielo) y fondo gris de
+        // las pantallas de lista (estándar Muse).
+        burbuja: 'rgb(var(--burbuja-rgb) / <alpha-value>)',
+        superficie: 'rgb(var(--superficie-rgb) / <alpha-value>)',
         // Tinta oscura: texto sobre botones menta y botón oscuro
         // ("Unirme"). En ambos temas es el verde casi negro #0C2B1C.
         tinta: 'rgb(var(--tinta-rgb) / <alpha-value>)',
@@ -54,6 +58,7 @@ export default {
         tarjeta: 'var(--sombra-tarjeta)',
         elevado: 'var(--sombra-elevada)',
         fab: 'var(--sombra-fab)',
+        flotante: 'var(--sombra-flotante)',
       },
       keyframes: {
         'hoja-subir': {

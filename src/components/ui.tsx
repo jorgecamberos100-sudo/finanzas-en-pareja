@@ -7,7 +7,7 @@
  * Todo usa los tokens del tema (noche/día): funciona igual en ambos.
  */
 import { useEffect, useState, type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes, type ReactNode } from 'react'
-import Mascota from './Mascota'
+import { Icono3DCategoria } from './muse/Icono3D'
 
 // ---------- Iconos SVG ----------
 function Svg({ className = 'h-5 w-5', children }: { className?: string; children: ReactNode }) {
@@ -146,13 +146,9 @@ export function IconoCategoria({ nombre, group, className = 'h-5 w-5' }: { nombr
   return <IconoAlerta className={className} />
 }
 
-/** Chip redondo con el icono SVG de la categoría (estilo avatar). */
+/** Icono 3D de la categoría (estándar Muse, dic 2026). */
 export function ChipCategoria({ nombre, group, className = 'h-9 w-9' }: { nombre: string; group?: string; className?: string }) {
-  return (
-    <span className={`flex shrink-0 items-center justify-center rounded-full bg-elevado text-doradotexto ${className}`} aria-hidden="true">
-      <IconoCategoria nombre={nombre} group={group} className="h-5 w-5" />
-    </span>
-  )
+  return <Icono3DCategoria nombre={nombre} group={group} className={className} />
 }
 
 // ---------- Spinner propio (aro menta) ----------
@@ -329,23 +325,6 @@ export function PasoBarra({ paso, total, className = '' }: { paso: number; total
             className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i < paso - 1 ? 'bg-dorado/40' : i === paso - 1 ? 'bg-dorado' : 'bg-elevado'}`}
           />
         ))}
-      </div>
-    </div>
-  )
-}
-
-// ---------- Logo: wordmark con PIBBI integrado (sin duplicar) ----------
-export function Logo({ conPibbi = true, tamano = 'md', className = '' }: { conPibbi?: boolean; tamano?: 'sm' | 'md' | 'lg'; className?: string }) {
-  const txt = tamano === 'lg' ? 'text-2xl' : tamano === 'sm' ? 'text-base' : 'text-lg'
-  const pig = tamano === 'lg' ? 'h-12 w-12' : tamano === 'sm' ? 'h-8 w-8' : 'h-10 w-10'
-  return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      {conPibbi && <Mascota pose="frente" className={`${pig} shrink-0`} alt="" />}
-      <div className="leading-none">
-        <p className={`font-display ${txt} font-extrabold tracking-tight text-crema`}>
-          Finanzas<span className="text-doradotexto"> en Pareja</span>
-        </p>
-        {tamano !== 'sm' && <p className="mt-1 text-[11px] font-medium text-humo">Su dinero, en equipo</p>}
       </div>
     </div>
   )
