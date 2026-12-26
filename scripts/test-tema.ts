@@ -171,42 +171,27 @@ for (const f of walk(join(root, 'src'))) {
 }
 check('ningún rosa en la interfaz', pinkHits, [])
 
-// 5. Interruptor: dos opciones (sol/luna), persiste y está visible.
-const toggle = readFileSync(join(root, 'src/components/ThemeToggle.tsx'), 'utf8')
-check('ThemeToggle existe y cambia el tema', toggle.includes('aplicarTema') && toggle.includes('leerTema'))
-check('ThemeToggle alterna dos temas', toggle.includes('siguienteTema'))
-check('ThemeToggle tiene las dos etiquetas', toggle.includes('Cambiar a tema día') && toggle.includes('Cambiar a tema noche'))
-check('ThemeToggle ya no tiene esmeralda', !toggle.includes('Cambiar a tema esmeralda'))
-check('ThemeToggle usa sol y luna (SVG, no emoji)', toggle.includes('<svg') && !toggle.includes('☀') && !toggle.includes('🌙') && !toggle.includes('🍃') && !toggle.includes('M11 20A7 7'))
+// 5. El tema se elige en Ajustes (Automático, Claro, Oscuro) y se aplica
+// antes de la primera pintura; sin nada guardado es claro (estilo Muse).
 const main = readFileSync(join(root, 'src/main.tsx'), 'utf8')
 check('main.tsx aplica el tema antes del render', main.includes('aplicarPreferenciaTema(leerPreferenciaTema())'))
 check('main.tsx sigue el modo del celular', main.includes('seguirTemaDelSistema()'))
-const app = readFileSync(join(root, 'src/App.tsx'), 'utf8')
-check('App.tsx ya no mete el interruptor en la barra inferior', !app.includes('<ThemeToggle'))
-const chat = readFileSync(join(root, 'src/pages/Chat.tsx'), 'utf8')
-check('Chat muestra el interruptor en el encabezado', chat.includes('<ThemeToggle'))
-const onb = readFileSync(join(root, 'src/pages/Onboarding.tsx'), 'utf8')
-check('Onboarding muestra el interruptor en el encabezado', onb.includes('<ThemeToggle'))
+const ajustes = readFileSync(join(root, 'src/pages/Ajustes.tsx'), 'utf8')
+check('Ajustes tiene Automático, Claro y Oscuro', ['Automático', 'Claro', 'Oscuro'].every((t) => ajustes.includes(t)))
+const html = readFileSync(join(root, 'index.html'), 'utf8')
+check('index.html arranca en claro', html.includes("var tema = 'dia'") && html.includes('content="#FFFFFF"'))
+check('css: fondo blanco que baja a azul muy claro', css.includes('--degradado-fondo: linear-gradient(180deg, #FFFFFF'))
+check('css: burbujas de la plática', css.includes('.burbuja-pibbi') && css.includes('.burbuja-yo'))
+check('css: listas agrupadas', css.includes('.grupo') && css.includes('.renglon'))
 
-// 6. Usos de PIBBI: gasto excesivo = PIBBI preocupado (pensativo),
-// sin juzgar, en Presupuesto.
+// 6. Usos de PIBBI: gasto excesivo = PIBBI preocupado, sin juzgar, en Sobres.
 const pres = readFileSync(join(root, 'src/pages/Presupuesto.tsx'), 'utf8')
-check('Presupuesto: PIBBI pensativo cuando un sobre se pasa', pres.includes('pose="pensativo"') && pres.includes('Te pasaste un poco'))
-check('Presupuesto: el mensaje no juzga', pres.includes('sin drama'))
+check('Sobres: PIBBI avisa cuando un sobre se pasa', pres.includes('<PibbiVivo') && pres.includes('Te pasaste un poco'))
+check('Sobres: el mensaje no juzga', pres.includes('sin drama'))
 
-// 7. PIBBI más pequeño y con el cuerpo entero: el marco usa
-// object-contain (no recorta orejas ni patitas) y los tamaños bajaron.
-const mascota = readFileSync(join(root, 'src/components/Mascota.tsx'), 'utf8')
-check('Mascota usa object-contain (cuerpo entero)', mascota.includes('object-contain'))
-// La PR #26 cambió el API: el marco 'circulo' (clase .pibbi-circulo) es
-// ahora la prop `circular`, que dibuja el marco redondo con rounded-full.
-// La decisión (PIBBI en marco circular) sigue; solo cambió el mecanismo.
-check('Mascota tiene marco circular', mascota.includes('circular') && mascota.includes('rounded-full'))
-check('Mascota: el avatar circular sigue con object-cover', mascota.includes('object-cover'))
-check('Mascota: tamaño por defecto más pequeño', mascota.includes("className = 'h-24 w-24'"))
-// El héroe viejo del Chat (<Mascota pose="frente" marco="circulo">) es
-// ahora PibbiHeader con la pose del chat (avatarCircular, circular).
-check('Chat: PIBBI en círculo en el encabezado', chat.includes('PibbiHeader') && chat.includes('PAGE_PIBBI_POSES.chat'))
+// 7. PIBBI con el cuerpo entero (recorte sin fondo, object-contain).
+const vivo = readFileSync(join(root, 'src/components/muse/PibbiVivo.tsx'), 'utf8')
+check('PIBBI usa object-contain (cuerpo entero)', vivo.includes('object-contain'))
 
 console.log(`\ntest-tema: ${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)
