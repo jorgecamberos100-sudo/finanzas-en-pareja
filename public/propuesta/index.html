@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de diseño · Finanzas en pareja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marfil:#F6F1EA; --marfil2:#EFE7DC; --tarjeta:#FFFDF9; --tinta:#1F1B17; --suave:#6F665D; --linea:#E6DCCF;
+  --coral:#F0705F; --coralsuave:#FCE3DD; --denim:#3C5A88; --denimsuave:#E2E9F4; --menta:#2E8B6E; --mentasuave:#DDF1E8; --ambar:#C9861F;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--marfil);color:var(--tinta);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.screen{display:none;min-height:100vh;max-width:500px;margin:0 auto;padding:20px 20px 120px;position:relative}
+.screen.on{display:block}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top .fecha{font-size:14px;color:var(--suave);font-weight:500}
+.pareja{display:flex}
+.pareja span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;border:2px solid var(--marfil)}
+.pareja span+span{margin-left:-10px}
+.a{background:var(--coralsuave);color:#B4442F}.l{background:var(--denimsuave);color:var(--denim)}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
+.sub{color:var(--suave);font-size:15px;margin-top:4px}
+.card{background:var(--tarjeta);border-radius:24px;padding:18px;box-shadow:0 1px 0 rgba(31,27,23,.04),0 8px 24px rgba(31,27,23,.06)}
+.lbl{font-size:13px;font-weight:600;color:var(--suave)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:28px 2px 12px}
+.sec h2{font-size:18px;font-weight:700}
+.sec a{font-size:14px;font-weight:600;color:var(--denim);text-decoration:none}
+/* PIBBI */
+.pibbi-hero{display:flex;align-items:flex-end;gap:12px;margin:12px 0 4px}
+.pibbi-hero img{width:118px;height:auto;filter:drop-shadow(0 14px 18px rgba(240,112,95,.28))}
+.globo{background:var(--tarjeta);border-radius:22px 22px 22px 6px;padding:14px 16px;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(31,27,23,.07);margin-bottom:26px}
+.globo b{font-weight:700}
+.queda{margin-top:6px;padding:22px}
+.queda .grande{font-size:46px;font-weight:800;line-height:1;margin:8px 0 6px}
+.barra{height:10px;border-radius:99px;background:var(--marfil2);overflow:hidden}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--menta)}
+.fila3{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini .v{font-size:20px;font-weight:700;margin-top:4px}
+.entre{display:flex;align-items:center;gap:14px}
+.entre .ic{width:44px;height:44px;border-radius:14px;background:var(--denimsuave);display:flex;align-items:center;justify-content:center}
+.entre p{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;font-size:15px;border:0}
+.btn-osc{background:var(--tinta);color:var(--marfil)}
+.btn-cl{background:var(--marfil2);color:var(--tinta)}
+.lista .it{display:flex;align-items:center;gap:12px;padding:12px 0}
+.lista .it+.it{border-top:1px solid var(--linea)}
+.ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.it .t{flex:1}
+.it .t b{display:block;font-size:15px;font-weight:600}
+.it .t small{font-size:13px;color:var(--suave)}
+.it .m{font-weight:700;font-size:15px}
+.who{width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;vertical-align:-4px;margin-right:4px}
+/* tab bar */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:calc(100% - 32px);max-width:468px;height:72px;background:rgba(255,253,249,.92);backdrop-filter:blur(16px);border-radius:28px;box-shadow:0 10px 30px rgba(31,27,23,.12);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#9A9087}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--tinta)}
+.tab.mas{justify-self:center;width:58px;height:58px;border-radius:50%;background:var(--coral);color:#fff;box-shadow:0 10px 22px rgba(240,112,95,.45);margin-top:-30px}
+.tab.mas svg{width:28px;height:28px;stroke-width:2.4}
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px 0 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:99px;background:var(--tarjeta);font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(31,27,23,.05)}
+.chip.on{background:var(--tinta);color:var(--marfil)}
+.dia{font-size:13px;font-weight:700;color:var(--suave);margin:20px 4px 8px;text-transform:none}
+/* sobres */
+.sobre{padding:16px}
+.sobre .cab{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sobre .cab .t{flex:1}
+.sobre .cab b{font-size:16px}
+.sobre .cab small{display:block;font-size:13px;color:var(--suave)}
+.sobre .rest{font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.peq{padding:14px}
+.peq b{display:block;font-size:15px;margin:10px 0 2px}
+.peq small{font-size:13px;color:var(--suave)}
+.peq .barra{height:8px;margin-top:10px}
+/* metas */
+.meta-h{padding:20px;display:flex;gap:16px;align-items:center}
+.anillo{width:96px;height:96px;flex:none;position:relative}
+.anillo svg{width:96px;height:96px;transform:rotate(-90deg)}
+.anillo span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.aportes{display:flex;gap:8px;margin-top:14px}
+.aportes .btn{flex:1;min-height:40px;font-size:14px}
+/* anotar (hoja) */
+.velo{position:fixed;inset:0;background:rgba(31,27,23,.28)}
+.hoja{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:500px;background:var(--marfil);border-radius:32px 32px 0 0;padding:12px 20px 32px;box-shadow:0 -10px 40px rgba(31,27,23,.18)}
+.asa{width:44px;height:5px;border-radius:99px;background:#D8CDBF;margin:0 auto 16px}
+.modo{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--marfil2);border-radius:99px;padding:4px;margin:18px 0 16px}
+.modo span{text-align:center;padding:10px 0;border-radius:99px;font-weight:700;font-size:14px;color:var(--suave)}
+.modo .on{background:var(--tarjeta);color:var(--tinta);box-shadow:0 2px 8px rgba(31,27,23,.08)}
+.monto{text-align:center;font-size:54px;font-weight:800;margin:8px 0 2px}
+.prop{padding:16px;margin-top:14px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.campo{background:var(--marfil);border-radius:16px;padding:10px 12px}
+.campo small{display:block;font-size:12px;color:var(--suave);font-weight:600}
+.campo b{font-size:15px}
+.entrada{display:flex;align-items:center;gap:10px;background:var(--tarjeta);border-radius:99px;padding:6px 6px 6px 18px;margin-top:16px;box-shadow:0 4px 14px rgba(31,27,23,.06)}
+.entrada span{flex:1;color:#A59B91;font-size:15px}
+.r{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.r svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.muestra{position:fixed;top:8px;right:10px;font-size:11px;color:var(--suave);background:var(--marfil2);padding:3px 8px;border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- ================= HOY ================= -->
+<section class="screen" id="hoy">
+  <div class="top">
+    <span class="fecha">Sábado 26 de diciembre</span>
+    <div class="pareja"><span class="a">A</span><span class="l">L</span></div>
+  </div>
+  <div class="pibbi-hero">
+    <img src="pibbi.png" alt="PIBBI">
+    <div class="globo">¡Van muy bien! Este mes les quedan <b>$9,033</b> libres. El jueves toca la tarjeta.</div>
+  </div>
+  <div class="card queda">
+    <span class="lbl">Les queda este mes</span>
+    <div class="grande num">$9,033<span style="font-size:24px;color:var(--suave)">.50</span></div>
+    <div class="barra"><i style="width:64%"></i></div>
+    <p class="sub" style="font-size:14px;margin-top:8px">Llevan $19,166 gastados de $28,200 que planearon</p>
+  </div>
+  <div class="fila3">
+    <div class="card mini"><span class="lbl">Entró</span><div class="v num" style="color:var(--menta)">$55,000</div></div>
+    <div class="card mini"><span class="lbl">Salió</span><div class="v num">$19,166</div></div>
+  </div>
+  <div class="sec"><h2>Entre ustedes</h2></div>
+  <div class="card entre">
+    <div class="ic"><div class="pareja"><span class="l" style="width:26px;height:26px;font-size:12px">L</span></div></div>
+    <p style="flex:1">Luis te debe <b class="num">$3,899</b> por gastos compartidos</p>
+    <button class="btn btn-osc">Saldar</button>
+  </div>
+  <div class="sec"><h2>Por pagar</h2><a href="#">Ver todo</a></div>
+  <div class="card lista" style="padding:6px 18px">
+    <div class="it"><div class="ico" style="background:var(--coralsuave);color:var(--coral)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></div><div class="t"><b>Tarjeta de crédito</b><small>Jueves 28 · en 2 días</small></div><span class="m num">$6,180</span></div>
+    <div class="it"><div class="ico" style="background:var(--denimsuave);color:var(--denim)"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></div><div class="t"><b>Renta</b><small>1 de enero · en 6 días</small></div><span class="m num">$8,000</span></div>
+  </div>
+</section>
+
+<!-- ================= MOVIMIENTOS ================= -->
+<section class="screen" id="movimientos">
+  <div class="top"><h1>Movimientos</h1><div class="pareja"><span class="a">A</span><span class="l">L</span></div></div>
+  <div class="chips"><span class="chip on">Todos</span><span class="chip">Ana</span><span class="chip">Luis</span><span class="chip">Súper</span><span class="chip">Comida</span><span class="chip">Casa</span></div>
+  <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;margin-top:10px;background:var(--coralsuave);box-shadow:none">
+    <img src="pibbi.png" alt="" style="width:36px">
+    <p style="flex:1;font-size:14px"><b>1 por revisar:</b> OXXO $318.50, leído de una foto</p>
+    <button class="btn btn-osc" style="min-height:38px;font-size:14px">Revisar</button>
+  </div>
+  <p class="dia">Hoy</p>
+  <div class="card lista" style="padding:4px 18px">
+    <div class="it"><div class="ico" style="background:var(--mentasuave);color:var(--menta)"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></div><div class="t"><b>Walmart</b><small><span class="who a">A</span>Súper · mitad y mitad</small></div><span class="m num">−$350</span></div>
+  </div>
+  <p class="dia">Martes 23</p>
+  <div class="card lista" style="padding:4px 18px">
+    <div class="it"><div class="ico" style="background:var(--denimsuave);color:var(--denim)"><svg viewBox="0 0 24 24"><path d="M8 4h8l1 4H7z"/><path d="M6 8h12l-1 12H7z"/></svg></div><div class="t"><b>Zara</b><small><span class="who a">A</span>Ropa · solo Ana</small></div><span class="m num">−$690</span></div>
+  </div>
+  <p class="dia">Lunes 21</p>
+  <div class="card lista" style="padding:4px 18px">
+    <div class="it"><div class="ico" style="background:var(--coralsuave);color:var(--coral)"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg></div><div class="t"><b>Mariscos Ruben</b><small><span class="who l">L</span>Comer fuera · mitad y mitad</small></div><span class="m num">−$740</span></div>
+    <div class="it"><div class="ico" style="background:var(--mentasuave);color:var(--menta)"><svg viewBox="0 0 24 24"><path d="M12 19V6m0 0 5 5m-5-5-5 5"/></svg></div><div class="t"><b>Quincena de Luis</b><small><span class="who l">L</span>Ingreso</small></div><span class="m num" style="color:var(--menta)">+$13,000</span></div>
+  </div>
+</section>
+
+<!-- ================= ANOTAR ================= -->
+<section class="screen" id="anotar">
+  <div class="top"><span class="fecha">Sábado 26 de diciembre</span><div class="pareja"><span class="a">A</span><span class="l">L</span></div></div>
+  <h1 style="opacity:.35">Hoy</h1>
+  <div class="velo"></div>
+  <div class="hoja">
+    <div class="asa"></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <img src="pibbi.png" alt="PIBBI" style="width:64px;filter:drop-shadow(0 8px 10px rgba(240,112,95,.3))">
+      <div class="globo" style="margin:0;flex:1;font-size:14px">Listo, ¿así está bien? Revisa y lo guardo.</div>
+    </div>
+    <div class="modo"><span class="on">Gasto</span><span>Ingreso</span><span>Entre cuentas</span></div>
+    <div class="monto num">$350<span style="font-size:28px;color:var(--suave)">.00</span></div>
+    <p class="sub" style="text-align:center">Walmart · hoy</p>
+    <div class="card prop">
+      <div class="campos">
+        <div class="campo"><small>Categoría</small><b>Súper</b></div>
+        <div class="campo"><small>Pagó</small><b>Ana</b></div>
+        <div class="campo"><small>Se reparte</small><b>Mitad y mitad</b></div>
+        <div class="campo"><small>Cuenta</small><b>Cuenta principal</b></div>
+      </div>
+      <p class="sub" style="font-size:14px;margin-top:12px">Luis te debe <b style="color:var(--tinta)">$175</b> de este gasto</p>
+      <button class="btn btn-osc" style="width:100%;margin-top:14px;min-height:52px">Guardar</button>
+    </div>
+    <div class="entrada">
+      <span>Escribe, toma foto o habla…</span>
+      <div class="r" style="background:var(--marfil2)"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <div class="r" style="background:var(--coral);color:#fff"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOBRES ================= -->
+<section class="screen" id="sobres">
+  <div class="top"><h1>Sobres</h1><div class="pareja"><span class="a">A</span><span class="l">L</span></div></div>
+  <p class="sub">Cuánto le toca a cada cosa este mes</p>
+  <div class="card" style="margin-top:16px;padding:20px">
+    <span class="lbl">Sin repartir</span>
+    <div class="num" style="font-size:34px;font-weight:800;margin:4px 0 10px">$28,200</div>
+    <button class="btn btn-osc">Repartir en sobres</button>
+  </div>
+  <div class="sec"><h2>Cerca del límite</h2></div>
+  <div class="card sobre">
+    <div class="cab"><div class="ico" style="background:var(--coralsuave);color:var(--coral)"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></div><div class="t"><b>Súper y mercado</b><small>Quedan <span class="rest num" style="color:var(--coral)">$811</span> de $6,000</small></div></div>
+    <div class="barra"><i style="width:86%;background:var(--coral)"></i></div>
+  </div>
+  <div class="sec"><h2>Van bien</h2></div>
+  <div class="grid2">
+    <div class="card peq"><div class="ico" style="background:var(--mentasuave);color:var(--menta)"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg></div><b>Comer fuera</b><small class="num">Quedan $700</small><div class="barra"><i style="width:65%"></i></div></div>
+    <div class="card peq"><div class="ico" style="background:var(--denimsuave);color:var(--denim)"><svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1-4h6l1 4"/><circle cx="8" cy="19" r="1.3"/><circle cx="16" cy="19" r="1.3"/></svg></div><b>Gasolina</b><small class="num">Quedan $750</small><div class="barra"><i style="width:70%"></i></div></div>
+    <div class="card peq"><div class="ico" style="background:var(--mentasuave);color:var(--menta)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="m10 9 4 2-4 2z"/></svg></div><b>Diversión</b><small class="num">Quedan $780</small><div class="barra"><i style="width:35%"></i></div></div>
+    <div class="card peq"><div class="ico" style="background:var(--denimsuave);color:var(--denim)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/></svg></div><b>Luz e internet</b><small class="num">Quedan $361</small><div class="barra"><i style="width:76%"></i></div></div>
+  </div>
+</section>
+
+<!-- ================= METAS ================= -->
+<section class="screen" id="metas">
+  <div class="top"><h1>Metas</h1><div class="pareja"><span class="a">A</span><span class="l">L</span></div></div>
+  <p class="sub">Lo que están juntando juntos</p>
+  <div class="card meta-h" style="margin-top:16px">
+    <div class="anillo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#EFE7DC" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#F0705F" stroke-width="4" stroke-linecap="round" stroke-dasharray="59.5 97.4"/></svg><span class="num">61%</span></div>
+    <div style="flex:1"><b style="font-size:18px">Viaje a Cancún</b><p class="num" style="font-size:15px;margin-top:2px">$18,400 <span style="color:var(--suave)">de $30,000</span></p><p class="sub" style="font-size:13px">Van a tiempo para mayo</p></div>
+  </div>
+  <div class="card" style="margin-top:12px;padding:16px">
+    <span class="lbl">Abonar a Cancún</span>
+    <div class="aportes"><button class="btn btn-cl num">+$200</button><button class="btn btn-cl num">+$500</button><button class="btn btn-cl num">+$1,000</button></div>
+  </div>
+  <div class="card meta-h" style="margin-top:12px">
+    <div class="anillo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#EFE7DC" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#3C5A88" stroke-width="4" stroke-linecap="round" stroke-dasharray="35 97.4"/></svg><span class="num">36%</span></div>
+    <div style="flex:1"><b style="font-size:18px">Fondo de emergencia</b><p class="num" style="font-size:15px;margin-top:2px">$21,500 <span style="color:var(--suave)">de $60,000</span></p><p class="sub" style="font-size:13px">Van a tiempo para noviembre</p></div>
+  </div>
+  <div class="card" style="margin-top:20px;display:flex;align-items:center;gap:14px;padding:16px">
+    <img src="pibbi.png" alt="" style="width:52px">
+    <div style="flex:1"><b>Su cita del mes</b><p class="sub" style="font-size:14px;margin:0">10 minutos para revisar juntos cómo les fue</p></div>
+    <button class="btn btn-osc" style="min-height:40px;font-size:14px">Empezar</button>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <div class="tab" data-s="hoy"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Hoy</div>
+  <div class="tab" data-s="movimientos"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Movimientos</div>
+  <div class="tab mas" data-s="anotar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+  <div class="tab" data-s="sobres"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3 8 9 6 9-6"/></svg>Sobres</div>
+  <div class="tab" data-s="metas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Metas</div>
+</nav>
+<span class="muestra">Datos de ejemplo</span>
+
+<script>
+{
+  const id = (location.hash || '#hoy').slice(1)
+  const s = document.getElementById(id) || document.getElementById('hoy')
+  s.classList.add('on')
+  document.querySelectorAll('.tab').forEach(t => { if (t.dataset.s === s.id && s.id !== 'anotar') t.classList.add('on') })
+  if (s.id === 'anotar') document.getElementById('tabs').style.display = 'none'
+}
+</script>
+</body>
+</html>
