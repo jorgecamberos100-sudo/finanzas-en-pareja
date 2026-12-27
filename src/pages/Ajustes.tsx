@@ -7,6 +7,7 @@ import { aplicarPreferenciaTema, leerPreferenciaTema, type PreferenciaTema } fro
 import { Confirmar, Icono } from '../components/ui'
 import { Icono3D } from '../components/muse/Icono3D'
 import CambiarContrasena from '../components/CambiarContrasena'
+import InstalarApp, { useInstalar } from '../components/InstalarApp'
 
 interface Props {
   data: AppData
@@ -35,6 +36,7 @@ export function textoInvitacion(codigo: string): string {
  */
 export default function Ajustes({ data, onSignOut }: Props) {
   const [tema, setTema] = useState<PreferenciaTema>(() => leerPreferenciaTema())
+  const instalar = useInstalar()
   const [confirmarSalir, setConfirmarSalir] = useState(false)
   const [confirmarBorrar, setConfirmarBorrar] = useState(false)
   const [textoBorrar, setTextoBorrar] = useState('')
@@ -137,6 +139,15 @@ export default function Ajustes({ data, onSignOut }: Props) {
         ))}
       </div>
       <p className="mt-2 px-1 text-[13px] text-humo">En automático cambia solo con el modo claro u oscuro de tu celular.</p>
+
+      {instalar.mostrar && (
+        <>
+          <p className="etiqueta-grupo">Tu celular</p>
+          <div className="grupo">
+            <InstalarApp variante="renglon" />
+          </div>
+        </>
+      )}
 
       <p className="etiqueta-grupo">Tu cuenta</p>
       <div className="grupo">

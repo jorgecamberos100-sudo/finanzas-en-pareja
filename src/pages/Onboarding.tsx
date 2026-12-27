@@ -8,6 +8,7 @@ import { useReaccionPibbi } from '../lib/reaccion-pibbi'
 import { mensajeEnvio } from '../lib/recuperar'
 import { Icono, PasoBarra } from '../components/ui'
 import { entrarDemo } from '../lib/demo'
+import InstalarApp from '../components/InstalarApp'
 
 interface Props {
   onDone: () => void
@@ -274,6 +275,8 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
               ? 'Hola, soy PIBBI. Tu pareja te invitó a su hogar para llevar juntos las cuentas.'
               : 'Hola, soy PIBBI. Les ayudo a llevar las cuentas de los dos, sin hojas de cálculo.'}
           </p>
+          {/* Instalar desde la misma liga, antes de crear la cuenta (también en la invitación). */}
+          <InstalarApp variante="entrada" codigo={invitado ? joinCode.trim().toUpperCase() || undefined : undefined} />
           {mode === 'recuperar' ? (
             <>
               <h1 className="text-[26px] font-bold tracking-tight">Recupera tu contraseña</h1>
