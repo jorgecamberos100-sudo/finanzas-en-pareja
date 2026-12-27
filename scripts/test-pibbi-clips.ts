@@ -33,6 +33,7 @@ check('reposo volteado, falta poco: espera', esperaHastaBase(0, 6300, 7900, base
 check('reposo volteado, falta mucho: entra ya con fundido', esperaHastaBase(0, 3000, 7900, bases, 1200), 0)
 check('manifiesto: guarda los tramos base', validarManifiesto({ reposo: [{ src: '/pibbi/clips/r.webp', ms: 7900, bases }] })?.reposo?.[0].bases, bases)
 check('manifiesto: tira tramos mal hechos', validarManifiesto({ reposo: [{ src: '/pibbi/clips/r.webp', ms: 7900, bases: 'x' }] })?.reposo?.[0].bases, undefined)
+check('una tarea rápida se ve completa (saca la libreta aunque se anote en un instante)', clip.includes('volver.current = true') && clip.includes('pendienteAccion'), true)
 check('cada vez que entra un clip empieza desde el primer cuadro', clip.includes('createObjectURL') && clip.includes('revokeObjectURL'), true)
 const marco = readFileSync(join(import.meta.dir, '../src/components/muse/Marco.tsx'), 'utf8')
 check('la cabecera usa PIBBI en video con respaldo', marco.includes('<PibbiClip'), true)

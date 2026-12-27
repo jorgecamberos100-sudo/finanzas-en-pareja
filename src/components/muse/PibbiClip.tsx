@@ -70,6 +70,11 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
   const pendiente = useRef<number | null>(null)
   const vuelta = useRef<number | null>(null)
   const pedido = useRef(0)
+  // Una tarea que empieza (anotar, cuentas…) se ve completa aunque termine
+  // en un instante: si la app ya volvió al reposo, PIBBI termina su vuelta
+  // (saca la libreta, escribe y la guarda) y luego regresa al reposo.
+  const pendienteAccion = useRef<AccionPibbi | null>(null)
+  const volver = useRef(false)
   const activaRef = useRef<0 | 1>(0)
   const capasRef = useRef<[Capa | null, Capa | null]>([null, null])
   const pon = (i: 0 | 1, capa: Capa) => {
@@ -92,8 +97,11 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
     const elegido = elegirClip(accion, m)
     if (!elegido) return
     const actual = capasRef.current[activaRef.current]
-    if (actual && actual.accion === elegido.accion) return
+    if (elegido.accion === 'reposo' && pendienteAccion.current && pendienteAccion.current !== 'reposo') { volver.current = true; return }
+    if (actual && actual.accion === elegido.accion) { volver.current = false; return }
+    volver.current = false
     const yo = ++pedido.current
+    pendienteAccion.current = elegido.accion
     if (pendiente.current) window.clearTimeout(pendiente.current)
     if (vuelta.current) window.clearTimeout(vuelta.current)
     void preparaImagen(elegido.clip.src).then((url) => {
@@ -108,8 +116,11 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
     })
     function entra(a: AccionPibbi, clip: ClipPibbi, url: string) {
       const otra = (activaRef.current === 0 ? 1 : 0) as 0 | 1
+      pendienteAccion.current = null
       pon(otra, { src: url, inicio: performance.now(), ms: clip.ms, bases: clip.bases, accion: a, key: Date.now() })
-      if (unaVuelta && a !== 'reposo') {
+      const deUnaVuelta = unaVuelta || volver.current
+      volver.current = false
+      if (deUnaVuelta && a !== 'reposo') {
         const r = elegirClip('reposo', m)
         if (r) vuelta.current = window.setTimeout(() => {
           if (yo !== pedido.current) return
