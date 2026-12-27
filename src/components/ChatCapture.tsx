@@ -977,7 +977,7 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
           event.preventDefault()
           void handleText(input)
         }}
-        className="fixed inset-x-0 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-[480px] items-end gap-1 rounded-[26px] border border-borde bg-tarjeta py-1 pl-1 pr-1 shadow-flotante"
+        className="barra-campo fixed inset-x-0 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-[480px] items-end gap-1 rounded-[26px] border border-borde bg-tarjeta py-1 pl-1 pr-1 shadow-flotante transition-[box-shadow,border-color] duration-150"
         style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
       >
         <input

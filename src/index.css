@@ -123,6 +123,11 @@ input, select, textarea {
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
   @apply outline-none ring-2 ring-foco ring-offset-2 ring-offset-noche;
 }
+/* Los campos de escribir marcan el foco pegado a su orilla, sin franja de
+   otro color alrededor (en oscuro se veía como un marco negro). */
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  @apply ring-offset-0;
+}
 
 input::placeholder, textarea::placeholder {
   @apply text-humo;
@@ -469,8 +474,17 @@ body.fondo-superficie {
   }
 }
 
-/* Monto grande sin caja: el cursor azul basta para saber dónde se escribe. */
+/* Campos sin caja propia (monto grande, barra de escribir, buscador): el
+   campo no dibuja contorno; la barra que lo contiene marca el foco. */
 .campo-monto:focus, .campo-monto:focus-visible {
-  outline: none;
-  box-shadow: none;
+  outline: none !important;
+  --tw-ring-offset-width: 0px !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+.barra-campo:focus-within {
+  border-color: rgb(var(--foco-rgb) / 0.55);
+  box-shadow: 0 0 0 3px rgb(var(--foco-rgb) / 0.18), var(--sombra-flotante);
 }

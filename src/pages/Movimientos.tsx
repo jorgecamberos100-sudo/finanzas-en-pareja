@@ -175,14 +175,14 @@ export default function Movimientos({ data, onRefresh, onAgregar }: Props) {
         )}
       </div>
 
-      <div className="mt-3 flex h-11 items-center gap-2 rounded-full border border-borde bg-tarjeta px-4">
+      <div className="barra-campo mt-3 flex h-11 items-center gap-2 rounded-full border border-borde bg-tarjeta px-4 transition-[box-shadow,border-color] duration-150">
         <Icono nombre="buscar" className="h-5 w-5 shrink-0 text-humo" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar movimientos"
           aria-label="Buscar movimientos"
-          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-crema outline-none placeholder:text-humo focus-visible:ring-0"
+          className="campo-monto min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-crema outline-none placeholder:text-humo focus-visible:ring-0"
         />
         {search && (
           <button onClick={() => setSearch('')} aria-label="Limpiar búsqueda" className="btn-icono h-8 w-8">
