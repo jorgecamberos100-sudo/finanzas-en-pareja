@@ -29,5 +29,7 @@ check('pide el enlace con la dirección de regreso', onb.includes('resetPassword
 check('mismo aviso exista o no la cuenta', onb.includes('Si ese correo tiene cuenta'), true)
 check('la ventana de contraseña nueva va sobre toda la app', appSrc.includes('<NuevaContrasena />'), true)
 check('la dirección se lee antes de crear el cliente', sb.indexOf("import './recuperar'") > -1 && sb.indexOf("import './recuperar'") < sb.indexOf('createClient('), true)
+const nc = readFileSync(join(root, 'src/components/NuevaContrasena.tsx'), 'utf8')
+check('enlace vencido: lleva a pedir otro', nc.includes("/onboarding?recuperar=1") && onb.includes("has('recuperar')) setMode('recuperar')"), true)
 console.log(`test-recuperar: ${ok} pasaron, ${mal} fallaron`)
 if (mal) process.exit(1)

@@ -38,6 +38,12 @@ export default function NuevaContrasena() {
     setEntrada(null); setClave(''); setClave2(''); setError(null)
   }
 
+  /** Lleva a "Recupera tu contraseña" (el registro lo abre con ?recuperar=1). */
+  function pedirOtro() {
+    setEntrada(null)
+    window.location.replace('/onboarding?recuperar=1')
+  }
+
   async function guardar() {
     if (clave.length < 6) { setError('La contraseña debe tener al menos 6 caracteres.'); return }
     if (clave !== clave2) { setError('Las contraseñas no coinciden. Revísalas y vuelve a intentarlo.'); return }
@@ -56,8 +62,9 @@ export default function NuevaContrasena() {
         {entrada === 'vencido' ? (
           <>
             <h2 className="text-lg font-bold">Ese enlace ya no sirve</h2>
-            <p className="mt-1 text-sm text-humo">Ya venció o ya se usó. Pide otro en “Inicia sesión”, tocando “¿Olvidaste tu contraseña?”.</p>
-            <button onClick={cerrar} className="btn-primario mt-4 w-full">Entendido</button>
+            <p className="mt-1 text-sm text-humo">Ya venció o ya se usó. Puedes pedir otro en un momento.</p>
+            <button onClick={pedirOtro} className="btn-primario mt-4 w-full">Pedir otro enlace</button>
+            <button onClick={cerrar} className="mt-2 w-full py-2 text-sm font-semibold text-humo">Ahora no</button>
           </>
         ) : (
           <>

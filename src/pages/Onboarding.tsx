@@ -65,6 +65,7 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   // El código se guarda en el teléfono: si la pareja entra con Google, al
   // volver la dirección ya no trae el ?codigo= y sin esto lo perdería.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('recuperar')) setMode('recuperar')
     let codigo = new URLSearchParams(window.location.search).get('codigo')
     try {
       if (codigo) localStorage.setItem(CLAVE_CODIGO, codigo.trim().toUpperCase())
