@@ -89,6 +89,8 @@ html, body {
 }
 
 html {
+  /* Reserva siempre el lugar de la barra de desplazamiento: así PIBBI y la cabecera no se recorren al cambiar de página. */
+  scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
 }
 
