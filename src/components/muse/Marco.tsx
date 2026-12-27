@@ -15,7 +15,15 @@ import { PESTANAS } from '../../lib/rutas'
  * pestaña activa muestra su nombre para que siempre se sepa dónde estás.
  */
 
-export function CabeceraApp({ avisosPendientes, onAbrirMenu, grande }: { avisosPendientes: number; onAbrirMenu: () => void; grande: boolean }) {
+/**
+ * PIBBI flotante (dic 2026, pedido de Metra): uno solo, en su propia capa
+ * por encima de la app, siempre del mismo tamaño y en el mismo punto. No
+ * se vuelve a crear al cambiar de página: la página cambia debajo de él.
+ * No recibe toques, así que nunca bloquea botones.
+ */
+export const ALTO_PIBBI = 92
+
+export function PibbiFlotante() {
   const { estado } = useReaccionPibbi()
   const { pathname } = useLocation()
   // Primero lo que PIBBI hace por ti; si no, lo de la ventana (una vuelta); si no, reposo.
@@ -23,19 +31,30 @@ export function CabeceraApp({ avisosPendientes, onAbrirMenu, grande }: { avisosP
   const porVentana = accionPorVentana(pathname)
   const accion = porTarea ?? porVentana ?? 'reposo'
   return (
+    <div className="pibbi-flotante pointer-events-none fixed inset-x-0 top-0 z-[35] flex justify-center" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
+      <div className="flex flex-col items-center">
+        <PibbiClip className="h-[92px]" accion={accion} unaVuelta={!porTarea && !!porVentana} reaccion={estado} />
+        <div className="relative z-10 -mt-3 max-w-[210px] rounded-[10px] bg-tarjeta px-2.5 py-[3px] text-center shadow-flotante" aria-live="polite">
+          <p className="text-[12px] font-semibold leading-tight text-crema">PIBBI</p>
+          {estado && <p key={estado.id} className="animate-aparecer truncate text-[11px] leading-tight text-humo">{estado.texto}</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Espacio que deja libre arriba cualquier pantalla para que PIBBI no tape nada. */
+export function EspacioPibbi() {
+  return <div aria-hidden="true" className="h-[66px]" />
+}
+
+export function CabeceraApp({ avisosPendientes, onAbrirMenu }: { avisosPendientes: number; onAbrirMenu: () => void }) {
+  return (
     <header className="cabecera-app sticky top-0 z-30 px-4 pb-3 pt-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
       <div className="relative mx-auto flex max-w-lg items-start justify-between">
         <button type="button" onClick={onAbrirMenu} aria-label="Abrir el menú" className="btn-flotante">
           <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden="true"><path d="M6 9.5h12M6 14.5h12" /></svg>
         </button>
-
-        <div className="pointer-events-none absolute left-1/2 top-0 flex -translate-x-1/2 flex-col items-center">
-          <PibbiClip className={grande ? 'h-[92px]' : 'h-[70px]'} accion={accion} unaVuelta={!porTarea && !!porVentana} reaccion={estado} />
-          <div className="relative z-10 -mt-3 max-w-[210px] rounded-[10px] bg-tarjeta px-2.5 py-[3px] text-center shadow-flotante" aria-live="polite">
-            <p className="text-[12px] font-semibold leading-tight text-crema">PIBBI</p>
-            {estado && <p key={estado.id} className="animate-aparecer truncate text-[11px] leading-tight text-humo">{estado.texto}</p>}
-          </div>
-        </div>
 
         <div className="pildora-flotante">
           <Link to="/ajustes#pareja" aria-label="Su pareja y su hogar" className="btn-icono h-9 w-9">
@@ -48,7 +67,7 @@ export function CabeceraApp({ avisosPendientes, onAbrirMenu, grande }: { avisosP
         </div>
       </div>
       {/* Espacio para que PIBBI y su pastilla no tapen el contenido. */}
-      <div aria-hidden="true" className={grande ? 'h-[66px]' : 'h-[44px]'} />
+      <EspacioPibbi />
     </header>
   )
 }

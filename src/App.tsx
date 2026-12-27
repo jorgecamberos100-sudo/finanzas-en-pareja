@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase, getHouseholdId, setHouseholdId, clearHouseholdId, findMyHouseholdId } from './lib/supabase'
 import { useReminderNotifications } from './lib/reminders'
@@ -7,8 +8,7 @@ import { conCortesia, hogarEsCortesia } from './lib/cortesia'
 import { onUpdateAvailable, applyUpdate } from './lib/sw-update'
 import { PibbiProvider } from './lib/pibbi'
 import PibbiReaction, { type ReactionContext } from './components/PibbiReaction'
-import PibbiVivo from './components/muse/PibbiVivo'
-import { BarraPestanas, CabeceraApp, MenuLateral } from './components/muse/Marco'
+import { BarraPestanas, CabeceraApp, EspacioPibbi, MenuLateral, PibbiFlotante } from './components/muse/Marco'
 import { ReaccionPibbiProvider } from './lib/reaccion-pibbi'
 import { usaFondoSuperficie } from './lib/rutas'
 import { reminderStatus } from './lib/reminders'
@@ -250,24 +250,31 @@ export default function App() {
 
   const avisosPendientes = (data.reminders ?? []).filter((r) => !r.is_done && ['overdue', 'today', 'tomorrow'].includes(reminderStatus(r))).length
 
-  if (loading) return (
-    <ReaccionPibbiProvider><PibbiProvider><UpdateBanner />
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3" role="status" aria-label="Cargando">
-        <PibbiVivo className="h-28" />
-        <p className="text-[14px] text-humo">Un momento…</p>
-      </div>
-    </PibbiProvider></ReaccionPibbiProvider>
-  )
-  if (!householdId || !data.household) return <ReaccionPibbiProvider><PibbiProvider><UpdateBanner /><Onboarding onDone={() => { setLoading(true); loadAll(); navigate('/') }} /></PibbiProvider></ReaccionPibbiProvider>
-
-  const enPlatica = location.pathname === '/'
-
-  return (
+  // Un solo PIBBI flotante, siempre en el mismo lugar del árbol: así no se
+  // vuelve a crear ni brinca al cargar, al entrar ni al cambiar de página.
+  const conPibbi = (contenido: ReactNode) => (
     <ReaccionPibbiProvider>
     <PibbiProvider>
     <UpdateBanner />
+    <PibbiFlotante />
+    {contenido}
+    </PibbiProvider>
+    </ReaccionPibbiProvider>
+  )
+
+  if (loading) return conPibbi(
+    <div className="mx-auto max-w-lg px-4" role="status" aria-label="Cargando" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
+      <div className="h-11" /><EspacioPibbi />
+      <p className="mt-4 text-center text-[14px] text-humo">Un momento…</p>
+    </div>
+  )
+  if (!householdId || !data.household) return conPibbi(<Onboarding onDone={() => { setLoading(true); loadAll(); navigate('/') }} />)
+
+  const enPlatica = location.pathname === '/'
+
+  return conPibbi(
     <div className="mx-auto min-h-screen max-w-lg" style={{ paddingBottom: enPlatica ? 'calc(10.5rem + env(safe-area-inset-bottom))' : 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
-      <CabeceraApp avisosPendientes={avisosPendientes} onAbrirMenu={() => setMenuAbierto(true)} grande={enPlatica} />
+      <CabeceraApp avisosPendientes={avisosPendientes} onAbrirMenu={() => setMenuAbierto(true)} />
       {MODO_DEMO && (
         <div className="px-4 pb-2">
           <div className="flex items-center gap-3 rounded-full bg-elevado py-1.5 pl-4 pr-1.5">
@@ -292,7 +299,7 @@ export default function App() {
         <Route path="/presupuesto" element={<Presupuesto data={data} onRefresh={loadAll} />} />
         <Route path="/plan" element={<Plan data={data} onRefresh={loadAll} />} />
         <Route path="/recordatorios" element={<Reminders data={data} onRefresh={loadAll} />} />
-        <Route path="/onboarding" element={<Onboarding onDone={() => navigate('/')} />} />
+        <Route path="/onboarding" element={<Onboarding enApp onDone={() => navigate('/')} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -303,7 +310,5 @@ export default function App() {
         <QuickAddModal data={data} onClose={() => setQuickAddOpen(false)} onSave={async (tx) => { await addTransaction(tx); setQuickAddOpen(false) }} />
       )}
     </div>
-    </PibbiProvider>
-    </ReaccionPibbiProvider>
   )
 }

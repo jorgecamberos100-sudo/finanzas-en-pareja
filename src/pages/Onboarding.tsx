@@ -4,11 +4,15 @@ import { traducirErrorAuth, esCorreoYaRegistrado } from '../lib/auth'
 import { crearHogar } from '../lib/household'
 import { resolverSesionExistente } from '../lib/google-auth'
 import GoogleSignInButton from '../components/GoogleSignInButton'
-import PibbiVivo from '../components/muse/PibbiVivo'
+import { useReaccionPibbi } from '../lib/reaccion-pibbi'
 import { Icono, PasoBarra } from '../components/ui'
 import { entrarDemo } from '../lib/demo'
 
-interface Props { onDone: () => void }
+interface Props {
+  onDone: () => void
+  /** Abierto desde dentro de la app: la cabecera ya deja el espacio de PIBBI. */
+  enApp?: boolean
+}
 
 const SEED_CATEGORIES = [
   { group: 'Vivienda', name: 'Renta / Hipoteca', icon: '🏠', monthly_limit: 8000, rollover: false },
@@ -27,8 +31,11 @@ const SEED_CATEGORIES = [
 ]
 
 /** Wizard de 5 pasos: cuenta → modo (solo o en pareja) → invitación opcional → preparar cuentas → listo. */
-export default function Onboarding({ onDone }: Props) {
+export default function Onboarding({ onDone, enApp = false }: Props) {
   const [step, setStep] = useState(1)
+  const { reaccionar } = useReaccionPibbi()
+  // Al terminar, el PIBBI flotante baila.
+  useEffect(() => { if (step === 5) reaccionar('¡Listo!', 'baile') }, [step, reaccionar])
   /** Paso 1 tiene dos modos: registrarse (nuevo) o iniciar sesión (ya tiene cuenta). */
   const [mode, setMode] = useState<'registro' | 'login'>('registro')
   const [name, setName] = useState('')
@@ -205,11 +212,8 @@ export default function Onboarding({ onDone }: Props) {
 
   return (
     <div className="mx-auto max-w-lg px-5 pb-10" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
-      {/* PIBBI arriba al centro con su nombre, como en toda la app. */}
-      <div className="flex flex-col items-center">
-        <PibbiVivo className="h-[104px]" reaccion={step === 5 ? { tipo: 'baile', id: 5 } : null} />
-        <span className="relative z-10 -mt-3 rounded-[10px] bg-tarjeta px-2.5 py-[3px] text-[12px] font-semibold text-crema shadow-flotante">PIBBI</span>
-      </div>
+      {/* PIBBI flota arriba al centro, el mismo de toda la app; aquí solo se deja su espacio. */}
+      {!enApp && <div aria-hidden="true" style={{ height: 'calc(44px + 66px - 0.5rem)' }} />}
       {step > 1 && step < 5 && <PasoBarra paso={step} total={5} className="mx-auto mt-5 max-w-[240px]" />}
 
       {step === 1 && (

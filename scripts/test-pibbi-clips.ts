@@ -38,5 +38,6 @@ check('cada vez que entra un clip empieza desde el primer cuadro', clip.includes
 const marco = readFileSync(join(import.meta.dir, '../src/components/muse/Marco.tsx'), 'utf8')
 check('la cabecera usa PIBBI en video con respaldo', marco.includes('<PibbiClip'), true)
 check('reducir movimiento: imagen fija', clip.includes('prefers-reduced-motion') && clip.includes('<PibbiVivo'), true)
+check('la imagen fija mide y pisa igual que el cuerpo en los videos', clip.includes("top: '7.08%', height: '86.67%'") && clip.includes("aspectRatio: '1 / 1'"), true)
 console.log(`test-pibbi-clips: ${ok} pasaron, ${mal} fallaron`)
 if (mal) process.exit(1)

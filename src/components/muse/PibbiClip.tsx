@@ -132,7 +132,17 @@ export default function PibbiClip({ className = 'h-24', accion, unaVuelta = fals
 
   useEffect(() => () => { if (pendiente.current) window.clearTimeout(pendiente.current); if (vuelta.current) window.clearTimeout(vuelta.current) }, [])
 
-  if (!m || reducir || (!capas[0] && !capas[1])) return <PibbiVivo className={className} alt={alt} reaccion={reaccion} />
+  // Sin video (cargando, sin manifiesto o movimiento reducido): la imagen fija
+  // va en el mismo cuadro y a la misma escala que el cuerpo en los videos
+  // (alto 208/240 desde 17/240), para que PIBBI no cambie de tamaño al
+  // pasar de la imagen al video.
+  if (!m || reducir || (!capas[0] && !capas[1])) return (
+    <div className={`relative shrink-0 select-none ${className}`} style={{ aspectRatio: '1 / 1' }}>
+      <div className="absolute inset-x-0 flex justify-center" style={{ top: '7.08%', height: '86.67%' }}>
+        <PibbiVivo className="h-full" alt={alt} reaccion={reaccion} />
+      </div>
+    </div>
+  )
 
   const claseReaccion = reaccion?.tipo === 'salto' ? 'pibbi-salta' : ''
   return (
