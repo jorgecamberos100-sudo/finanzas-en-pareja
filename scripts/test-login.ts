@@ -251,6 +251,9 @@ check('Onboarding: el correo/contraseña sigue existiendo', onboarding.includes(
 check('google-auth.ts: sin secretos', !/client_secret|client_id|CLIENT_ID|CLIENT_SECRET/i.test(readFileSync(join(root, 'src/lib/google-auth.ts'), 'utf8')), true)
 check('Unirse: crea el perfil si falta (quien entra con Google)', onboarding.includes("ignoreDuplicates: true") && onboarding.indexOf("from('users').upsert({ id: user.id, name: nombre") < onboarding.indexOf("from('household_members').insert"), true)
 check('Invitación: el código sobrevive a la vuelta de Google', onboarding.includes("localStorage.setItem(CLAVE_CODIGO") && onboarding.includes("localStorage.getItem(CLAVE_CODIGO)") && onboarding.includes("localStorage.removeItem(CLAVE_CODIGO)"), true)
+check('Invitación: quien llega con código ve que su pareja la invitó', onboarding.includes("Tu pareja te invitó a su hogar") && onboarding.includes("'Únete al hogar de tu pareja'"), true)
+check('Invitación: paso 2 va directo a unirse con el código puesto', onboarding.includes("step === 2 && invitado &&") && onboarding.includes("Unirme al hogar") && onboarding.includes("step === 2 && !invitado &&") && onboarding.includes("No, quiero hacer mi propio hogar"), true)
+check('Registro: sin la palabra login a la vista', !/>[^<{]*\blogin\b/.test(onboarding) && !onboarding.includes('propio login'), true)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

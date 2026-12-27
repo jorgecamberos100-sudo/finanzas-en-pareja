@@ -50,6 +50,8 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   const [inviteCode, setInviteCode] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [joinExpanded, setJoinExpanded] = useState(false)
+  /** Llegó con la invitación de su pareja (código en la liga o guardado). */
+  const [invitado, setInvitado] = useState(false)
   /** null = aún no elige; true = solo por ahora; false = en pareja. */
   const [soloMode, setSoloMode] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -68,8 +70,15 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
     if (codigo) {
       setJoinCode(codigo.trim().toUpperCase())
       setJoinExpanded(true)
+      setInvitado(true)
     }
   }, [])
+
+  /** La persona invitada prefiere hacer su propio hogar: se olvida la invitación. */
+  function noUsarInvitacion() {
+    try { localStorage.removeItem(CLAVE_CODIGO) } catch { /* nada */ }
+    setInvitado(false); setJoinCode(''); setJoinExpanded(false); setError(null)
+  }
 
   /**
    * Al volver de Google la sesión ya existe: no pedir correo/contraseña.
@@ -235,7 +244,9 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
       {step === 1 && (
         <section>
           <p className="burbuja-pibbi mx-auto mb-6 mt-5 block w-fit max-w-[90%] text-center">
-            Hola, soy PIBBI. Les ayudo a llevar las cuentas de los dos, sin hojas de cálculo.
+            {invitado
+              ? 'Hola, soy PIBBI. Tu pareja te invitó a su hogar para llevar juntos las cuentas.'
+              : 'Hola, soy PIBBI. Les ayudo a llevar las cuentas de los dos, sin hojas de cálculo.'}
           </p>
           {mode === 'login' ? (
             <>
@@ -281,8 +292,12 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
             </>
           ) : (
             <>
-              <h1 className="text-[26px] font-bold tracking-tight">Crea tu cuenta</h1>
-              <p className="mb-4 text-humo">Si luego invitas a tu pareja, tendrá su propio login y todo se sincroniza en tiempo real.</p>
+              <h1 className="text-[26px] font-bold tracking-tight">{invitado ? 'Únete al hogar de tu pareja' : 'Crea tu cuenta'}</h1>
+              <p className="mb-4 text-humo">
+                {invitado
+                  ? 'Crea tu cuenta y en un momento verán los dos las mismas cuentas y los mismos gastos. Cada quien entra con su propio correo.'
+                  : 'Si luego invitas a tu pareja, tendrá su propia cuenta y los dos verán todo al mismo tiempo.'}
+              </p>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -357,7 +372,32 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
         </section>
       )}
 
-      {step === 2 && (
+      {step === 2 && invitado && (
+        <section>
+          <h1 className="mt-5 text-[26px] font-bold tracking-tight">Únete al hogar de tu pareja</h1>
+          <p className="mb-4 mt-1 text-[15px] text-humo">Ya traes el código de su invitación. Al unirte verán los dos las mismas cuentas y los mismos gastos.</p>
+          <div className="tarjeta p-4">
+            <label htmlFor="codigo-invitacion" className="mb-1 block text-sm text-humo">Código de la invitación</label>
+            <input
+              id="codigo-invitacion"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value)}
+              placeholder="Código (ej. K7X2Q9)"
+              className="campo mb-3 w-full text-center text-lg font-semibold uppercase tracking-[0.2em]"
+            />
+            <button onClick={joinHousehold} disabled={busy || !joinCode.trim()} className="btn-primario w-full">
+              {busy ? 'Uniéndote…' : 'Unirme al hogar'}
+            </button>
+          </div>
+          <div className="mt-5 text-center">
+            <button type="button" onClick={noUsarInvitacion} className="text-sm text-humo underline hover:text-crema">
+              No, quiero hacer mi propio hogar
+            </button>
+          </div>
+        </section>
+      )}
+
+      {step === 2 && !invitado && (
         <section>
           <h1 className="mt-5 text-[26px] font-bold tracking-tight">¿Cómo la van a usar?</h1>
           <p className="mb-4 mt-1 text-[15px] text-humo">Puedes usarla solo por ahora e invitar a tu pareja después, o en pareja desde el inicio.</p>
