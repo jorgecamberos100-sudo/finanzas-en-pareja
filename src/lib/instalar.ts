@@ -87,10 +87,23 @@ export interface EstadoInstalar {
   mostrar: boolean
 }
 
+/**
+ * ?instalar=iphone o ?instalar=android en la liga muestra el botón y la guía
+ * de ese celular desde cualquier lado (para revisarla o enseñarla).
+ */
+const FORZADO: { plataforma: Plataforma; navegador: Navegador } | null = (() => {
+  if (typeof window === 'undefined') return null
+  const v = new URLSearchParams(window.location.search).get('instalar')
+  if (v === 'iphone') return { plataforma: 'iphone', navegador: 'safari' }
+  if (v === 'android') return { plataforma: 'android', navegador: 'chrome' }
+  if (v === 'whatsapp') return { plataforma: 'android', navegador: 'dentro-de-app' }
+  return null
+})()
+
 export function leerEstadoInstalar(): EstadoInstalar {
   const instalada = recienInstalada || abiertaComoApp()
-  const plataforma = detectarPlataforma()
-  const navegador = detectarNavegador()
+  const plataforma = FORZADO?.plataforma ?? detectarPlataforma()
+  const navegador = FORZADO?.navegador ?? detectarNavegador()
   const directo = !!aviso
   return { instalada, directo, plataforma, navegador, mostrar: !instalada && (plataforma !== 'computadora' || directo) }
 }
