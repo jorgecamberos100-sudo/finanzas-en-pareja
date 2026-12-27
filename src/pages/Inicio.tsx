@@ -11,6 +11,10 @@ import ChatCapture from '../components/ChatCapture'
 import { Confirmar, Icono } from '../components/ui'
 import { Icono3D, icono3DCategoria } from '../components/muse/Icono3D'
 import { textoInvitacion } from './Ajustes'
+import InstalarApp from '../components/InstalarApp'
+
+/** Si cerró la tarjeta de instalar en Inicio, no se vuelve a mostrar ahí (sigue en Ajustes). */
+const CLAVE_INSTALAR_CERRADO = 'fp-instalar-cerrado'
 
 interface Props {
   data: AppData
@@ -64,6 +68,13 @@ export default function Inicio({ data, onSave, onRefresh, onAnotarAMano }: Props
   const [pagando, setPagando] = useState<string | null>(null)
   const [despues, setDespues] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [instalarCerrado, setInstalarCerrado] = useState(() => {
+    try { return localStorage.getItem(CLAVE_INSTALAR_CERRADO) === '1' } catch { return false }
+  })
+  function cerrarInstalar() {
+    setInstalarCerrado(true)
+    try { localStorage.setItem(CLAVE_INSTALAR_CERRADO, '1') } catch { /* nada */ }
+  }
 
   const { ingresos, gastos } = useMemo(() => monthTotals(data.transactions, month), [data.transactions, month])
   const disponible = ingresos - gastos
@@ -195,6 +206,10 @@ export default function Inicio({ data, onSave, onRefresh, onAnotarAMano }: Props
             <a href={`https://wa.me/?text=${encodeURIComponent(textoInvitacion(data.household.invite_code))}`} target="_blank" rel="noreferrer" className="btn-primario h-10 px-3 text-[14px]">Por WhatsApp</a>
           </div>
         </section>
+      )}
+
+      {!instalarCerrado && (
+        <InstalarApp variante="aviso" className="w-[94%] self-start" onCerrar={cerrarInstalar} />
       )}
 
       {error && <p role="alert" className="rounded-[16px] bg-rojosuave/10 p-3 text-sm text-rojosuave">{error}</p>}

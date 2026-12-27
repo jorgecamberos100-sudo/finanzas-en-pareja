@@ -1,3 +1,5 @@
+// Primero que todo: el aviso de "se puede instalar" del navegador llega una sola vez.
+import './lib/instalar'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
