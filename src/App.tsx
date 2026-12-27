@@ -8,6 +8,7 @@ import { conCortesia, hogarEsCortesia } from './lib/cortesia'
 import { onUpdateAvailable, applyUpdate } from './lib/sw-update'
 import { PibbiProvider } from './lib/pibbi'
 import PibbiReaction, { type ReactionContext } from './components/PibbiReaction'
+import NuevaContrasena from './components/NuevaContrasena'
 import { BarraPestanas, CabeceraApp, EspacioPibbi, MenuLateral, PibbiFlotante } from './components/muse/Marco'
 import { ReaccionPibbiProvider } from './lib/reaccion-pibbi'
 import { usaFondoSuperficie } from './lib/rutas'
@@ -258,6 +259,7 @@ export default function App() {
     <UpdateBanner />
     <PibbiFlotante />
     {contenido}
+    <NuevaContrasena />
     </PibbiProvider>
     </ReaccionPibbiProvider>
   )
