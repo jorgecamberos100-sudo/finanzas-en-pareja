@@ -14,6 +14,9 @@ interface Props {
   enApp?: boolean
 }
 
+/** Código de invitación pendiente, para que sobreviva a la vuelta de Google. */
+const CLAVE_CODIGO = 'fp-codigo-invitacion'
+
 const SEED_CATEGORIES = [
   { group: 'Vivienda', name: 'Renta / Hipoteca', icon: '🏠', monthly_limit: 8000, rollover: false },
   { group: 'Servicios', name: 'Luz, agua e internet', icon: '💡', monthly_limit: 1500, rollover: false },
@@ -54,8 +57,14 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
 
   // El enlace de invitación del paso 3 es /onboarding?codigo=XXXXXX: prellenar
   // el código y desplegar la sección de unirse, para que el enlace funcione.
+  // El código se guarda en el teléfono: si la pareja entra con Google, al
+  // volver la dirección ya no trae el ?codigo= y sin esto lo perdería.
   useEffect(() => {
-    const codigo = new URLSearchParams(window.location.search).get('codigo')
+    let codigo = new URLSearchParams(window.location.search).get('codigo')
+    try {
+      if (codigo) localStorage.setItem(CLAVE_CODIGO, codigo.trim().toUpperCase())
+      else codigo = localStorage.getItem(CLAVE_CODIGO)
+    } catch { /* sin almacenamiento: solo se usa el de la dirección */ }
     if (codigo) {
       setJoinCode(codigo.trim().toUpperCase())
       setJoinExpanded(true)
@@ -168,7 +177,12 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
     // sus miembros y la pareja aún no lo es. Se usa la función SECURITY DEFINER
     // find_household_by_code (migración 004), que solo devuelve el id.
     const { data: householdId, error: hError } = await supabase.rpc('find_household_by_code', { p_code: joinCode.trim().toUpperCase() })
-    if (hError || !householdId || !user) { setError('Código inválido. Pídele a tu pareja el código de invitación.'); setBusy(false); return }
+    if (!user) { setError('Primero crea tu cuenta.'); setBusy(false); return }
+    if (hError || !householdId) { setError('Código inválido. Pídele a tu pareja el código de invitación.'); setBusy(false); return }
+    // Quien entró con Google aún no tiene su perfil: sin él, unirse fallaría.
+    // Se crea solo si falta (no pisa el nombre de quien ya lo tiene).
+    const nombre = (user.user_metadata?.full_name as string | undefined) ?? (user.user_metadata?.name as string | undefined) ?? (user.email ?? '').split('@')[0]
+    await supabase.from('users').upsert({ id: user.id, name: nombre || 'Pareja', email: user.email ?? '' }, { onConflict: 'id', ignoreDuplicates: true })
     // OJO: sin `.select()` a propósito — si se pidiera RETURNING, la
     // política SELECT de household_members (`is_member`) se evaluaría con
     // el snapshot previo al insert y Postgres rechazaría con 42501
@@ -178,6 +192,7 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
       // Si ya era miembro de este hogar, proceder directamente al Dashboard
       if (joinError.code === '23505' || joinError.message.includes('unique') || joinError.message.includes('duplicate')) {
         setHouseholdId(householdId)
+        try { localStorage.removeItem(CLAVE_CODIGO) } catch { /* nada */ }
         setBusy(false)
         onDone()
         return
@@ -187,6 +202,7 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
       return
     }
     setHouseholdId(householdId)
+    try { localStorage.removeItem(CLAVE_CODIGO) } catch { /* nada */ }
     setBusy(false); onDone()
   }
 

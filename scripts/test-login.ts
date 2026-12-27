@@ -249,6 +249,8 @@ check('Onboarding: botón de Google en ambos modos del paso 1', onboarding.split
 check('Onboarding: al volver de Google detecta la sesión (getSession + SIGNED_IN)', onboarding.includes('supabase.auth.getSession()') && onboarding.includes("event === 'SIGNED_IN'") && onboarding.includes('resolverSesionExistente'), true)
 check('Onboarding: el correo/contraseña sigue existiendo', onboarding.includes('signInWithPassword') && onboarding.includes('signUp'), true)
 check('google-auth.ts: sin secretos', !/client_secret|client_id|CLIENT_ID|CLIENT_SECRET/i.test(readFileSync(join(root, 'src/lib/google-auth.ts'), 'utf8')), true)
+check('Unirse: crea el perfil si falta (quien entra con Google)', onboarding.includes("ignoreDuplicates: true") && onboarding.indexOf("from('users').upsert({ id: user.id, name: nombre") < onboarding.indexOf("from('household_members').insert"), true)
+check('Invitación: el código sobrevive a la vuelta de Google', onboarding.includes("localStorage.setItem(CLAVE_CODIGO") && onboarding.includes("localStorage.getItem(CLAVE_CODIGO)") && onboarding.includes("localStorage.removeItem(CLAVE_CODIGO)"), true)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)
