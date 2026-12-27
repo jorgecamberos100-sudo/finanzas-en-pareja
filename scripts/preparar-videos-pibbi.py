@@ -8,6 +8,7 @@ PLAN={
  'reposo':  dict(archivo='reposo-2', entrada=None, bucle=(0,189), vueltas=1, mezcla=14),
  'anotar':  dict(archivo='anotar-2', entrada=(0,44), bucle=(44,74), vueltas=2, mezcla=6),
  'cuentas': dict(archivo='cuentas-1', entrada=(0,54), bucle=(54,91), vueltas=2, mezcla=6),
+ 'leer':    dict(archivo='leer-2', entrada=(0,56), bucle=(56,86), vueltas=2, mezcla=6),
 }
 def cuadros(nombre):
     p=subprocess.run(['ffmpeg','-v','error','-i',f'{SRC}/{nombre}.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout

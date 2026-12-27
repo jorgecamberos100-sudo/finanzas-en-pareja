@@ -52,14 +52,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest}'],
-        globIgnores: ['**/pibbi/clips/**', '**/muestra-pibbi/**', '**/muestra-video/**'],
+        globIgnores: ['**/pibbi/clips/**', '**/muestra-pibbi/**'],
       },
       // PIBBI y los iconos 3D también quedan guardados para usar la app sin red.
       // Los videos de PIBBI no van en la descarga inicial: se guardan la
       // primera vez que se ven (ver src/sw.ts).
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest}'],
-        globIgnores: ['**/pibbi/clips/**', '**/muestra-pibbi/**', '**/muestra-video/**'],
+        globIgnores: ['**/pibbi/clips/**', '**/muestra-pibbi/**'],
       },
     }),
   ],
