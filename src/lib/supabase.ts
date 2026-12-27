@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import './recuperar'
 import { crearClienteDemo, leerModoDemo } from './demo'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined

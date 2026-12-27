@@ -5,6 +5,7 @@ import { crearHogar } from '../lib/household'
 import { resolverSesionExistente } from '../lib/google-auth'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useReaccionPibbi } from '../lib/reaccion-pibbi'
+import { mensajeEnvio } from '../lib/recuperar'
 import { Icono, PasoBarra } from '../components/ui'
 import { entrarDemo } from '../lib/demo'
 
@@ -40,7 +41,7 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   // Al terminar, el PIBBI flotante baila.
   useEffect(() => { if (step === 5) reaccionar('¡Listo!', 'baile') }, [step, reaccionar])
   /** Paso 1 tiene dos modos: registrarse (nuevo) o iniciar sesión (ya tiene cuenta). */
-  const [mode, setMode] = useState<'registro' | 'login'>('registro')
+  const [mode, setMode] = useState<'registro' | 'login' | 'recuperar'>('registro')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -52,6 +53,15 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   const [joinExpanded, setJoinExpanded] = useState(false)
   /** Llegó con la invitación de su pareja (código en la liga o guardado). */
   const [invitado, setInvitado] = useState(false)
+  /** Ya se pidió el enlace para recuperar la contraseña. */
+  const [enlacePedido, setEnlacePedido] = useState(false)
+  /** "¿Olvidaste tu contraseña?" solo aparece cuando el envío del correo ya está conectado. */
+  const [recuperarListo, setRecuperarListo] = useState(false)
+  useEffect(() => {
+    void supabase.functions.invoke('olvide-contrasena', { method: 'GET' }).then(({ data }) => {
+      setRecuperarListo(!!(data as { listo?: boolean } | null)?.listo)
+    })
+  }, [])
   /** null = aún no elige; true = solo por ahora; false = en pareja. */
   const [soloMode, setSoloMode] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -62,6 +72,7 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   // El código se guarda en el teléfono: si la pareja entra con Google, al
   // volver la dirección ya no trae el ?codigo= y sin esto lo perdería.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('recuperar')) setMode('recuperar')
     let codigo = new URLSearchParams(window.location.search).get('codigo')
     try {
       if (codigo) localStorage.setItem(CLAVE_CODIGO, codigo.trim().toUpperCase())
@@ -134,6 +145,21 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
    * lo recupera desde la BD y entra directo al Dashboard; si no tiene,
    * sigue al paso 2 a crear o unirse a uno. Nunca manda al registro a fuerza.
    */
+  /**
+   * Pide el enlace para poner una contraseña nueva. Siempre muestra el mismo
+   * aviso, exista o no la cuenta (no se revela qué correos tienen cuenta).
+   */
+  async function pedirEnlace() {
+    if (!email.trim()) { setError('Escribe el correo de tu cuenta.'); return }
+    setBusy(true); setError(null)
+    const { error } = await supabase.functions.invoke('olvide-contrasena', { body: { correo: email.trim() } })
+    setBusy(false)
+    const status = error ? ((error as { context?: { status?: number } }).context?.status ?? 500) : 200
+    const m = mensajeEnvio(status)
+    if (m) { setError(m); return }
+    setEnlacePedido(true)
+  }
+
   async function login() {
     setBusy(true); setError(null)
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -248,7 +274,36 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
               ? 'Hola, soy PIBBI. Tu pareja te invitó a su hogar para llevar juntos las cuentas.'
               : 'Hola, soy PIBBI. Les ayudo a llevar las cuentas de los dos, sin hojas de cálculo.'}
           </p>
-          {mode === 'login' ? (
+          {mode === 'recuperar' ? (
+            <>
+              <h1 className="text-[26px] font-bold tracking-tight">Recupera tu contraseña</h1>
+              {enlacePedido ? (
+                <>
+                  <p className="mb-4 text-humo">Listo. Si ese correo tiene cuenta, en unos minutos te llega un correo de Finanzas en pareja con un enlace para poner una contraseña nueva. Si no lo ves, revisa también la carpeta de correo no deseado.</p>
+                  <button onClick={() => { setMode('login'); setEnlacePedido(false); setError(null) }} className="btn-primario w-full">Volver a entrar</button>
+                </>
+              ) : (
+                <>
+                  <p className="mb-4 text-humo">Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva.</p>
+                  <input
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Correo electrónico"
+                    aria-label="Correo electrónico"
+                    type="email"
+                    autoComplete="email"
+                    className="campo mb-4 w-full"
+                  />
+                  <button onClick={() => void pedirEnlace()} disabled={busy} className="btn-primario w-full">
+                    {busy ? 'Mandando…' : 'Mandarme el enlace'}
+                  </button>
+                  <button onClick={() => { setMode('login'); setError(null) }} className="mt-3 w-full py-2 text-sm font-semibold text-doradotexto">
+                    Volver a entrar
+                  </button>
+                </>
+              )}
+            </>
+          ) : mode === 'login' ? (
             <>
               <h1 className="text-[26px] font-bold tracking-tight">Inicia sesión</h1>
               <p className="mb-4 text-humo">Entra con el correo y la contraseña con los que creaste tu cuenta.</p>
@@ -282,6 +337,15 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
               <button onClick={login} disabled={busy} className="btn-primario w-full">
                 {busy ? 'Entrando…' : 'Entrar'}
               </button>
+              {recuperarListo && (
+                <button
+                  type="button"
+                  onClick={() => { setMode('recuperar'); setEnlacePedido(false); setError(null) }}
+                  className="mt-2 w-full py-2 text-sm font-semibold text-doradotexto"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
               <GoogleSignInButton disabled={busy} onError={setError} />
               <p className="mt-2 text-center text-[13px] text-humo">
                 ¿Tu correo es de Google, como Gmail? También puedes entrar con Google y llegas a tu misma cuenta, aunque no recuerdes la contraseña.
