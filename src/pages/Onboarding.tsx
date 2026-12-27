@@ -55,6 +55,13 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   const [invitado, setInvitado] = useState(false)
   /** Ya se pidió el enlace para recuperar la contraseña. */
   const [enlacePedido, setEnlacePedido] = useState(false)
+  /** "¿Olvidaste tu contraseña?" solo aparece cuando el envío del correo ya está conectado. */
+  const [recuperarListo, setRecuperarListo] = useState(false)
+  useEffect(() => {
+    void supabase.functions.invoke('olvide-contrasena', { method: 'GET' }).then(({ data }) => {
+      setRecuperarListo(!!(data as { listo?: boolean } | null)?.listo)
+    })
+  }, [])
   /** null = aún no elige; true = solo por ahora; false = en pareja. */
   const [soloMode, setSoloMode] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -330,13 +337,15 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
               <button onClick={login} disabled={busy} className="btn-primario w-full">
                 {busy ? 'Entrando…' : 'Entrar'}
               </button>
-              <button
-                type="button"
-                onClick={() => { setMode('recuperar'); setEnlacePedido(false); setError(null) }}
-                className="mt-2 w-full py-2 text-sm font-semibold text-doradotexto"
-              >
-                ¿Olvidaste tu contraseña?
-              </button>
+              {recuperarListo && (
+                <button
+                  type="button"
+                  onClick={() => { setMode('recuperar'); setEnlacePedido(false); setError(null) }}
+                  className="mt-2 w-full py-2 text-sm font-semibold text-doradotexto"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
               <GoogleSignInButton disabled={busy} onError={setError} />
               <p className="mt-2 text-center text-[13px] text-humo">
                 ¿Tu correo es de Google, como Gmail? También puedes entrar con Google y llegas a tu misma cuenta, aunque no recuerdes la contraseña.

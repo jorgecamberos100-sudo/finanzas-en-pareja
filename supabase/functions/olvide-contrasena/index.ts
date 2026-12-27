@@ -17,6 +17,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import nodemailer from 'npm:nodemailer@6.9.16'
 
 const APP = 'https://finanzas-en-pareja-ten.vercel.app'
+// Correo que envía. En el repositorio va vacío (el repositorio es público); al subir la
+// función se pone el Gmail elegido por el dueño, o se usa el secreto GMAIL_USER.
+const REMITENTE_DESPLIEGUE = ''
 const MAX_POR_CORREO = 3
 const MAX_POR_ORIGEN = 10
 
@@ -24,7 +27,7 @@ const CABECERAS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 }
 function respuesta(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: CABECERAS })
@@ -41,6 +44,11 @@ function escaparHtml(t: string): string {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return respuesta({ ok: true })
+  // ¿Ya se puede mandar el correo? La app solo muestra "¿Olvidaste tu contraseña?"
+  // cuando sí, para no ofrecer un botón que todavía no sirve. No revela nada más.
+  if (req.method === 'GET') {
+    return respuesta({ listo: !!(Deno.env.get('GMAIL_USER') || REMITENTE_DESPLIEGUE) && !!Deno.env.get('GMAIL_APP_PASSWORD') })
+  }
   if (req.method !== 'POST') return respuesta({ ok: false }, 405)
 
   let correo = ''
@@ -50,6 +58,13 @@ Deno.serve(async (req) => {
   } catch { /* cuerpo inválido: se trata como correo vacío */ }
   // Correo con forma rara: misma respuesta que si no tuviera cuenta.
   if (!correo || correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return respuesta({ ok: true })
+
+  const usuario = Deno.env.get('GMAIL_USER') || REMITENTE_DESPLIEGUE
+  const clave = Deno.env.get('GMAIL_APP_PASSWORD') ?? ''
+  if (!usuario || !clave) {
+    console.error('olvide-contrasena: falta configurar el correo que envía')
+    return respuesta({ ok: false, error: 'envio' }, 502)
+  }
 
   const origen = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || ''
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -80,12 +95,6 @@ Deno.serve(async (req) => {
   if (error || !token || !destino) return respuesta({ ok: true })
 
   const enlace = `${APP}/?nueva-contrasena=1&type=recovery&token_hash=${encodeURIComponent(token)}`
-  const usuario = Deno.env.get('GMAIL_USER') ?? ''
-  const clave = Deno.env.get('GMAIL_APP_PASSWORD') ?? ''
-  if (!usuario || !clave) {
-    console.error('olvide-contrasena: falta configurar el correo que envía')
-    return respuesta({ ok: false, error: 'envio' }, 502)
-  }
 
   try {
     const transporte = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: usuario, pass: clave } })

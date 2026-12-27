@@ -43,5 +43,7 @@ check('servidor: mismo mensaje exista o no la cuenta', fn.includes('if (error ||
 check('servidor: límite por correo y por origen', fn.includes('MAX_POR_CORREO = 3') && fn.includes('MAX_POR_ORIGEN = 10') && fn.includes("respuesta({ ok: false, error: 'limite' }, 429)"), true)
 check('servidor: el enlace va a la app publicada y no vuelve en la respuesta', fn.includes("const APP = 'https://finanzas-en-pareja-ten.vercel.app'") && !/respuesta\([^)]*enlace/.test(fn) && !/console\.[a-z]+\([^)]*enlace/.test(fn), true)
 check('servidor: puerto 465 y claves como secretos', fn.includes('port: 465, secure: true') && fn.includes("Deno.env.get('GMAIL_APP_PASSWORD')") && !/@gmail\.com/.test(fn.replace('smtp.gmail.com', '')), true)
+check('el botón solo aparece cuando el correo ya está conectado', onb.includes("functions.invoke('olvide-contrasena', { method: 'GET' })") && onb.includes('{recuperarListo && ('), true)
+check('servidor: dice si ya está listo sin revelar nada', fn.includes("listo: !!(Deno.env.get('GMAIL_USER') || REMITENTE_DESPLIEGUE) && !!Deno.env.get('GMAIL_APP_PASSWORD')") && fn.includes("const REMITENTE_DESPLIEGUE = ''"), true)
 console.log(`test-recuperar: ${ok} pasaron, ${mal} fallaron`)
 if (mal) process.exit(1)
