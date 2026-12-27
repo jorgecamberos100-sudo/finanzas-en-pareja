@@ -5,7 +5,7 @@ import { crearHogar } from '../lib/household'
 import { resolverSesionExistente } from '../lib/google-auth'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useReaccionPibbi } from '../lib/reaccion-pibbi'
-import { direccionRegreso, traducirErrorRecuperacion } from '../lib/recuperar'
+import { mensajeEnvio } from '../lib/recuperar'
 import { Icono, PasoBarra } from '../components/ui'
 import { entrarDemo } from '../lib/demo'
 
@@ -145,12 +145,11 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
   async function pedirEnlace() {
     if (!email.trim()) { setError('Escribe el correo de tu cuenta.'); return }
     setBusy(true); setError(null)
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: direccionRegreso(window.location.origin) })
+    const { error } = await supabase.functions.invoke('olvide-contrasena', { body: { correo: email.trim() } })
     setBusy(false)
-    if (error) {
-      const m = traducirErrorRecuperacion(error.message)
-      if (m) { setError(m); return }
-    }
+    const status = error ? ((error as { context?: { status?: number } }).context?.status ?? 500) : 200
+    const m = mensajeEnvio(status)
+    if (m) { setError(m); return }
     setEnlacePedido(true)
   }
 

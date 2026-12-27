@@ -2,13 +2,14 @@
  * Recuperar contraseña (dic 2026).
  *
  * 1. En "Inicia sesión", "¿Olvidaste tu contraseña?" pide el correo y llama a
- *    `resetPasswordForEmail` con `direccionRegreso()`. Siempre se muestra el
- *    mismo aviso, exista o no la cuenta, para no revelar qué correos tienen cuenta.
- * 2. El enlace del correo abre la app con `#...type=recovery` (o con el
- *    marcador `?nueva-contrasena=1`). La entrada se lee al cargar, antes de que
- *    Supabase limpie la dirección, y la app abre la ventana para poner la nueva.
- * 3. Si el enlace venció o ya se usó, Supabase regresa `error_code` y la
- *    ventana lo explica y ofrece pedir otro.
+ *    la función del servidor `olvide-contrasena`, que manda el correo desde el
+ *    Gmail del dueño. Siempre se muestra el mismo aviso, exista o no la cuenta.
+ * 2. El enlace del correo abre la app publicada con
+ *    `?nueva-contrasena=1&type=recovery&token_hash=…`. La app lo lee al cargar,
+ *    lo quita de la dirección enseguida y lo canjea con `verifyOtp`, que abre
+ *    la sesión; luego pide la contraseña nueva.
+ * 3. Si el enlace venció o ya se usó, `verifyOtp` falla y la ventana lo
+ *    explica y ofrece pedir otro.
  */
 
 export type EntradaRecuperacion = 'nueva' | 'vencido' | null
@@ -33,10 +34,21 @@ export function leerEntradaRecuperacion(href: string): EntradaRecuperacion {
   return null
 }
 
-/** Quita de la dirección el marcador y lo que dejó Supabase, sin recargar. */
+/** El token del enlace del correo, si la dirección lo trae. */
+export function leerTokenRecuperacion(href: string): string | null {
+  try {
+    const q = new URL(href).searchParams
+    const t = q.get('token_hash')
+    return q.get('type') === 'recovery' && t && /^[A-Za-z0-9_-]{10,200}$/.test(t) ? t : null
+  } catch { return null }
+}
+
+/** Quita de la dirección el marcador, el token y lo que dejó Supabase, sin recargar. */
 export function limpiarDireccion(href: string): string {
   const u = new URL(href)
   u.searchParams.delete(MARCADOR_NUEVA)
+  u.searchParams.delete('token_hash')
+  u.searchParams.delete('type')
   u.hash = ''
   return u.pathname + (u.search ? u.search : '')
 }
@@ -64,3 +76,18 @@ export function traducirErrorRecuperacion(message: string): string | null {
 /** Se lee una sola vez al cargar la app, antes de que Supabase limpie la dirección. */
 export const ENTRADA_INICIAL: EntradaRecuperacion =
   typeof window !== 'undefined' ? leerEntradaRecuperacion(window.location.href) : null
+
+/** Token del enlace del correo, leído al cargar. La dirección se limpia de inmediato. */
+export const TOKEN_INICIAL: string | null = (() => {
+  if (typeof window === 'undefined') return null
+  const t = leerTokenRecuperacion(window.location.href)
+  if (t) { try { window.history.replaceState(null, '', limpiarDireccion(window.location.href)) } catch { /* nada */ } }
+  return t
+})()
+
+/** Mensaje para cada respuesta de la función `olvide-contrasena`. null = todo bien. */
+export function mensajeEnvio(status: number | null): string | null {
+  if (status === null || status === 200) return null
+  if (status === 429) return 'Ya pediste varios enlaces. Espera una hora e inténtalo otra vez.'
+  return 'No pudimos mandar el correo en este momento. Inténtalo en unos minutos.'
+}

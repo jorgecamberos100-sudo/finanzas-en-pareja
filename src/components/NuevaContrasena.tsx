@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { ENTRADA_INICIAL, limpiarDireccion, traducirErrorRecuperacion, type EntradaRecuperacion } from '../lib/recuperar'
+import { ENTRADA_INICIAL, TOKEN_INICIAL, limpiarDireccion, traducirErrorRecuperacion, type EntradaRecuperacion } from '../lib/recuperar'
 import { useReaccionPibbi } from '../lib/reaccion-pibbi'
 import { Icono } from './ui'
 
@@ -9,7 +9,7 @@ import { Icono } from './ui'
  * o para avisar que el enlace ya venció o ya se usó. Va encima de todo.
  */
 export default function NuevaContrasena() {
-  const [entrada, setEntrada] = useState<EntradaRecuperacion>(ENTRADA_INICIAL)
+  const [entrada, setEntrada] = useState<EntradaRecuperacion | 'verificando'>(TOKEN_INICIAL ? 'verificando' : ENTRADA_INICIAL)
   const [clave, setClave] = useState('')
   const [clave2, setClave2] = useState('')
   const [ver, setVer] = useState(false)
@@ -24,9 +24,17 @@ export default function NuevaContrasena() {
     return () => subscription.unsubscribe()
   }, [])
 
+  // Enlace del correo: se canjea una sola vez; si venció o ya se usó, se avisa.
+  useEffect(() => {
+    if (!TOKEN_INICIAL) return
+    void supabase.auth.verifyOtp({ token_hash: TOKEN_INICIAL, type: 'recovery' }).then(({ error: e }) => {
+      setEntrada(e ? 'vencido' : 'nueva')
+    })
+  }, [])
+
   // Llegó con el enlace pero no hay sesión: el enlace no sirvió.
   useEffect(() => {
-    if (entrada !== 'nueva') return
+    if (entrada !== 'nueva' || TOKEN_INICIAL) return
     const t = window.setTimeout(() => {
       void supabase.auth.getSession().then(({ data }) => { if (!data.session) setEntrada('vencido') })
     }, 1500)
@@ -51,15 +59,19 @@ export default function NuevaContrasena() {
     const { error: e } = await supabase.auth.updateUser({ password: clave })
     setBusy(false)
     if (e) { setError(traducirErrorRecuperacion(e.message) ?? 'No se pudo guardar. Inténtalo de nuevo.'); return }
+    // Se cierran las sesiones de otros celulares; esta sigue abierta.
+    await supabase.auth.signOut({ scope: 'others' })
     cerrar()
     reaccionar('¡Listo! Ya tienes tu contraseña nueva.', 'baile')
   }
 
   if (!entrada) return null
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={entrada === 'nueva' ? 'Tu contraseña nueva' : 'El enlace ya no sirve'}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={entrada === 'vencido' ? 'El enlace ya no sirve' : 'Tu contraseña nueva'}>
       <div className="w-full max-w-sm animate-hoja-subir rounded-t-[28px] bg-tarjeta p-5 shadow-elevado sm:rounded-[28px]" style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
-        {entrada === 'vencido' ? (
+        {entrada === 'verificando' ? (
+          <p role="status" className="py-4 text-center text-[15px] text-humo">Revisando tu enlace…</p>
+        ) : entrada === 'vencido' ? (
           <>
             <h2 className="text-lg font-bold">Ese enlace ya no sirve</h2>
             <p className="mt-1 text-sm text-humo">Ya venció o ya se usó. Puedes pedir otro en un momento.</p>
