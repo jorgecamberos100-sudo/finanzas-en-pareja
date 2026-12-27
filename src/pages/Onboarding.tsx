@@ -283,6 +283,9 @@ export default function Onboarding({ onDone, enApp = false }: Props) {
                 {busy ? 'Entrando…' : 'Entrar'}
               </button>
               <GoogleSignInButton disabled={busy} onError={setError} />
+              <p className="mt-2 text-center text-[13px] text-humo">
+                ¿Tu correo es de Google, como Gmail? También puedes entrar con Google y llegas a tu misma cuenta, aunque no recuerdes la contraseña.
+              </p>
               <button
                 onClick={() => { setMode('registro'); setError(null) }}
                 className="mt-3 w-full whitespace-nowrap py-2 text-sm font-semibold text-doradotexto"
