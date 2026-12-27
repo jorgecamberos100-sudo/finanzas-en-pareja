@@ -254,6 +254,12 @@ check('Invitación: el código sobrevive a la vuelta de Google', onboarding.incl
 check('Invitación: quien llega con código ve que su pareja la invitó', onboarding.includes("Tu pareja te invitó a su hogar") && onboarding.includes("'Únete al hogar de tu pareja'"), true)
 check('Invitación: paso 2 va directo a unirse con el código puesto', onboarding.includes("step === 2 && invitado &&") && onboarding.includes("Unirme al hogar") && onboarding.includes("step === 2 && !invitado &&") && onboarding.includes("No, quiero hacer mi propio hogar"), true)
 check('Registro: sin la palabra login a la vista', !/>[^<>{}()=]*\blogin\b[^<>]*</.test(onboarding) && !onboarding.includes('propio login'), true)
+const cambiar = readFileSync(join(root, 'src/components/CambiarContrasena.tsx'), 'utf8')
+const ajustesSrc = readFileSync(join(root, 'src/pages/Ajustes.tsx'), 'utf8')
+check('Ajustes: cambiar la contraseña estando dentro', ajustesSrc.includes('<CambiarContrasena />') && cambiar.includes('updateUser({ password: clave })'), true)
+check('Cambiar contraseña: cierra las sesiones de otros celulares', cambiar.includes("signOut({ scope: 'others' })"), true)
+check('Cambiar contraseña: en la demo no toca nada', cambiar.indexOf('if (MODO_DEMO)') > -1 && cambiar.indexOf('if (MODO_DEMO)') < cambiar.indexOf('updateUser('), true)
+check('Entrar: ayuda para entrar con Google con el mismo correo', onboarding.includes('También puedes entrar con Google y llegas a tu misma cuenta'), true)
 
 console.log(`\n${pass} pasaron, ${fail} fallaron`)
 if (fail > 0) process.exit(1)

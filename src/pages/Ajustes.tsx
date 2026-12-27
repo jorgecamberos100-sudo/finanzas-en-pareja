@@ -6,6 +6,7 @@ import { defPlan, esCortesia } from '../lib/planes'
 import { aplicarPreferenciaTema, leerPreferenciaTema, type PreferenciaTema } from '../lib/tema'
 import { Confirmar, Icono } from '../components/ui'
 import { Icono3D } from '../components/muse/Icono3D'
+import CambiarContrasena from '../components/CambiarContrasena'
 
 interface Props {
   data: AppData
@@ -152,6 +153,7 @@ export default function Ajustes({ data, onSignOut }: Props) {
             <p>No vendemos ni compartimos tu información. Puedes borrar tu cuenta y todo lo tuyo cuando quieras, aquí abajo.</p>
           </div>
         )}
+        <CambiarContrasena />
         <button onClick={() => setConfirmarSalir(true)} className="renglon w-full text-left">
           <Icono3D nombre="globe-with-meridians" className="h-9 w-9" />
           <span className="flex-1 text-[15px] font-medium text-crema">{MODO_DEMO ? 'Salir de la demo' : 'Cerrar sesión'}</span>
