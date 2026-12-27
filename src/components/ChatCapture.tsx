@@ -193,8 +193,10 @@ export default function ChatCapture({ data, onSave, onRefresh, intro, onAnotarAM
 
   // Mientras lee una foto o un texto, PIBBI se mece arriba y lo dice.
   useEffect(() => {
-    pensar(busy ? 'Anotando…' : listening || recording ? 'Te escucho…' : null)
-  }, [busy, listening, recording, pensar])
+    // Mientras PIBBI lee lo que dijiste y mientras revisas lo que va a
+    // anotar, saca la libreta y escribe.
+    pensar(listening || recording ? 'Te escucho…' : busy || drafts.length > 0 ? 'Anotando…' : null)
+  }, [busy, listening, recording, drafts.length, pensar])
   useEffect(() => () => pensar(null), [pensar])
 
   // Zona horaria del dispositivo que captura. Se envía en cada llamada a

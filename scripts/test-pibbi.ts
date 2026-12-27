@@ -162,7 +162,7 @@ check('CSS tiene el brinquito al anotar', cssSrc.includes('@keyframes pibbi-salt
 check('Las reacciones respetan "reducir movimiento"', cssSrc.includes('.pibbi-salta, .pibbi-baila-una, .pibbi-piensa') && cssSrc.includes('prefers-reduced-motion'), true)
 const chatSrc = readFileSync(join(root, 'src/components/ChatCapture.tsx'), 'utf8')
 check('Plática: burbujas gris (PIBBI) y azul (tú)', chatSrc.includes('burbuja-pibbi') && chatSrc.includes('burbuja-yo'), true)
-check('Plática: PIBBI piensa arriba mientras lee', chatSrc.includes("pensar(busy ?"), true)
+check('Plática: PIBBI piensa arriba mientras lee', chatSrc.includes("busy || drafts.length > 0 ? 'Anotando…'"), true)
 const onboardingSrc = readFileSync(join(root, 'src/pages/Onboarding.tsx'), 'utf8')
 check('Registro: PIBBI arriba y sin paso de vestirlo', onboardingSrc.includes('<PibbiVivo') && !onboardingSrc.includes('PibbiDresser'), true)
 const pibbiSrc = readFileSync(join(root, 'src/lib/pibbi.tsx'), 'utf8')
